@@ -10,7 +10,6 @@ import kit, building as B
 reset_scene()
 m = kit.mats()
 G = Geo()
-SKY = json.load(open(os.path.join(WORK, "sky.json")))["sunset"]
 
 KERB_Y = -18.0        # plaza / near kerb
 ROAD_W = 7.2
@@ -19,41 +18,28 @@ FAR_KERB_Y = KERB_Y - 2 * ROAD_W - MED_W     # -34.8
 ROAD_Z = -0.15
 XR = 110.0            # half-length of the modelled street
 
-# ----------------------------------------------------------------------------- ground (lightmapped)
+# ----------------------------------------------------------------------------- the plot (lightmapped)
+# Roads, pavements and everything beyond the plot belong to the city, which the browser builds itself.
+PX, PB = 42.4, 64.0
 with G.group("ground", bake="lm", lm="lm_arrival"):
-    G.box(m["asphalt"], (2 * XR, 2 * ROAD_W + MED_W + 0.4, 0.3), at=(0, (KERB_Y + FAR_KERB_Y) / 2, ROAD_Z - 0.15))
-    # plaza and pavements
-    G.box(m["paving"], (2 * XR, -KERB_Y + 0.4, 0.3), at=(0, KERB_Y / 2 + 0.2, -0.15))
-    G.box(m["paving"], (2 * XR, 7.0, 0.3), at=(0, FAR_KERB_Y - 3.5, -0.15))
-    G.box(m["paving"], (2 * XR, 40, 0.3), at=(0, B.D + 20, -0.15))
+    G.box(m["granite"], (2 * PX, -KERB_Y + 0.4, 0.3), at=(0, KERB_Y / 2 + 0.2, -0.15))
+    G.box(m["granite"], (2 * PX, PB - B.D, 0.3), at=(0, (PB + B.D) / 2, -0.15))
     for sx in (-1, 1):
-        G.box(m["paving"], (XR - B.W / 2, B.D, 0.3), at=(sx * (B.W / 2 + (XR - B.W / 2) / 2), B.D / 2, -0.15))
-    # kerbs
-    for y in (KERB_Y, FAR_KERB_Y):
-        G.box(m["kerb"], (2 * XR, 0.3, 0.2), at=(0, y, -0.06), bevel=0.02)
-    my = (KERB_Y + FAR_KERB_Y) / 2
-    G.box(m["kerb"], (2 * XR, MED_W, 0.24), at=(0, my, -0.05), bevel=0.03)
-    # plaza inlay: darker stone strip leading to the entrance
-    G.box(m["stone_dark"], (6.0, -KERB_Y - 1.6, 0.012), at=(0, KERB_Y / 2 - 0.3, 0.006))
+        G.box(m["granite"], (PX - B.W / 2, B.D, 0.3), at=(sx * (B.W / 2 + (PX - B.W / 2) / 2), B.D / 2, -0.15))
+    # darker granite: the walk to the doors, and bands across the forecourt on the column grid
+    G.box(m["granite_dark"], (6.0, -KERB_Y - 1.2, 0.012), at=(0, KERB_Y / 2 - 0.4, 0.006))
+    for i in range(-5, 6):
+        x = i * 8.0
+        if abs(x) > 3.5:
+            G.box(m["granite_dark"], (0.4, -KERB_Y - 0.8, 0.008), at=(x, KERB_Y / 2 - 0.2, 0.004))
+    G.box(m["granite_dark"], (2 * PX, 0.4, 0.008), at=(0, -9.0, 0.003))
+    G.box(m["kerb"], (2 * PX, 0.3, 0.2), at=(0, KERB_Y, -0.06), bevel=0.02)
     for sx in (-1, 1):
-        G.box(m["steel"], (0.06, -KERB_Y - 1.6, 0.014), at=(sx * 3.05, KERB_Y / 2 - 0.3, 0.008))
-
-# road markings (vertex baked, tiny)
-with G.group("markings", bake="vc"):
-    for lane_y in (KERB_Y - ROAD_W / 2, FAR_KERB_Y + ROAD_W / 2):
-        x = -XR + 2
-        while x < XR - 2:
-            if not (-5.5 < x + 1.5 < 5.5):
-                G.box(m["paint"], (3.0, 0.14, 0.012), at=(x + 1.5, lane_y, ROAD_Z + 0.006))
-            x += 8.0
-    for y in (KERB_Y - ROAD_W + 0.25, FAR_KERB_Y + ROAD_W - 0.25):
-        G.box(m["paint_y"], (2 * XR - 4, 0.12, 0.012), at=(0, y, ROAD_Z + 0.006))
-    # zebra crossing on the entrance axis
-    for cy0 in (KERB_Y - ROAD_W + 0.5, FAR_KERB_Y + 0.4):
+        G.box(m["bronze"], (0.05, -KERB_Y - 1.2, 0.014), at=(sx * 3.05, KERB_Y / 2 - 0.4, 0.008))
+with G.group("ground_lights", bake="none"):
+    for sx in (-1, 1):
         for i in range(8):
-            G.box(m["paint"], (0.55, ROAD_W - 0.9, 0.012), at=(-3.6 + i * 1.03, cy0 + (ROAD_W - 0.9) / 2, ROAD_Z + 0.006))
-    for sy, x in ((KERB_Y - ROAD_W / 2 - 1.75, -6.2), (FAR_KERB_Y + ROAD_W / 2 + 1.75, 6.2)):
-        G.box(m["paint"], (0.4, ROAD_W / 2 - 0.4, 0.012), at=(x, sy + (0 if sy > my else 0), ROAD_Z + 0.006))
+            G.box(m["light_soft"], (0.05, 1.3, 0.012), at=(sx * 3.35, -2.6 - i * 1.95, 0.008))
 
 # ----------------------------------------------------------------------------- tower + lobby
 with G.group("tower", bake="vc"):
@@ -65,10 +51,16 @@ rnd = random.Random(3)
 # palms flanking the entrance axis
 for i, (px, py) in enumerate([(-7.5, -5.5), (7.5, -5.5), (-7.5, -12.5), (7.5, -12.5), (-16, -9), (16, -9), (-25, -6), (25, -6)]):
     with G.at((px, py, 0)):
-        kit.planter(G, m, (2.2, 2.2, 0.5), "palm", seed=i, h=rnd.uniform(6.5, 8.5))
+        # the palms themselves are planted by the city engine, which lets them sway
+        G.box(m["stone"], (2.3, 2.3, 0.5), base=True, bevel=0.04, maxseg=0.8)
+        G.box(m["soil"], (2.0, 2.0, 0.04), at=(0, 0, 0.48))
+        G.box(m["bronze"], (2.34, 2.34, 0.03), at=(0, 0, 0.1))
 # reflecting pool with jets on the left
 with G.at((-17.5, -13.5, 0)):
-    G.box(m["stone_dark"], (9.0, 4.4, 0.36), at=(0, 0, 0.18), bevel=0.03)
+    G.box(m["granite_dark"], (9.0, 4.4, 0.36), at=(0, 0, 0.18), bevel=0.03, maxseg=0.9)
+    with G.group("ground_lights", bake="none"):
+        for sy in (-1, 1):
+            G.box(m["light_soft"], (8.6, 0.03, 0.04), at=(0, sy * 2.21, 0.05))
     with G.group("pool", bake="none"):
         G.plane(m["water"], (8.5, 3.9), at=(0, 0, 0.365), sub=(1, 1))
     for i in range(5):
@@ -76,7 +68,7 @@ with G.at((-17.5, -13.5, 0)):
         G.marker("jet", f"jet{i}", (-3.2 + i * 1.6, 0, 0.45))
 # monument sign
 with G.at((22.5, -14.5, 0), rz=-12):
-    G.box(m["stone_dark"], (4.6, 0.5, 2.6), at=(0, 0, 1.3), bevel=0.03)
+    G.box(m["granite_dark"], (4.6, 0.5, 2.6), at=(0, 0, 1.3), bevel=0.03)
     G.box(m["led_blue"], (4.6, 0.04, 0.05), at=(0, -0.26, 0.2))
     with G.group("sign_totem", bake="none"):
         G.plane(m["sign_logo"], (3.6, 1.07), at=(0, -0.26, 1.55), rot=(90, 0, 0), uvfit=True)
@@ -98,43 +90,11 @@ while x <= 30.0:
 for i, fx in enumerate((14.0, 16.4, 18.8)):
     with G.at((fx, -13.5, 0)):
         kit.flagpole(G, m, 9.5, phase=i * 0.7)
-# long shrub beds along the facade
+# planting beds along the facade (the shrubs are planted by the city engine)
 for sx in (-1, 1):
     with G.at((sx * 12.0, -1.6, 0)):
-        kit.planter(G, m, (9.0, 1.2, 0.45), "shrub", seed=20 + sx)
-
-# ----------------------------------------------------------------------------- street
-my = (KERB_Y + FAR_KERB_Y) / 2
-x = -XR + 6
-i = 0
-while x < XR - 4:
-    with G.at((x, my, 0.07)):
-        if i % 2 == 0:
-            kit.lamp_post(G, m, 9.5, arms=2)
-        else:
-            kit.palm(G, m, h=rnd.uniform(6.0, 8.0), seed=40 + i)
-    with G.at((x + 6.0, my, 0.07)):
-        kit.hedge(G, m, 7.0, 1.0, 0.6)
-    x += 12.0
-    i += 1
-x = -XR + 12
-while x < XR - 4:
-    if abs(x) > 34:
-        with G.at((x, 4.0, 0)):
-            kit.lamp_post(G, m, 8.0, arms=1)
-    with G.at((x + 6, FAR_KERB_Y - 1.2, 0), rz=180):
-        kit.lamp_post(G, m, 8.0, arms=1)
-    x += 24.0
-with G.at((-9.5, KERB_Y + 0.6, 0)):
-    kit.traffic_light(G, m)
-with G.at((9.5, FAR_KERB_Y - 0.6, 0), rz=180):
-    kit.traffic_light(G, m)
-# parked cars
-paints = [M("car_white", "#e8e9ea", rough=0.28, metal=0.3), M("car_graphite", "#2c3036", rough=0.3, metal=0.7),
-          M("car_sand", "#b8a98a", rough=0.32, metal=0.6), M("car_blue", "#1f4f86", rough=0.3, metal=0.6)]
-for px, style, pi in ((-36, "suv", 0), (-29.5, "sedan", 1), (31, "pickup", 0), (37.5, "sedan", 2), (44, "suv", 3)):
-    with G.at((px, 3.4, 0), rz=180 if px < 0 else 0):
-        kit.car(G, m, style, paints[pi], lights=False)
+        G.box(m["stone"], (9.0, 1.3, 0.45), base=True, bevel=0.03, maxseg=0.9)
+        G.box(m["soil"], (8.76, 1.06, 0.04), at=(0, 0, 0.44))
 
 # ----------------------------------------------------------------------------- camera shots, stands, hotspots
 G.shot("street", (-17.0, FAR_KERB_Y - 2.6, 1.5), (-1.0, 0, 29.0), fov=62)
@@ -154,17 +114,18 @@ G.hotspot("lift", (B.LIFT_X, 13.9, 2.9))
 objs = G.finish()
 
 # ----------------------------------------------------------------------------- lighting
-set_world_hdri(os.path.join(DOWNLOADS, "hdri", "industrial_sunset_puresky_4k.hdr"), strength=1.0, rot_z=SKY["rot_z"])
-sd = Vector(SKY["sun_dir"])
-# a low warm key along the HDRI sun direction, lifted a little so the plaza is not all shadow
-key = Vector((sd.x, sd.y, max(sd.z, 0.2))).normalized()
-add_sun(-key, strength=2.2, color=(1.0, 0.72, 0.5), angle=3.0)
-# lobby fill (the emissive strips alone would be noisy)
+set_sky("sunset")
 for i in range(5):
-    add_area((-12 + i * 6.0, 6.6, 6.9), (0.6, 6.0), 260, color=(1.0, 0.86, 0.68), rot=(0, 0, 0))
-add_area((9.6, 10.2, 5.6), 2.4, 220, color=(1.0, 0.85, 0.65), rot=(0, 0, 0))
-add_area((B.LIFT_X, 15.3, 2.6), 1.4, 60, color=(1.0, 0.9, 0.75), rot=(0, 0, 0))
-add_area((0, -3.9, 4.25), (9.0, 4.4), 220, color=(1.0, 0.84, 0.62), rot=(0, 0, 0))
+    add_area((-12 + i * 6.0, 6.6, 6.9), (0.6, 6.0), 170, color=(1.0, 0.93, 0.83), rot=(0, 0, 0))
+add_area((9.6, 10.2, 5.6), 2.4, 120, color=(1.0, 0.92, 0.8), rot=(0, 0, 0))
+# wash down the state wall, the lift wall and the living wall
+add_area((9.6, 12.9, 6.5), (16.0, 0.2), 170, color=(1.0, 0.84, 0.62), target=(9.6, 14.0, 3.2))
+add_area((-9.6, 13.0, 7.0), (18.0, 0.2), 170, color=(1.0, 0.94, 0.85), target=(-9.6, 14.0, 3.0))
+add_area((17.6, 7.0, 7.0), (0.2, 9.0), 620, color=(1.0, 0.97, 0.9), target=(19.3, 7.0, 3.0))
+for lx in (-15.9, -9.1):
+    add_point((lx, 6.9, 1.58), 38, color=(1.0, 0.8, 0.55), radius=0.14)
+add_area((B.LIFT_X, 15.3, 2.6), 1.4, 34, color=(1.0, 0.9, 0.75), rot=(0, 0, 0))
+add_area((0, -3.9, 4.25), (9.0, 4.4), 190, color=(1.0, 0.84, 0.62), rot=(0, 0, 0))
 
 if arg("--preview"):
     for name, pos, tgt, fov in (("arr_street", (-17.0, FAR_KERB_Y - 2.6, 1.5), (-1.0, 0, 29.0), 62),
@@ -179,6 +140,8 @@ if arg("--poster"):
 if not arg("--nobake"):
     render_env("lobby", (0.5, 6.5, 1.7), samples=64)
     fast = arg("--fast")
+    cull_hidden([o for o in objs if o.get("lm") == "lm_arrival"], (-PX, KERB_Y, 0), (PX, PB, 40))
+    cull_hidden([o for o in objs if o.get("lm") == "lm_lobby"], (-B.W / 2 + 0.6, 0.0, 0), (B.W / 2 - 0.6, B.LOBBY_BACK, 8.0))
     bake_lightmap("lm_arrival", size=1024 if fast else 2048, samples=32 if fast else 160)
     bake_lightmap("lm_lobby", size=1024 if fast else 2048, samples=48 if fast else 256)
     bake_vertex(samples=32 if fast else 192)

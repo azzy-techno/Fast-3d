@@ -1,19 +1,20 @@
-import { CatmullRomCurve3, Color, MathUtils, Mesh, MeshBasicMaterial, Object3D, Vector3, type FogExp2 } from "three";
+import { CatmullRomCurve3, Color, MathUtils, Mesh, MeshBasicMaterial, Object3D, Vector3 } from "three";
 import { floors } from "../../content/floors";
 import { t, tr } from "../../i18n";
 import { finale, liftPanel, station } from "../../state";
 import { collectSpinners, type Spinner } from "../fx";
 import type { Guide } from "../guide";
 import { collectMotions, glowMotion, Spray } from "../motion";
+import { pictureMaterial } from "../materials";
 import { TourScene } from "../scene";
 import { logoTexture } from "../signs";
-import { makeGlow } from "../sky";
+import { makeGlow, nightfall } from "../sky";
 import { floorElevation } from "./floor";
 
 type Part = { node: Object3D; base: Vector3; off: Vector3 };
 type Slider = { node: Object3D; x0: number; slide: number };
 const EDGE = 7; // station index of the roof edge, where the closing drone shot starts
-const FLIGHT = 12; // seconds for the farewell pull-back
+const FLIGHT = 14; // seconds for the farewell pull-back
 
 const ease = (u: number) => (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
 
@@ -38,12 +39,15 @@ export class RoofScene extends TourScene {
   private fareTgt: CatmullRomCurve3 | null = null;
   private fareFov: number[] = [];
   private waved = false;
+  private night = 0;
   private fareSeen = false;
 
   protected async build() {
-    await Promise.all([this.setSky("dusk", { env: 1.25 }), this.loadTextures(["paving", "precast", "stone", "asphalt", "concrete", "wood"]), this.loadLightmaps(["lm_roof"])]);
-    this.look.exposure.value = 1.15;
-    this.look.windows.value.set(0.5, 1.7);
+    await Promise.all([this.setSky("dusk", "lobby"), this.loadTextures(["granite", "precast", "stone", "asphalt", "polished", "wood", "marble"]), this.loadLightmaps(["lm_roof"])]);
+    this.drop = floorElevation(9);
+    this.grade.exposure = 1.12;
+    this.grade.bloom = 0.08;
+    this.sunBox.set(new Vector3(-20, -0.2, -26), new Vector3(20, 12, 0.6));
     this.guideLook = {
       ...this.look,
       sky: { value: new Color(0.62, 0.58, 0.8) },
@@ -52,8 +56,6 @@ export class RoofScene extends TourScene {
       sunDir: { value: new Vector3(0.2, 0.5, -0.8).normalize() },
     };
     const { inst } = await this.addModel("models/roof.glb", { lm: "lm_roof" });
-    // the city sits a full tower height below, and is lit for dusk rather than for the afternoon bake
-    await this.addCity(floorElevation(9)).catch(() => {});
 
     // the tower's two signs, seen in the closing drone shot: original colours, as on arrival
     const [logo, logoPlate] = await Promise.all([logoTexture("brand/fast-logo-hd.png", 3.357, 0), logoTexture("brand/fast-logo-hd.png", 3.357, 0.085, "#f6f8fa")]);
@@ -61,7 +63,7 @@ export class RoofScene extends TourScene {
       const mesh = o as Mesh;
       if (!mesh.isMesh || (mesh.material as MeshBasicMaterial).name !== "sign_logo") return;
       const crown = /crown/.test(String(mesh.userData.group));
-      mesh.material = new MeshBasicMaterial({ map: crown ? logoPlate : logo, transparent: true, alphaTest: 0.04, toneMapped: false, fog: false });
+      mesh.material = pictureMaterial({ map: crown ? logoPlate : logo, transparent: true, alphaTest: 0.04 });
     });
 
     inst.traverse((o) => {
@@ -130,6 +132,9 @@ export class RoofScene extends TourScene {
 
   enter() {
     this.explode = 0;
+    this.night = 0;
+    this.look.exposure.value = 1;
+    this.grade.exposure = 1.12;
     this.flying = false;
     this.flight = 0;
     this.liftOpen = 1;
@@ -138,6 +143,7 @@ export class RoofScene extends TourScene {
   }
 
   exit() {
+    this.night = 0;
     this.flying = false;
     this.flight = 0;
     finale.value = "none";
@@ -198,11 +204,17 @@ export class RoofScene extends TourScene {
     this.liftOpen = MathUtils.damp(this.liftOpen, cam.distanceTo(this.liftFront) < 6.5 ? 1 : 0, 2.6, dt);
     for (const d of this.liftDoors) d.node.position.x = d.x0 + d.slide * this.liftOpen;
 
+    // the evening goes on while the drone climbs: windows switch on, the streets glow, the stars come out
+    const n = MathUtils.smoothstep(this.flight, 1.5, FLIGHT * 0.92);
+    if (n !== this.night) {
+      this.night = n;
+      nightfall(n);
+      this.look.exposure.value = MathUtils.lerp(1, 0.62, n);
+      this.grade.exposure = MathUtils.lerp(1.12, 1.3, n);
+    }
+
     // endings
     if (this.flying) this.flight = Math.min(FLIGHT, this.flight + dt);
-    // the dusk haze thins as the camera pulls away, so streets and park stay crisp in the closing shot
-    const fog = this.root.fog as FogExp2 | null;
-    if (fog && "density" in fog) fog.density = MathUtils.lerp(0.0024, 0.0011, MathUtils.clamp(this.flight / FLIGHT, 0, 1));
     else if (this.flight > 0) {
       this.flight = Math.max(0, this.flight - dt * 4.5);
       if (this.flight === 0 && finale.value === "farewell") finale.value = "none";

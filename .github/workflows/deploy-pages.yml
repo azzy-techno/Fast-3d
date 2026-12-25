@@ -1,4 +1,4 @@
-name: Deploy FAST homepage
+name: Deploy FAST website
 
 on:
   push:
@@ -23,16 +23,19 @@ jobs:
         with:
           node-version: "24"
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            web/package-lock.json
       - name: Install locked dependencies
-        run: npm ci
-      - name: Build for the repository URL
+        run: npm ci && npm ci --prefix web
+      - name: Build the website and the 3D tour for the repository URL
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
-        run: npm run build
+        run: npm run site
       - name: Upload website
         uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: _site
   deploy:
     runs-on: ubuntu-latest
     needs: build

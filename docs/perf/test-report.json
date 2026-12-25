@@ -1,17 +1,17 @@
 {
- "when": "2026-11-24T17:27:58.986Z",
- "passed": 42,
+ "when": "2026-12-24T14:03:14.029Z",
+ "passed": 41,
  "failed": 0,
  "results": [
   {
    "name": "first view shows headline, services and contact before 3D is ready",
    "pass": true,
-   "detail": "40 ms"
+   "detail": "44 ms"
   },
   {
    "name": "3D arrival ready",
    "pass": true,
-   "detail": "974 ms"
+   "detail": "2894 ms"
   },
   {
    "name": "street stop shows the company headline",
@@ -86,7 +86,7 @@
   {
    "name": "services menu jumps straight to a floor",
    "pass": true,
-   "detail": "2404 ms"
+   "detail": "2382 ms"
   },
   {
    "name": "contact sheet has email and the RFQ link",
@@ -116,12 +116,12 @@
   {
    "name": "ten consecutive lift rides all arrive",
    "pass": true,
-   "detail": "electrical:2400ms mechanical:2376ms fabrication:2395ms civil:2391ms ict:2382ms digital:2404ms roof:2399ms about:2387ms arrival:2399ms electrical:2382ms"
+   "detail": "electrical:2378ms mechanical:2373ms fabrication:2366ms civil:2369ms ict:2373ms digital:2371ms roof:2361ms about:2362ms arrival:2365ms electrical:2366ms"
   },
   {
    "name": "no frame gap over 250 ms during any ride",
    "pass": true,
-   "detail": "electrical:17 mechanical:18 fabrication:33 civil:17 ict:33 digital:33 roof:33 about:133 arrival:17 electrical:17"
+   "detail": "electrical:55 mechanical:49 fabrication:49 civil:36 ict:67 digital:79 roof:103 about:236 arrival:67 electrical:55"
   },
   {
    "name": "changing floor mid-ride ends on the last choice",
@@ -139,24 +139,19 @@
    "detail": "LEVEL 07 · INDUSTRIAL ICT · 1 / 5"
   },
   {
-   "name": "roof edge offers the two endings",
+   "name": "past the last cooling-tower stop the drone pull-out starts by itself",
    "pass": true,
    "detail": ""
-  },
-  {
-   "name": "following the engineer returns to the lift",
-   "pass": true,
-   "detail": "Where would you like to go?"
   },
   {
    "name": "skyline farewell flies out and shows the closing message",
    "pass": true,
-   "detail": "{\"flight\":12,\"txt\":\"Thank you for visiting FAST.\",\"y\":62}"
+   "detail": "{\"flight\":13.511299999999961,\"txt\":\"Thank you for visiting FAST.\",\"y\":85.59058922457557}"
   },
   {
-   "name": "back to the rooftop restores the choice",
+   "name": "back to the rooftop returns to the last cooling-tower stop",
    "pass": true,
-   "detail": ""
+   "detail": "ROOF · COOLING TOWERS · 6 / 6"
   },
   {
    "name": "no runtime errors on desktop",

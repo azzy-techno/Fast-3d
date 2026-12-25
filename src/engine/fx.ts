@@ -79,7 +79,8 @@ export class Flow {
   }
 }
 
-export type Spinner = { node: Object3D; axis: Vector3; speed: number };
+/** `bay` is set when the piece only turns once its stage has opened. */
+export type Spinner = { node: Object3D; axis: Vector3; speed: number; bay?: number };
 
 /** Collect nodes the Blender scripts tagged with a `spin` property ([x, y, z, rad/s] in three.js axes). */
 export function collectSpinners(root: Object3D): Spinner[] {
@@ -89,7 +90,7 @@ export function collectSpinners(root: Object3D): Spinner[] {
     if (s && !(o as { isMesh?: boolean }).isMesh) {
       o.userData.movable = true;
       o.traverse((c) => (c.matrixAutoUpdate = true));
-      out.push({ node: o, axis: new Vector3(s[0], s[1], s[2]).normalize(), speed: s[3] });
+      out.push({ node: o, axis: new Vector3(s[0], s[1], s[2]).normalize(), speed: s[3], bay: Array.isArray(o.userData.move) ? Number(o.userData.bay) : undefined });
     }
   });
   return out;

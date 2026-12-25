@@ -190,9 +190,17 @@ class Geo:
         """Everything added inside goes into `name`. pivot (in current local space) makes it a movable node."""
         if name not in self.groups:
             wp = None
+            frame = None
             if pivot is not None:
                 wp = self.stack[-1] @ Vector(pivot)
-            self.groups[name] = dict(pivot=wp, bake=bake, parent=parent, props=props)
+                # the node keeps the direction of the frame it was built in, so spins, slides and doors
+                # still move along their own axes when a whole exhibit is turned to face another way
+                frame = Matrix.Translation(wp) @ self.stack[-1].to_quaternion().to_matrix().to_4x4()
+                if "conveyor" in props:
+                    a_, b_, v_ = props["conveyor"]
+                    sc_ = self.stack[-1].to_scale().x
+                    props["conveyor"] = [(a_ - pivot[0]) * sc_, (b_ - pivot[0]) * sc_, v_]
+            self.groups[name] = dict(pivot=wp, frame=frame, bake=bake, parent=parent, props=props)
         prev = self.cur_group
         self.cur_group = name
         try:
@@ -478,7 +486,7 @@ class Geo:
         for gname, g in self.groups.items():
             if g["pivot"] is not None:
                 e = bpy.data.objects.new(gname, None)
-                e.location = g["pivot"]
+                e.matrix_basis = g["frame"]
                 coll.objects.link(e)
                 empties[gname] = e
                 for k, v in g["props"].items():
@@ -487,7 +495,7 @@ class Geo:
             if g["parent"] and gname in empties and g["parent"] in empties:
                 e, p = empties[gname], empties[g["parent"]]
                 e.parent = p
-                e.location = g["pivot"] - self.groups[g["parent"]]["pivot"]
+                e.matrix_basis = self.groups[g["parent"]]["frame"].inverted() @ g["frame"]
         out = []
         for (gname, mname), b in self.buckets.items():
             if not b["v"]:
@@ -497,7 +505,8 @@ class Geo:
             piv = g["pivot"]
             verts = b["v"]
             if piv is not None:
-                verts = [(v[0] - piv.x, v[1] - piv.y, v[2] - piv.z) for v in verts]
+                inv = g["frame"].inverted()
+                verts = [tuple(inv @ Vector(v)) for v in verts]
             me.from_pydata(verts, [], b["f"])
             uvl = me.uv_layers.new(name="uv")
             flat = [c for face in b["uv"] for uv in face for c in uv]
@@ -574,6 +583,22 @@ def set_world_hdri(path, strength=1.0, rot_z=0.0):
     nt.links.new(env.outputs["Color"], bg.inputs["Color"])
     bg.inputs["Strength"].default_value = strength
     return w
+
+
+def set_sky(name, sun=True):
+    """The rendered sky of a scene as ambient light, plus the matching sun (tools/sky.mjs). The sun itself is
+    real-time in the browser; bakes keep only what it bounces (see _two_pass)."""
+    info = json.load(open(os.path.join(WORK, "sky.json")))[name]
+    set_world_hdri(os.path.join(WORK, f"world_{name}.hdr"), strength=1.0, rot_z=info["rot_z"])
+    if sun:
+        c = SUN[name]
+        k = max(c)
+        add_sun(-Vector(info["sun_dir"]), strength=k, color=tuple(x / k for x in c), angle=0.6)
+    return info
+
+
+SUN = {"sunset": (5.4, 3.15, 1.5), "dusk": (0.95, 0.3, 0.08)}    # irradiance, as in src/engine/sky.ts
+ENV_RANGE = 16.0
 
 
 def set_world_color(color, strength=1.0):
@@ -677,6 +702,7 @@ def render_env(name, pos, res=(1024, 512), samples=48, exposure=0.0):
     sc.collection.objects.link(ob)
     ob.location = pos
     ob.rotation_euler = (math.pi / 2, 0, 0)   # looking along +Y, Z up
+    sc.render.film_transparent = False
     cam.clip_start = 0.02
     sc.camera = ob
     sc.render.resolution_x, sc.render.resolution_y = res
@@ -686,18 +712,23 @@ def render_env(name, pos, res=(1024, 512), samples=48, exposure=0.0):
     sc.view_settings.view_transform = "Standard"
     sc.view_settings.look = "None"
     sc.view_settings.exposure = exposure
-    sc.render.image_settings.file_format = "PNG"
-    tmp = os.path.join(WORK, f"_envraw_{name}.png")
+    sc.render.image_settings.file_format = "OPEN_EXR"
+    sc.render.image_settings.color_depth = "32"
+    tmp = os.path.join(WORK, f"_envraw_{name}.exr")
     sc.render.filepath = tmp
     bpy.ops.render.render(write_still=True)
     sc.view_settings.view_transform, sc.view_settings.look, sc.view_settings.exposure = vt, look, ex
     bpy.data.objects.remove(ob)
     img = bpy.data.images.load(tmp)
+    img.colorspace_settings.name = "Non-Color"
     w, h = img.size
     px = np.empty(w * h * 4, dtype=np.float32)
     img.pixels.foreach_get(px)
     px = np.roll(px.reshape(h, w, 4), -w // 4, axis=1)   # Blender pano -> three.js equirect convention
+    px = np.sqrt(np.clip(px / ENV_RANGE, 0.0, 1.0))
+    px[:, :, 3] = 1.0
     out = bpy.data.images.new("envout", w, h, alpha=False)
+    out.colorspace_settings.name = "Non-Color"
     out.pixels.foreach_set(px.ravel())
     out.filepath_raw = os.path.join(WORK, f"env_{name}.png")
     out.file_format = "PNG"
@@ -784,7 +815,30 @@ def _select(objs, active=None):
     bpy.context.view_layer.objects.active = active or objs[0]
 
 
-def unwrap_lightmap(objs, margin=0.004, angle=66):
+def cull_hidden(objs, lo, hi, eps=0.02):
+    """Drop faces nobody inside the box lo..hi can see (backs of walls, undersides of slabs), so the light map
+    is spent on what shows."""
+    n = 0
+    for o in objs:
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        gone = []
+        for f in bm.faces:
+            c = f.calc_center_median()
+            q = Vector([min(max(c[i], lo[i]), hi[i]) for i in range(3)])
+            d = q - c
+            if d.length > eps and d.normalized().dot(f.normal) < 0.05:
+                gone.append(f)
+        n += len(gone)
+        if len(gone) == len(bm.faces):
+            gone = gone[1:]   # an object needs one face left to be baked at all
+        bmesh.ops.delete(bm, geom=gone, context="FACES")
+        bm.to_mesh(o.data)
+        bm.free()
+    log(f"culled {n} hidden faces")
+
+
+def unwrap_lightmap(objs, margin=0.005, angle=66):
     """Second UV set ('lm') shared by all objs, packed into one 0..1 atlas."""
     for o in objs:
         me = o.data
@@ -805,7 +859,84 @@ def _encode(arr):
     return np.sqrt(np.clip(arr / RANGE, 0.0, 1.0))
 
 
-def bake_lightmap(name, size=2048, samples=96, margin=12, all_objs=None):
+def _denoise(px):
+    """Clean the last grain out of a light map with OpenImageDenoise, run through the compositor."""
+    n = px.shape[0]
+    keep = bpy.context.scene
+    tmp_in, tmp_out = (os.path.join(WORK, f"_dn_{os.getpid()}_{k}.exr") for k in ("in", "out"))
+    f = bpy.data.images.new("_dn", n, n, alpha=False, float_buffer=True)
+    f.colorspace_settings.name = "Non-Color"
+    f.pixels.foreach_set(px.astype(np.float32).ravel())
+    f.filepath_raw = tmp_in
+    f.file_format = "OPEN_EXR"
+    f.save()
+    src = bpy.data.images.load(tmp_in)
+    src.colorspace_settings.name = "Non-Color"
+    sc = bpy.data.scenes.new("_dn")
+    bpy.context.window.scene = sc if bpy.context.window else keep
+    t = bpy.data.node_groups.new("_dn", "CompositorNodeTree")
+    sc.compositing_node_group = t
+    i, d, o = t.nodes.new("CompositorNodeImage"), t.nodes.new("CompositorNodeDenoise"), t.nodes.new("NodeGroupOutput")
+    i.image = src
+    t.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+    t.links.new(i.outputs[0], d.inputs[0])
+    t.links.new(d.outputs[0], t.nodes[-1].inputs[0])
+    cam = bpy.data.objects.new("_dn", bpy.data.cameras.new("_dn"))
+    sc.collection.objects.link(cam)
+    sc.camera = cam
+    sc.render.engine = "BLENDER_WORKBENCH"
+    sc.render.resolution_x = sc.render.resolution_y = n
+    sc.render.resolution_percentage = 100
+    sc.view_settings.view_transform = "Raw"
+    sc.render.image_settings.file_format = "OPEN_EXR"
+    sc.render.image_settings.color_depth = "32"
+    sc.render.filepath = tmp_out
+    bpy.ops.render.render(write_still=True, scene=sc.name)
+    r = bpy.data.images.load(tmp_out)
+    r.colorspace_settings.name = "Non-Color"
+    out = np.empty(n * n * 4, dtype=np.float32)
+    r.pixels.foreach_get(out)
+    if bpy.context.window:
+        bpy.context.window.scene = keep
+    return out.reshape(n, n, 4)
+
+
+def _two_pass(run, samples):
+    """Light = (sky + lamps, all of it) + (the sun, only what it bounces). `run` bakes and returns an array."""
+    sc = bpy.context.scene
+    bk = sc.render.bake
+    suns = [o for o in sc.objects if o.type == "LIGHT" and o.data.type == "SUN"]
+    lamps = [o for o in sc.objects if o.type == "LIGHT" and o.data.type != "SUN"]
+    bg = sc.world.node_tree.nodes["Background"].inputs["Strength"]
+    ems = [n.inputs["Strength"] for t in bpy.data.materials if t.name.endswith("__bake") for n in t.node_tree.nodes if n.type == "EMISSION"]
+    for o in suns:
+        o.hide_render = True
+    sc.cycles.samples = samples
+    bk.use_pass_direct = True
+    bk.use_pass_indirect = True
+    out = run()
+    if suns:
+        keep = bg.default_value, [e.default_value for e in ems]
+        bg.default_value = 0.0
+        for e in ems:
+            e.default_value = 0.0
+        for o in suns:
+            o.hide_render = False
+        for o in lamps:
+            o.hide_render = True
+        sc.cycles.samples = max(16, samples // 2)
+        bk.use_pass_direct = False
+        out = out + run()
+        bk.use_pass_direct = True
+        bg.default_value = keep[0]
+        for e, v in zip(ems, keep[1]):
+            e.default_value = v
+        for o in lamps:
+            o.hide_render = False
+    return out
+
+
+def bake_lightmap(name, size=2048, samples=96, margin=None, all_objs=None):
     """Bake diffuse irradiance for all objects flagged bake='lm' into public/tex/<name>.webp."""
     sc = bpy.context.scene
     objs = [o for o in (all_objs or sc.objects) if o.type == "MESH" and o.get("bake") == "lm" and o.get("lm", "") in ("", name)]
@@ -824,7 +955,7 @@ def bake_lightmap(name, size=2048, samples=96, margin=12, all_objs=None):
     bk.use_pass_indirect = True
     bk.use_pass_color = False
     bk.target = "IMAGE_TEXTURES"
-    bk.margin = margin
+    bk.margin = margin or max(2, int(size * 0.0022))   # stay inside the gap between islands
     try:
         bk.margin_type = "EXTEND"
     except Exception:
@@ -832,11 +963,16 @@ def bake_lightmap(name, size=2048, samples=96, margin=12, all_objs=None):
     bk.use_clear = True
     bk.use_selected_to_active = False
     _select(objs)
-    bpy.ops.object.bake(type="DIFFUSE")
+
+    def run():
+        bpy.ops.object.bake(type="DIFFUSE")
+        a = np.empty(size * size * 4, dtype=np.float32)
+        img.pixels.foreach_get(a)
+        return a.reshape(size, size, 4)
+
+    px = _two_pass(run, samples)
     _restore(saved)
-    px = np.empty(size * size * 4, dtype=np.float32)
-    img.pixels.foreach_get(px)
-    px = px.reshape(size, size, 4)
+    px = _denoise(px)
     enc = _encode(px[:, :, :3])
     out = bpy.data.images.new(name + "_8", size, size, alpha=False, float_buffer=False)
     out.colorspace_settings.name = "Non-Color"
@@ -849,6 +985,86 @@ def bake_lightmap(name, size=2048, samples=96, margin=12, all_objs=None):
     out.save()
     log(f"lightmap {name} {size}px {time.time() - t0:.1f}s (mean {float(px[:, :, :3].mean()):.3f}, max {float(px[:, :, :3].max()):.2f})")
     return png
+
+
+def _clean_vertex_bake(objs, full, smooth=("stage_deck",)):
+    """Corners hidden under something standing on the surface bake black and would smear out from under it:
+    give them the light of the open corners around them. Decks are also evened out."""
+    from mathutils.bvhtree import BVHTree
+    vs, fs, off = [], [], 0
+    dg = bpy.context.evaluated_depsgraph_get()
+    for o in bpy.context.scene.objects:
+        if o.type != "MESH" or o.hide_render:
+            continue
+        mw = o.matrix_world
+        vs += [mw @ v.co for v in o.data.vertices]
+        fs += [tuple(i + off for i in p.vertices) for p in o.data.polygons]
+        off = len(vs)
+    tree = BVHTree.FromPolygons(vs, fs)
+    at = filled = 0
+    for o in objs:
+        me = o.data
+        n = len(me.loops)
+        buf = full[at:at + n * 4].reshape(n, 4)
+        at += n * 4
+        mw = o.matrix_world
+        rot = mw.to_3x3()
+        deck = [any(s in (m.name if m else "") for s in smooth) for m in me.materials] or [False]
+        keys, open_ = {}, np.ones(n, dtype=bool)
+        corner = np.zeros(n, dtype=np.int64)
+        for p in me.polygons:
+            nw = (rot @ p.normal).normalized()
+            kn = (round(p.normal.x, 1), round(p.normal.y, 1), round(p.normal.z, 1))
+            for li in p.loop_indices:
+                co = me.vertices[me.loops[li].vertex_index].co
+                k = (round(co.x, 3), round(co.y, 3), round(co.z, 3), kn)
+                if k not in keys:
+                    w = mw @ co
+                    # a hair towards the middle of the face, so an edge does not see its own neighbour
+                    w = w.lerp(mw @ p.center, 0.02) + nw * 0.003
+                    keys[k] = (len(keys), tree.ray_cast(w, nw, 0.03)[0] is None)
+                corner[li], open_[li] = keys[k]
+        if not len(keys):
+            continue
+        K = len(keys)
+        col = np.zeros((K, 3))
+        cnt = np.zeros(K)
+        ok = np.zeros(K, dtype=bool)
+        np.add.at(col, corner, buf[:, :3])
+        np.add.at(cnt, corner, 1)
+        col /= np.maximum(cnt, 1)[:, None]
+        ok[corner] = open_
+        polys = [(corner[p.loop_start:p.loop_start + p.loop_total], deck[min(p.material_index, len(deck) - 1)]) for p in me.polygons]
+        bad = np.count_nonzero(~ok)
+        for _ in range(6):
+            if ok.all():
+                break
+            s, w = np.zeros((K, 3)), np.zeros(K)
+            for ids, _d in polys:
+                good = ids[ok[ids]]
+                if len(good) and len(good) < len(ids):
+                    miss = ids[~ok[ids]]
+                    s[miss] += col[good].mean(axis=0)
+                    w[miss] += 1
+            hit = w > 0
+            if not hit.any():
+                break
+            col[hit] = s[hit] / w[hit][:, None]
+            ok |= hit
+        filled += bad
+        for _ in range(4):
+            s, w = np.zeros((K, 3)), np.zeros(K)
+            for ids, d in polys:
+                if d:
+                    s[ids] += col[ids].mean(axis=0)
+                    w[ids] += 1
+            hit = w > 0
+            if not hit.any():
+                break
+            col[hit] = 0.35 * col[hit] + 0.65 * s[hit] / w[hit][:, None]
+        buf[:, :3] = col[corner]
+    log(f"filled {filled} covered corners")
+    return full
 
 
 def bake_vertex(samples=128, all_objs=None, extra_subdiv=None):
@@ -875,16 +1091,28 @@ def bake_vertex(samples=128, all_objs=None, extra_subdiv=None):
     bk.target = "VERTEX_COLORS"
     bk.use_selected_to_active = False
     _select(objs)
-    bpy.ops.object.bake(type="DIFFUSE")
+
+    def run():
+        bpy.ops.object.bake(type="DIFFUSE")
+        parts = []
+        for o in objs:
+            attr = o.data.color_attributes["Col"]
+            b = np.empty(len(attr.data) * 4, dtype=np.float32)
+            attr.data.foreach_get("color", b)
+            parts.append(b)
+        return np.concatenate(parts)
+
+    full = _two_pass(run, samples)
     _restore(saved)
+    full = _clean_vertex_bake(objs, full)
     tot = 0
+    at = 0
     for o in objs:
         me = o.data
         attr = me.color_attributes["Col"]
         n = len(attr.data)
-        buf = np.empty(n * 4, dtype=np.float32)
-        attr.data.foreach_get("color", buf)
-        buf = buf.reshape(n, 4)
+        buf = full[at:at + n * 4].reshape(n, 4)
+        at += n * 4
         buf[:, :3] = _encode(buf[:, :3])
         buf[:, 3] = 1.0
         attr.data.foreach_set("color", buf.ravel())

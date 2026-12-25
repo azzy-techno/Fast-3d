@@ -17,7 +17,7 @@ export async function boot(canvas: HTMLCanvasElement, stage: HTMLElement, labels
   bindEngine(engine, () => {
     const a = engine.sceneFor("arrival") as ArrivalScene;
     a.fromLift = false;
-    if (engine.current === a) engine.jumpTo("street");
+    if (engine.current === a) a.playOpening();
     else void engine.travel("arrival");
   });
   // Arriving at reception by lift (rather than from the street) starts in front of the lift doors.

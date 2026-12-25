@@ -15,6 +15,15 @@
   --pad: clamp(14px, 2.4vw, 28px);
   color-scheme: dark;
 }
+/* moving between the website and the tour fades from one to the other (the website opts in as well) */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+::view-transition {
+  background: var(--bg);
+}
 * {
   box-sizing: border-box;
 }
@@ -232,14 +241,28 @@ html[data-mode="lite"] .top {
 .top > * {
   pointer-events: auto;
 }
+/* the logo always in its own colours, on a light plate */
 .brand {
   display: block;
   cursor: pointer;
-  border-radius: 6px;
+  padding: 7px 12px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 6px 22px rgba(4, 8, 14, 0.28);
+  transition: transform 0.25s var(--ease);
+}
+.brand:hover {
+  transform: translateY(-1px);
 }
 .brand img {
-  height: 30px;
+  height: 26px;
   width: auto;
+}
+.logo-plate {
+  background: #fff;
+  border-radius: 10px;
+  padding: 8px 12px;
+  box-sizing: content-box;
 }
 .top-nav {
   display: flex;
@@ -253,6 +276,12 @@ html[data-mode="lite"] .top {
 }
 .lang {
   font-family: "Cairo", var(--body);
+}
+.lang b {
+  font-weight: inherit;
+}
+.lang-short {
+  display: none;
 }
 
 /* ---------------------------------------------------------------- stage */
@@ -407,7 +436,7 @@ html[lang="ar"] .hs-text {
   position: absolute;
   z-index: 1;
   inset-inline-start: var(--pad);
-  bottom: calc(var(--pad) + env(safe-area-inset-bottom) + 8px);
+  bottom: calc(7.5vh + var(--pad) + 14px);
   max-width: min(620px, calc(100% - 2 * var(--pad)));
 }
 .poster-copy h1 {
@@ -442,47 +471,73 @@ html[lang="ar"] .hs-text {
   flex-wrap: wrap;
 }
 
-/* story card */
+/* story: a lower third set straight on the picture, over a soft shade rather than in a box */
 .card {
   position: absolute;
   z-index: 10;
   inset-inline-start: var(--pad);
   bottom: calc(var(--pad) + env(safe-area-inset-bottom));
   width: min(430px, calc(100% - 2 * var(--pad)));
-  padding: 22px 24px 20px;
-  border-radius: 18px;
-  background: linear-gradient(160deg, rgba(16, 22, 31, 0.94), rgba(9, 13, 19, 0.9));
-  border: 1px solid var(--line);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
-  animation: rise 0.5s var(--ease) both;
+  padding: 0;
 }
 .card::before {
   content: "";
   position: absolute;
-  inset-inline-start: 0;
-  top: 22px;
-  width: 3px;
-  height: 34px;
-  border-radius: 0 3px 3px 0;
-  background: var(--accent);
+  z-index: -1;
+  inset: -170px -230px calc(-2 * var(--pad)) calc(-2 * var(--pad));
+  background: radial-gradient(ellipse 100% 100% at 0% 100%, rgba(5, 9, 14, 0.95) 0%, rgba(5, 9, 14, 0.9) 45%, rgba(5, 9, 14, 0.66) 68%, rgba(5, 9, 14, 0.25) 86%, rgba(5, 9, 14, 0) 100%);
+  pointer-events: none;
+  animation: shade 0.6s ease both;
 }
 [dir="rtl"] .card::before {
-  border-radius: 3px 0 0 3px;
+  inset: -170px calc(-2 * var(--pad)) calc(-2 * var(--pad)) -230px;
+  background: radial-gradient(ellipse 100% 100% at 100% 100%, rgba(5, 9, 14, 0.95) 0%, rgba(5, 9, 14, 0.9) 45%, rgba(5, 9, 14, 0.66) 68%, rgba(5, 9, 14, 0.25) 86%, rgba(5, 9, 14, 0) 100%);
+}
+@keyframes shade {
+  from {
+    opacity: 0;
+  }
 }
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(18px);
   }
 }
+.card > * {
+  animation: rise 0.7s var(--ease) both;
+}
+.card > :nth-child(2) {
+  animation-delay: 0.07s;
+}
+.card > :nth-child(3) {
+  animation-delay: 0.14s;
+}
+.card > :nth-child(4) {
+  animation-delay: 0.21s;
+}
+.card .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: rgba(245, 242, 234, 0.92);
+}
+.card .eyebrow::before {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+}
 .card h2 {
-  font-size: clamp(21px, 2.3vw, 28px);
-  margin: 9px 0 10px;
+  font-size: clamp(23px, 2.5vw, 33px);
+  margin: 10px 0 12px;
 }
 .card-body {
-  color: rgba(245, 242, 234, 0.84);
+  color: rgba(245, 242, 234, 0.9);
   font-size: 15px;
-  max-width: 46ch;
+  max-width: 44ch;
 }
 html[lang="ar"] .card-body {
   font-size: 16px;
@@ -499,12 +554,8 @@ html[lang="ar"] .card-body {
   position: absolute;
   z-index: 10;
   inset-inline-end: var(--pad);
-  top: 50%;
-  transform: translateY(-50%);
+  top: calc(env(safe-area-inset-top) + 76px);
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 18px;
 }
 .lift-call {
   display: flex;
@@ -545,23 +596,58 @@ html[lang="ar"] .card-body {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* player */
+.player {
+  position: absolute;
+  z-index: 11;
+  inset-inline-end: var(--pad);
+  bottom: calc(var(--pad) + env(safe-area-inset-bottom));
+  width: min(760px, calc(100% - 430px - 4 * var(--pad)));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 16px 7px 7px;
+  border-radius: 999px;
+  background: rgba(8, 12, 18, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  animation: rise 0.7s 0.1s var(--ease) both;
+}
+[dir="rtl"] .player {
+  padding: 7px 7px 7px 16px;
+}
+.player-play,
 .sound {
-  width: 40px;
-  height: 40px;
+  flex: none;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: rgba(10, 15, 22, 0.86);
-  border: 1px solid var(--line);
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.player-play {
+  background: var(--ink);
+  color: #0b1118;
+}
+.player-play .ico {
+  fill: currentColor;
+}
+.player-play:hover {
+  background: #fff;
+}
+.player.is-auto .player-play {
+  background: var(--accent);
 }
 .sound:hover {
-  border-color: rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.12);
 }
 .sound[aria-pressed="true"] {
   color: var(--accent);
 }
-.stage[data-finale="farewell"] .labels,
-.stage[data-finale="farewell"] .hint {
+.stage[data-cine="true"] .labels,
+.stage[data-cine="true"] .hint {
   display: none;
 }
 .proj li small {
@@ -585,45 +671,230 @@ html[lang="ar"] .card-body {
   width: auto;
 }
 .stops {
+  flex: 1;
+  min-width: 0;
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding-inline-end: 12px;
+  gap: 5px;
+  margin-inline-start: 6px;
+}
+.stops li {
+  flex: 1 1 auto;
+  min-width: 0;
+  transition: flex-grow 0.6s var(--ease);
+}
+.stops li.is-on {
+  flex-grow: 1.5;
 }
 .stops button {
   display: block;
-  width: 22px;
-  height: 22px;
-  position: relative;
+  width: 100%;
+  padding: 9px 0 8px;
+  text-align: start;
 }
-.stops button::after {
+.stops i {
+  position: relative;
+  display: block;
+  height: 3px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+}
+.stops i::after {
   content: "";
   position: absolute;
-  inset-inline-end: 6px;
-  top: 10px;
-  width: 10px;
-  height: 2px;
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.45);
-  transition:
-    width 0.25s var(--ease),
-    background 0.25s;
-}
-.stops button:hover::after {
-  background: #fff;
-  width: 14px;
-}
-.stops button.is-on::after {
-  width: 20px;
-  inset-inline-end: 1px;
+  inset: 0;
+  border-radius: 3px;
   background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.7s var(--ease);
+}
+[dir="rtl"] .stops i::after {
+  transform-origin: right;
+}
+.stops .is-past i::after,
+.stops .is-on i::after {
+  transform: none;
+}
+.stops .is-past i::after {
+  opacity: 0.55;
+}
+.player.is-auto .is-on i::after {
+  background: linear-gradient(90deg, var(--accent) 40%, #fff 50%, var(--accent) 60%);
+  background-size: 260% 100%;
+  animation: run 2.4s linear infinite;
+}
+@keyframes run {
+  from {
+    background-position: 130% 0;
+  }
+  to {
+    background-position: -30% 0;
+  }
+}
+.stops span {
+  display: block;
+  margin-top: 7px;
+  font: 600 11.5px/1.2 var(--body);
+  color: rgba(245, 242, 234, 0.62);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 0.3s;
+}
+html[lang="ar"] .stops span {
+  font-size: 12.5px;
+  line-height: 1.4;
+  margin-top: 5px;
+}
+.stops button:hover i {
+  background: rgba(255, 255, 255, 0.45);
+}
+.stops button:hover span,
+.stops .is-on span {
+  color: var(--ink);
+}
+
+/* names of the parts of an open machine */
+.call {
+  position: absolute;
+  left: 0;
+  top: 0;
+  direction: ltr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.25s,
+    visibility 0.25s;
+}
+.call.is-shown {
+  opacity: 1;
+  visibility: visible;
+}
+.call-dot {
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 3px rgba(8, 12, 18, 0.55),
+    0 0 0 4px rgba(255, 255, 255, 0.55);
+}
+.call-line {
+  position: absolute;
+  left: 0;
+  top: -0.75px;
+  width: 100px;
+  height: 1.5px;
+  transform-origin: 0 50%;
+  background: linear-gradient(#fff, #fff) no-repeat 0 0 / 0% 100%;
+  opacity: 0.85;
+}
+.call-tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 8px 12px;
+  border-radius: 9px;
+  font: 600 13px/1.1 var(--body);
+  white-space: nowrap;
+  unicode-bidi: plaintext;
+  color: var(--ink);
+  background: rgba(8, 12, 18, 0.88);
+  opacity: 0;
+}
+html[lang="ar"] .call-tag {
+  font-size: 14px;
+  line-height: 1.3;
+}
+.call.is-shown .call-line {
+  background-size: 100% 100%;
+  transition: background-size 0.45s calc(var(--n) * 0.16s) var(--ease);
+}
+.call.is-shown .call-tag {
+  opacity: 1;
+  transition: opacity 0.35s calc(0.32s + var(--n) * 0.16s);
+}
+
+/* film: bars while the camera flies itself, and the dip that hides a cut */
+.bars::before,
+.bars::after {
+  content: "";
+  position: absolute;
+  z-index: 8;
+  inset-inline: 0;
+  height: 7.5vh;
+  background: #05080c;
+  transition: transform 1s var(--ease);
+}
+.bars::before {
+  top: 0;
+  transform: translateY(-101%);
+}
+.bars::after {
+  bottom: 0;
+  transform: translateY(101%);
+}
+.stage[data-cine="true"] .bars::before,
+.stage[data-cine="true"] .bars::after {
+  transform: none;
+}
+.cut {
+  position: absolute;
+  inset: 0;
+  z-index: 19;
+  background: #05080c;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.7s ease;
+}
+.cut.is-on {
+  opacity: 1;
+  transition-duration: 0.25s;
+}
+.opening {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+}
+.opening::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(6, 10, 15, 0.8), rgba(6, 10, 15, 0.18) 58%, rgba(6, 10, 15, 0)), linear-gradient(transparent 55%, rgba(6, 10, 15, 0.6));
+  animation: leave 1.6s 6.6s ease forwards;
+}
+[dir="rtl"] .opening::before {
+  background: linear-gradient(270deg, rgba(6, 10, 15, 0.8), rgba(6, 10, 15, 0.18) 58%, rgba(6, 10, 15, 0)), linear-gradient(transparent 55%, rgba(6, 10, 15, 0.6));
+}
+.opening .poster-copy {
+  bottom: calc(7.5vh + var(--pad) + 14px);
+  animation: leave 1.1s 6.8s ease forwards;
+}
+@keyframes leave {
+  to {
+    opacity: 0;
+  }
+}
+.poster-copy .eyebrow {
+  color: rgba(245, 242, 234, 0.92);
+}
+.opening-skip {
+  position: absolute;
+  inset-inline-end: var(--pad);
+  bottom: calc(7.5vh + var(--pad));
+  pointer-events: auto;
 }
 
 .hint {
   position: absolute;
   z-index: 9;
   left: 50%;
-  bottom: calc(var(--pad) + 6px);
+  bottom: calc(var(--pad) + 84px);
   transform: translateX(-50%);
   display: flex;
   align-items: center;
@@ -913,6 +1184,24 @@ html[lang="ar"] .card-body {
 .menu-name small {
   color: var(--faint);
   font-size: 12.5px;
+}
+/* the website's own pages, under the floors */
+.menu-site {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0 0 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.menu-site a {
+  padding: 4px 0;
+  text-decoration: none;
+  color: var(--muted);
+  font-size: 14px;
+}
+.menu-site a:hover {
+  color: #fff;
 }
 .menu-ext {
   display: grid;
@@ -1474,33 +1763,35 @@ summary .num {
   .top .btn.primary .ico {
     display: none;
   }
-  .top .btn.ghost.lang {
-    padding: 0 12px;
-  }
   .top .btn.ghost {
     padding: 0 11px;
   }
+  .brand {
+    flex-shrink: 0;
+    padding: 6px 10px;
+    border-radius: 10px;
+  }
   .brand img {
-    height: 26px;
+    height: 22px;
   }
   .card {
-    inset-inline: 10px;
+    inset-inline: 16px;
     width: auto;
-    bottom: calc(10px + env(safe-area-inset-bottom));
-    padding: 16px 18px 16px;
-    border-radius: 16px;
+    bottom: calc(76px + env(safe-area-inset-bottom));
   }
-  .card::before {
-    top: 16px;
-    height: 26px;
+  .card::before,
+  [dir="rtl"] .card::before {
+    inset: -90px -16px -90px;
+    background: linear-gradient(rgba(5, 9, 14, 0), rgba(5, 9, 14, 0.8) 26%, rgba(5, 9, 14, 0.93) 60%);
   }
   .card h2 {
-    font-size: 20px;
+    font-size: 21px;
     margin: 6px 0 6px;
   }
   .card-body {
     font-size: 14px;
     line-height: 1.5;
+    max-width: none;
   }
   html[lang="ar"] .card-body {
     font-size: 15px;
@@ -1510,21 +1801,39 @@ summary .num {
     margin-top: 12px;
   }
   .card .btn {
-    min-height: 40px;
-    padding: 0 13px;
+    min-height: 44px;
+    padding: 0 14px;
     font-size: 13.5px;
   }
+  .card .btn.icon-only {
+    width: 44px;
+    padding: 0;
+  }
+  .player {
+    inset-inline: 10px;
+    width: auto;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+  .stops span {
+    display: none;
+  }
+  .stops button {
+    padding: 20px 0;
+  }
   .dock {
-    top: calc(env(safe-area-inset-top) + 62px);
-    transform: none;
+    top: calc(env(safe-area-inset-top) + 66px);
     inset-inline-end: 10px;
-    gap: 8px;
   }
   .lift-name {
     max-width: 110px;
   }
-  .stops {
-    padding-inline-end: 4px;
+  .call-tag {
+    font-size: 12px;
+    padding: 6px 9px;
+  }
+  .opening-skip {
+    bottom: 16px;
+    inset-inline-end: 16px;
   }
   .hint {
     bottom: auto;
@@ -1573,10 +1882,20 @@ summary .num {
     padding-bottom: calc(var(--pad) + 16px);
   }
 }
+@media (min-width: 900px) and (max-width: 1240px) and (orientation: landscape) {
+  .stops li:not(.is-on) span {
+    display: none;
+  }
+  .stops i {
+    margin-block: 0;
+  }
+  .stops li:not(.is-on) button {
+    padding-bottom: 29px;
+  }
+}
 @media (max-height: 560px) and (orientation: landscape) {
   .card {
     width: min(380px, 46vw);
-    padding: 14px 16px;
   }
   .card h2 {
     font-size: 18px;
@@ -1594,5 +1913,44 @@ summary .num {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* phones: the logo keeps its size, the language button shortens, and the smallest screens find Contact in the menu */
+@media (max-width: 480px) {
+  .top {
+    gap: 8px;
+  }
+  .top-nav {
+    gap: 6px;
+  }
+  .lang-full {
+    display: none;
+  }
+  .lang-short {
+    display: inline;
+  }
+  .top .btn.ghost.lang {
+    min-width: 40px;
+    justify-content: center;
+  }
+}
+@media (max-width: 379px) {
+  .top .btn.ghost {
+    padding: 0 9px;
+  }
+  .top .btn.primary {
+    padding: 0 11px;
+  }
+  .brand {
+    padding: 6px 8px;
+  }
+  .brand img {
+    height: 18px;
+  }
+}
+@media (max-width: 339px) {
+  .top .btn.primary {
+    display: none;
   }
 }

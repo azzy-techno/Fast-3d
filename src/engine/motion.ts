@@ -1,4 +1,4 @@
-import { AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, Color, MathUtils, NormalBlending, Object3D, Points, PointsMaterial, Sprite, Vector3 } from "three";
+import { AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, Color, MathUtils, NormalBlending, Euler, Object3D, Points, PointsMaterial, Quaternion, Sprite, Vector3 } from "three";
 
 /**
  * Small motions authored in the Blender scripts as node properties (see tools/blender/ex_*.py):
@@ -8,8 +8,12 @@ import { AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, Color
  *   pan   [amplitude rad, frequency Hz]       cameras
  *   swing [angle rad, period s, phase s]      gates that open, wait and close
  *   scan  [amplitude m, frequency Hz]         scan line along X
- *   conveyor [x start, x end, speed m/s]      cartons riding a belt
+ *   conveyor [x start, x end, speed m/s]      cartons riding a belt, measured from where they were built
+ * Every motion happens in the node's own frame, on top of the pose it was exported in: exhibits stand at
+ * any angle in the hall.
  */
+const e0 = new Euler();
+const q1 = new Quaternion();
 type Motion = (t: number, dt: number) => void;
 
 export function collectMotions(root: Object3D): Motion[] {
@@ -17,6 +21,10 @@ export function collectMotions(root: Object3D): Motion[] {
   root.traverse((o) => {
     if ((o as { isMesh?: boolean }).isMesh) return;
     const d = o.userData;
+    const q0 = o.quaternion.clone();
+    const p0 = o.position.clone();
+    const along = new Vector3(1, 0, 0).applyQuaternion(q0);
+    const turn = (x: number, y: number, z: number) => o.quaternion.copy(q0).multiply(q1.setFromEuler(e0.set(x, y, z)));
     const movable = () => {
       o.userData.movable = true;
       o.traverse((c) => (c.matrixAutoUpdate = true));
@@ -31,23 +39,21 @@ export function collectMotions(root: Object3D): Motion[] {
       movable();
       const [amp, f] = d.sway as number[];
       out.push((t) => {
-        o.rotation.x = Math.sin(t * f * 6.283) * amp;
-        o.rotation.z = Math.sin(t * f * 6.283 * 0.71 + 1.3) * amp * 0.6;
+        turn(Math.sin(t * f * 6.283) * amp, 0, Math.sin(t * f * 6.283 * 0.71 + 1.3) * amp * 0.6);
       });
     }
     if (Array.isArray(d.bob)) {
       movable();
-      const [amp, f] = d.bob as number[];
-      const y0 = o.position.y;
+      const [amp, f, phase = 0] = d.bob as number[];
       out.push((t) => {
-        o.position.y = y0 + Math.sin(t * f * 6.283) * amp;
+        o.position.y = p0.y + Math.sin((t * f + phase) * 6.283) * amp;
       });
     }
     if (Array.isArray(d.pan)) {
       movable();
       const [amp, f] = d.pan as number[];
       out.push((t) => {
-        o.rotation.y = Math.sin(t * f * 6.283) * amp;
+        turn(0, Math.sin(t * f * 6.283) * amp, 0);
       });
     }
     if (Array.isArray(d.swing)) {
@@ -57,15 +63,14 @@ export function collectMotions(root: Object3D): Motion[] {
         const u = ((t + phase) % period) / period;
         // open for the first 40 % of the cycle
         const open = MathUtils.smoothstep(u, 0.02, 0.12) * (1 - MathUtils.smoothstep(u, 0.34, 0.46));
-        o.rotation.y = angle * open;
+        turn(0, angle * open, 0);
       });
     }
     if (Array.isArray(d.scan)) {
       movable();
       const [amp, f] = d.scan as number[];
-      const x0 = o.position.x;
       out.push((t) => {
-        o.position.x = x0 + Math.sin(t * f * 6.283) * amp;
+        o.position.copy(p0).addScaledVector(along, Math.sin(t * f * 6.283) * amp);
       });
     }
     if (Array.isArray(d.conveyor)) {
@@ -73,10 +78,10 @@ export function collectMotions(root: Object3D): Motion[] {
       const [a, b, speed] = d.conveyor as number[];
       const span = Math.abs(b - a);
       const dir = Math.sign(b - a);
-      let s = Math.abs(o.position.x - a);
+      let s = Math.abs(a);
       out.push((_t, dt) => {
         s = (s + speed * dt) % span;
-        o.position.x = a + dir * s;
+        o.position.copy(p0).addScaledVector(along, a + dir * s);
         // shrink away at the pick-up end so the carton does not pop
         const k = MathUtils.clamp((span - s) / 0.25, 0, 1);
         o.scale.setScalar(Math.max(0.001, k));
@@ -84,6 +89,53 @@ export function collectMotions(root: Object3D): Motion[] {
     }
   });
   return out;
+}
+
+const ease = (u: number) => u * u * u * (u * (u * 6 - 15) + 10);
+const TRAVEL = 1.25; // seconds one part takes to open
+
+/**
+ * Parts that open while the visitor stands at their stage: doors, covers, withdrawn bundles. Exported as
+ * `move` [x, y, z] in metres and / or `turn` [axis x, y, z, radians], both in the node's own frame, with
+ * the stage number (`bay`) and a `delay` so a machine comes apart piece by piece.
+ */
+export class Openers {
+  private parts: { node: Object3D; bay: number; delay: number; p0: Vector3; q0: Quaternion; off: Vector3 | null; axis: Vector3 | null; angle: number; k: number }[] = [];
+  private clock: number[] = [];
+  private last: number[] = [];
+
+  constructor(root: Object3D) {
+    root.traverse((o) => {
+      const d = o.userData;
+      if ((o as { isMesh?: boolean }).isMesh || (!Array.isArray(d.move) && !Array.isArray(d.turn))) return;
+      d.movable = true;
+      o.traverse((c) => (c.matrixAutoUpdate = true));
+      const mv = d.move as number[] | undefined;
+      const tn = d.turn as number[] | undefined;
+      const bay = Number(d.bay ?? 0);
+      const delay = Number(d.delay ?? 0);
+      this.parts.push({ node: o, bay, delay, p0: o.position.clone(), q0: o.quaternion.clone(), off: mv ? new Vector3(mv[0], mv[1], mv[2]).applyQuaternion(o.quaternion) : null, axis: tn ? new Vector3(tn[0], tn[1], tn[2]) : null, angle: tn ? tn[3] : 0, k: -1 });
+      this.clock[bay] = 0;
+      this.last[bay] = Math.max(this.last[bay] ?? 0, delay);
+    });
+  }
+
+  /** `open` is the stage whose machine should stand open, or -1. */
+  update(dt: number, open: number) {
+    this.clock.forEach((c, i) => (this.clock[i] = MathUtils.clamp(c + (i === open ? dt : -dt * 1.7), 0, TRAVEL + this.last[i])));
+    for (const p of this.parts) {
+      const k = ease(MathUtils.clamp((this.clock[p.bay] - p.delay) / TRAVEL, 0, 1));
+      if (k === p.k) continue;
+      p.k = k;
+      if (p.off) p.node.position.copy(p.p0).addScaledVector(p.off, k);
+      if (p.axis) p.node.quaternion.copy(p.q0).multiply(q1.setFromAxisAngle(p.axis, p.angle * k));
+    }
+  }
+
+  /** How far a stage has opened, 0..1. */
+  amount(bay: number) {
+    return this.clock[bay] === undefined ? 1 : MathUtils.clamp(this.clock[bay] / (TRAVEL + this.last[bay]), 0, 1);
+  }
 }
 
 /** Glow sprites can blink / flicker too (obstruction light, weld arc). */

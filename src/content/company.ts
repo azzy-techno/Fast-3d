@@ -1,4 +1,4 @@
-import type { Company } from "./types";
+import type { Company, L } from "./types";
 
 /**
  * Company record.
@@ -12,6 +12,17 @@ import type { Company } from "./types";
  * Group company one-liners come from fast-arabia.com/fast-trading and fast-arabia.com/fast-link.
  * The Arabic legal name is the one printed on the LCGPA certificate and the Civil Defense licence.
  */
+/** The company website's own menu (names as on the site). */
+export const sitePages: { name: L; href: string }[] = [
+  { name: { en: "Home", ar: "الرئيسية" }, href: "https://fast-arabia.com/" },
+  { name: { en: "Services", ar: "الخدمات" }, href: "https://fast-arabia.com/services/" },
+  { name: { en: "Partners", ar: "الشركاء" }, href: "https://fast-arabia.com/partners" },
+  { name: { en: "Branches", ar: "فروعنا" }, href: "https://fast-arabia.com/branches" },
+  { name: { en: "Careers", ar: "الوظائف" }, href: "https://fast-arabia.com/careers" },
+  { name: { en: "Documents", ar: "المستندات" }, href: "https://fast-arabia.com/downloads" },
+  { name: { en: "Insights", ar: "رؤى" }, href: "https://fast-arabia.com/insights/" },
+];
+
 export const company: Company = {
   name: { en: "FAST O&M", ar: "FAST للتشغيل والصيانة" },
   legalName: {

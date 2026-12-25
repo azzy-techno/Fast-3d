@@ -1,4 +1,4 @@
-import { MathUtils, type Object3D } from "three";
+import { Euler, MathUtils, Quaternion, type Object3D } from "three";
 import type { FloorId } from "../../content/types";
 import { attachAboutWalls } from "../aboutWalls";
 import type { Flow } from "../fx";
@@ -31,6 +31,10 @@ function robot(ctx: FloorCtx): FloorAnimator {
     n.traverse((c) => (c.matrixAutoUpdate = true));
   }
   const total = ROBOT[ROBOT.length - 1][0];
+  const rest = [base, arm1, arm2].map((n) => n?.quaternion.clone() ?? new Quaternion());
+  const q = new Quaternion();
+  const e = new Euler();
+  const pose = (n: Object3D, i: number, rx: number, ry: number) => n.quaternion.copy(rest[i]).multiply(q.setFromEuler(e.set(rx, ry, 0)));
   return {
     update(_dt, t) {
       if (!base || !arm1 || !arm2) return;
@@ -40,10 +44,10 @@ function robot(ctx: FloorCtx): FloorAnimator {
       const a = ROBOT[i];
       const b = ROBOT[i + 1];
       const f = MathUtils.smootherstep((u - a[0]) / (b[0] - a[0]), 0, 1);
-      base.rotation.y = MathUtils.lerp(a[1], b[1], f);
+      pose(base, 0, 0, MathUtils.lerp(a[1], b[1], f));
       // the arm reaches towards -Z (Blender +Y): tilt forward about X
-      arm1.rotation.x = -MathUtils.lerp(a[2], b[2], f);
-      arm2.rotation.x = -MathUtils.lerp(a[3], b[3], f);
+      pose(arm1, 1, -MathUtils.lerp(a[2], b[2], f), 0);
+      pose(arm2, 2, -MathUtils.lerp(a[3], b[3], f), 0);
     },
   };
 }

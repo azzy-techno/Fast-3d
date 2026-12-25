@@ -1,21 +1,17 @@
 """Level 01 - About FAST: five walls of evidence.
 Who FAST is -> certificates and registrations -> supplier portals -> technology partners -> sectors served.
 The wall graphics (real certificates and logos) are drawn by the engine; the About viewer opens them full size.
-Two museum cases stand in the aisle: a model of Balhamer Business Gate (the Dammam head office building)
+Each wall stands on its own stage with a small sculpture in front. Two are museum cases: a model of Balhamer Business Gate (the Dammam head office building)
 and a model process plant, each with a caption plate.
 Sources: FAST O&M profile pp. 3-5, 25-26, 45-46; head-office photograph public/photos/about-1.webp.
 """
 import sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from exhibit_common import *
-from gallery import PX0, PX1, PY0, PY1
 
-G, m = begin()
-Z = eq.platform(G, m, PX0, PX1, PY0, PY1)
+G, m = begin("sweep")
 WALL = M("about_wall", "#1d2228", rough=0.7)
 WW, WH = 3.4, 2.55
-WY = 6.0
-XS = (-3.0, 1.0, 5.0, 9.0, 13.0)   # five walls, evenly spaced with a clear gap between each
 
 
 def wall(x, y, name, rz=0):
@@ -149,33 +145,85 @@ def model_plant():
         G.sphere(m["led_amber"], 0.018, at=(0.5, -0.3, 0.55), seg=8, rings=5, scale=(1, 1, 1.7))
 
 
-# ----------------------------------------------------------------------------- 1. story + head-office model
-wall(XS[0], WY, "about_story")
-with G.at((-4.2, 8.4, Z)):
-    top = museum_case(0.8, 0.8, 0.98, "cap_tower")
-    with G.at((0, 0, top), rz=145, s=0.8):   # the glass front faces the visitor aisle
-        balhamer()
-station(G, "story", (XS[0], WY + 0.2, Z + 1.7), cam=(XS[0] + 1.4, 11.5, 1.62), target=(XS[0] - 0.3, WY, 1.55), stand=(-4.35, 7.0, 0.12), fov=54)
+# ----------------------------------------------------------------------------- the five stages
+def stop(id, name, old=(0.0, 0.0), extra=None):
+    """One evidence wall at the back of a stage, a piece in front of it on the guide's side."""
+    bay(G, id, old=old, r=2.2)
+    wall(0.18, -0.62, name)
+    if extra:
+        extra()
+    station(G, id, (0.18, -0.4, Z + 1.7), dist=4.35, height=1.8, aim=1.42, fov=48, lean=0.0, side=0.7, stand=(-2.5, 0.25, 0))
 
-# ----------------------------------------------------------------------------- 2. credentials
-wall(XS[1], WY, "about_credentials")
-station(G, "credentials", (XS[1], WY + 0.2, Z + 1.7), target=(XS[1] - 0.2, WY, 1.55))
 
-# ----------------------------------------------------------------------------- 3. supplier portal registrations
-wall(XS[2], WY, "about_registrations")
-station(G, "registrations", (XS[2], WY + 0.2, Z + 1.7), target=(XS[2] - 0.2, WY, 1.55))
+def plinth(x, y, r=0.27, h=0.86):
+    G.lathe(m["castiron"], [(r - 0.04, 0.0), (r - 0.04, 0.05)], at=(x, y, Z), seg=40)
+    G.lathe(m["white"], [(r - 0.02, 0.05), (r, 0.07), (r, h - 0.02), (r - 0.02, h), (0.0, h)], at=(x, y, Z), seg=48)
+    with G.group("case_light", bake="none"):
+        G.lathe(m["accent"], [(r - 0.045, h + 0.002), (r - 0.03, h + 0.002)], at=(x, y, Z), seg=48)
+    return Z + h
 
-# ----------------------------------------------------------------------------- 4. technology partners
-wall(XS[3], WY, "about_partners")
-station(G, "partners", (XS[3], WY + 0.2, Z + 1.7), target=(XS[3] - 0.2, WY, 1.55))
 
-# ----------------------------------------------------------------------------- 5. sectors + model plant
-wall(XS[4], WY, "about_sectors")
-with G.at((11.3, 8.85, Z)):
-    top = museum_case(1.15, 0.86, 0.62, "cap_plant", deck="paint_dark")
-    with G.at((0, 0, top), rz=180, s=0.92):
-        model_plant()
-station(G, "sectors", (XS[4], WY + 0.2, Z + 1.7), cam=(13.6, 12.6, 1.62), target=(12.4, WY, 1.5), stand=(12.3, 7.6, 0.12), fov=54)
+def story():
+    with G.at((-1.45, 0.72, Z)):
+        top = museum_case(0.8, 0.8, 0.98, "cap_tower")
+        with G.at((0, 0, top), rz=145, s=0.8):   # the glass front faces the visitor
+            balhamer()
+
+
+PX, PY = -1.5, 0.8
+
+
+def medal():
+    """Certificates: a brass rosette turning on its plinth."""
+    t = plinth(PX, PY) + 0.36
+    with G.group("medal", bake="vc", pivot=(PX, PY, t), spin=spin("z", 0.7)):
+        G.lathe(m["brass"], [(0.0, -0.018), (0.2, -0.018), (0.22, -0.03), (0.24, 0.0), (0.22, 0.03), (0.2, 0.018), (0.0, 0.018)], at=(PX, PY, t), seg=48, axis="y")
+        for q in range(24):
+            a = q * math.pi / 12
+            G.box(m["brass"], (0.05, 0.03, 0.05), at=(PX + math.cos(a) * 0.25, PY, t + math.sin(a) * 0.25), rot=(0, 45 - math.degrees(a), 0), bevel=0.004)
+        for sg in (-1, 1):   # a tick on both faces
+            G.box(m["white"], (0.1, 0.02, 0.035), at=(PX + sg * 0.055, PY + sg * 0.026, t - 0.02), rot=(0, -sg * 45, 0), bevel=0.004)
+            G.box(m["white"], (0.19, 0.02, 0.035), at=(PX - sg * 0.035, PY + sg * 0.026, t + 0.012), rot=(0, sg * 45, 0), bevel=0.004)
+
+
+def keys():
+    """Supplier portals: a key turning in front of the wall."""
+    t = plinth(PX, PY) + 0.36
+    with G.group("key", bake="vc", pivot=(PX, PY, t), spin=spin("z", 0.6)):
+        G.lathe(m["brass"], [(0.07, -0.02), (0.13, -0.02), (0.13, 0.02), (0.07, 0.02), (0.07, -0.02)], at=(PX, PY, t + 0.16), seg=40, axis="y")
+        G.box(m["brass"], (0.04, 0.03, 0.4), at=(PX, PY, t - 0.13), bevel=0.006)
+        for k, w_ in enumerate((0.11, 0.07, 0.11)):
+            G.box(m["brass"], (w_, 0.03, 0.035), at=(PX + w_ / 2, PY, t - 0.31 + k * 0.06), bevel=0.004)
+
+
+def gears():
+    """Technology partners: three gears that only turn together."""
+    t = plinth(PX, PY) + 0.4
+
+    def gear(n, r, x_, z_, spd, mt, tag, ph=0.0):
+        with G.group(tag, bake="vc", pivot=(PX + x_, PY, t + z_), spin=spin("y", spd)):
+            G.lathe(mt, [(r * 0.3, -0.025), (r * 0.86, -0.025), (r * 0.86, 0.025), (r * 0.3, 0.025), (r * 0.3, -0.025)], at=(PX + x_, PY, t + z_), seg=n * 3, axis="y")
+            for q in range(n):
+                a = (q + ph) * 2 * math.pi / n
+                G.box(mt, (r * 0.26, 0.05, r * 2.6 / n), at=(PX + x_ + math.cos(a) * r * 0.95, PY, t + z_ + math.sin(a) * r * 0.95), rot=(0, -math.degrees(a), 0), bevel=0.003)
+    gear(16, 0.2, -0.06, -0.1, 0.5, m["stainless"], "gear0")
+    gear(10, 0.125, 0.19, 0.09, -0.8, m["brass"], "gear1", 0.35)
+    gear(8, 0.1, -0.02, 0.2, -1.0, m["accent_metal"] if "accent_metal" in m else m["paint_blue"], "gear2", 0.2)
+    G.cyl(m["steel"], 0.012, 0.3, at=(PX, PY, t - 0.22), seg=10)
+
+
+def plant():
+    with G.at((-1.32, 0.78, Z)):
+        top = museum_case(1.05, 0.8, 0.62, "cap_plant", deck="paint_dark")
+        with G.at((0, 0, top), rz=180, s=0.84):
+            model_plant()
+
+
+stop("story", "about_story", extra=story)
+stop("credentials", "about_credentials", extra=medal)
+stop("registrations", "about_registrations", extra=keys)
+stop("partners", "about_partners", extra=gears)
+stop("sectors", "about_sectors", extra=plant)
 
 overview(G)
 finish(G, "about")

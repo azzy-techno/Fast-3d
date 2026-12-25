@@ -1,4 +1,5 @@
 import { CanvasTexture, LinearFilter, Mesh, MeshBasicMaterial, Object3D, SRGBColorSpace } from "three";
+import { pictureMaterial } from "./materials";
 
 /**
  * Displays in the exhibits. Everything drawn here is a schematic illustration of what such a screen shows;
@@ -337,7 +338,7 @@ export class Screens {
       tex.colorSpace = SRGBColorSpace;
       tex.generateMipmaps = false;
       tex.minFilter = LinearFilter;
-      mesh.material = new MeshBasicMaterial({ map: tex, toneMapped: false });
+      mesh.material = pictureMaterial({ map: tex });
       const x = c.getContext("2d")!;
       const entry = { x, tex, p: PAINTERS[name], w: c.width, h: c.height };
       entry.p(x, entry.w, entry.h, 0);

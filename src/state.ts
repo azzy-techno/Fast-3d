@@ -58,6 +58,14 @@ export const scopeOpen = signal(false);
 /** Rooftop ending: choice card, then the farewell fly-out. */
 export const finale = signal<"none" | "choice" | "farewell">("none");
 export const sound = signal(false);
+/** Hands-free visit: the tour moves on by itself, stop by stop and floor by floor. */
+export const autoplay = signal(false);
+/** The drone shot that opens the tour is flying. */
+export const flying = signal(false);
+/** Screen dips to black for a moment to hide a cut. */
+export const cut = signal(false);
+/** The guide is speaking, or about to. */
+export const speaking = signal(false);
 /** Set when sustained low frame rate suggests the fast route would serve better. */
 export const struggling = signal(false);
 /** Visitor has moved at least once (hides the scroll hint). */

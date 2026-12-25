@@ -1,15 +1,21 @@
 // End-to-end checks of the production build through its normal controls.
-//   node tools/serve.mjs dist 4173 /Fast-3d/   then   node tools/test.mjs
+//   npm run site, node tools/serve.mjs   then   node tools/test.mjs [part ...]
+// Parts can run side by side (three browsers at most): walk film rides roof lite phone. No part named: all, in turn.
 // Uses the installed Chrome with its real GPU. Writes artifacts/test-report.json and screenshots.
 import puppeteer from "puppeteer-core";
 import fs from "node:fs";
 import path from "node:path";
 
 const CHROME = process.env.CHROME || "C:/Program Files/Google/Chrome/Application/chrome.exe";
-const BASE = process.env.URL || "http://127.0.0.1:4173/Fast-3d/";
+const BASE = process.env.URL || "http://127.0.0.1:4173/Fast-3d/3d/";
+/** Pages of the website the tour is published in. */
+const SITE = new URL("..", BASE).href;
 const out = path.resolve("artifacts", "test");
 fs.mkdirSync(out, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const PARTS = ["walk", "film", "rides", "roof", "lite", "phone"];
+const parts = process.argv.slice(2).length ? process.argv.slice(2) : PARTS;
+const on = (p) => parts.includes(p);
 const results = [];
 const check = (name, pass, detail = "") => {
   results.push({ name, pass: !!pass, detail: String(detail).slice(0, 240) });
@@ -75,9 +81,70 @@ const ride = async (page, re, id) => {
 };
 
 try {
+  // ------------------------------------------------------------------ the opening flight, hands-free tour, part names
+  if (on("film")) {
+    // a stand-in voice that keeps the time a real one would, so the order of things can be checked in silence
+    const VOICE = `window.__said=[];(()=>{let cur=null;const s={getVoices:()=>[{name:"Test Natural Male",lang:"en-GB"},{name:"Test Natural Male",lang:"ar-SA"}],speak(u){window.__said.push({t:performance.now(),text:u.text,at:document.querySelector(".card h2")?.innerText??""});cur=setTimeout(()=>{cur=null;u.onend&&u.onend()},300+u.text.length*55)},cancel(){if(cur){clearTimeout(cur);cur=null;window.__cut=(window.__cut||0)+1}},addEventListener(){}};window.SpeechSynthesisUtterance=function(t){this.text=t};Object.defineProperty(window,"speechSynthesis",{get:()=>s})})();`;
+    const f = await open(BASE + "?probe&fly", { init: VOICE });
+    const fp = f.page;
+    await ready(fp);
+    await sleep(900);
+    const film = await fp.evaluate(() => {
+      const c = window.__fast.engine.camera.position;
+      return { cine: document.querySelector(".stage").dataset.cine, h1: document.querySelector(".opening h1")?.innerText ?? "", z: Math.round(c.z), y: Math.round(c.y), dock: !!document.querySelector(".dock, .player, .card") };
+    });
+    check("the tour opens as a drone shot from high behind the tower", film.cine === "true" && film.z < -200 && film.y > 80, JSON.stringify(film));
+    check("title over the flight, controls out of the way", /backbone/i.test(film.h1) && !film.dock);
+    await shot(fp, "40-flight-start");
+    await wheel(f.cdp, 2);
+    await sleep(500);
+    check("a small scroll does not throw the visitor out of the flight", (await fp.$(".opening-skip")) !== null);
+    await fp.click(".opening-skip");
+    await fp.waitForFunction(() => document.querySelector(".stage").dataset.cine === "false" && !document.querySelector(".cut.is-on") && document.querySelector(".card h2"), { timeout: 6000 }).catch(() => {});
+    const landed = await fp.evaluate(() => ({ z: Math.round(window.__fast.engine.camera.position.z), t: document.querySelector(".card h2")?.innerText ?? "" }));
+    check("Skip intro lands in front of the tower", landed.z > 60 && /backbone/i.test(landed.t), JSON.stringify(landed));
+    await fp.click(".brand");
+    await sleep(1800);
+    check("the logo plays the opening again", await fp.evaluate(() => document.querySelector(".stage").dataset.cine === "true"));
+    const up = Date.now();
+    await fp.waitForFunction(() => document.querySelector(".stage").dataset.cine === "false", { timeout: 25000 }).catch(() => {});
+    const down = await fp.evaluate(() => ({ cine: document.querySelector(".stage").dataset.cine, z: Math.round(window.__fast.engine.camera.position.z), card: !!document.querySelector(".card"), flight: window.__fast.engine.current.flight }));
+    const took = Date.now() - up;
+    await fp.waitForSelector(".card", { timeout: 3000 }).catch(() => {});
+    check("left alone, the flight lands by itself", down.cine === "false" && down.z > 60 && (await fp.$(".card")) !== null, `${took} ms ${JSON.stringify(down)}`);
+    check("nothing is said before the visitor turns the sound on", (await fp.evaluate(() => window.__said.length)) === 0);
+    await fp.evaluate(() => window.__fast.engine.travel("electrical"));
+    await idle(fp, "electrical");
+    await fp.click(".player-play");
+    await fp.waitForFunction(() => /3 \/ 5/.test(document.querySelector(".card .eyebrow")?.innerText ?? ""), { timeout: 60000, polling: 200 }).catch(() => {});
+    const tour = await fp.evaluate(() => ({ at: document.querySelector(".card .eyebrow")?.innerText ?? "", said: window.__said.map((s) => s.text), cut: window.__cut || 0, places: new Set(window.__said.map((s) => s.at)).size }));
+    check("the hands-free tour walks from stop to stop by itself", /3 \/ 5/.test(tour.at), tour.at);
+    check("the guide speaks at each stop and is never cut off", tour.said.length >= 6 && tour.cut === 0 && tour.places >= 3, `${tour.said.length} sentences, ${tour.places} places, ${tour.cut} cut`);
+    await sleep(2600);
+    const names = await fp.evaluate(() => {
+      const shown = [...document.querySelectorAll(".call.is-shown .call-tag")].map((e) => ({ t: e.innerText, r: e.getBoundingClientRect() }));
+      const hit = [".top .top-nav", ".dock", ".player", ".card"].map((s) => document.querySelector(s)?.getBoundingClientRect()).filter(Boolean);
+      const over = shown.filter((a) => hit.some((b) => a.r.left < b.right && a.r.right > b.left && a.r.top < b.bottom && a.r.bottom > b.top)).map((a) => a.t);
+      return { shown: shown.map((s) => s.t), over };
+    });
+    check("an open machine names its parts, clear of the controls", names.shown.length >= 2 && names.over.length === 0, JSON.stringify(names));
+    await shot(fp, "41-part-names");
+    await fp.click(".player-play");
+    const at = await eyebrow(fp);
+    await sleep(6000);
+    check("pausing holds the tour where it is", (await eyebrow(fp)) === at, at);
+    const logo = await fp.$eval(".brand img", (i) => i.currentSrc || i.src);
+    check("the logo is shown in its original colours", /fast-logo\.png/.test(logo) && !/white/.test(logo), logo.split("/").pop());
+    check("no runtime errors in the film and hands-free tour", f.errors.length === 0, f.errors.join(" | "));
+    await fp.close();
+  }
+
   // ------------------------------------------------------------------ desktop, English
-  const d = await open(BASE + "?probe");
+  const desk = on("walk") || on("rides") || on("roof");
+  const d = desk ? await open(BASE + "?probe") : null;
+  if (desk) {
   const { page, cdp } = d;
+  if (on("walk")) {
   const t0 = Date.now();
   await page.waitForSelector(".poster-copy h1");
   check("first view shows headline, services and contact before 3D is ready", (await text(page, ".poster-copy h1")).length > 10 && (await page.$(".top .btn.primary")) !== null, `${Date.now() - t0} ms`);
@@ -114,8 +181,14 @@ try {
   // focus is inside the dialog and Escape closes it
   check("focus moves into the selector", await page.evaluate(() => !!document.activeElement?.closest("dialog.lift-panel")));
   await page.keyboard.press("Escape");
+  await wheel(cdp, 8, 30); // the tail of a trackpad swipe
   await sleep(300);
-  check("Escape closes the selector", (await page.$("dialog.lift-panel[open]")) === null);
+  check("Escape closes the selector, and leftover scrolling does not reopen it", (await page.$("dialog.lift-panel[open]")) === null);
+  await sleep(900);
+  await wheel(cdp, 8);
+  check("scrolling on at the lift calls it again", (await page.waitForSelector("dialog.lift-panel[open]", { timeout: 4000 }).catch(() => null)) !== null);
+  await page.keyboard.press("Escape");
+  await sleep(300);
   await page.keyboard.press("l");
   await page.waitForSelector("dialog.lift-panel[open]", { timeout: 5000 }).catch(() => {});
   check("L key calls the lift", (await page.$("dialog.lift-panel[open]")) !== null);
@@ -160,9 +233,9 @@ try {
   await sleep(300);
 
   // direct route to a service from the header
-  await page.click(".top-nav .btn.ghost");
+  await page.click(".top-nav button.btn.ghost");
   await page.waitForSelector("dialog.menu[open]");
-  check("services menu lists every floor with its official page link", (await page.$$eval("dialog.menu .menu-ext", (a) => a.filter((x) => /fast-arabia\.com/.test(x.href)).length)) === 9);
+  check("services menu lists every floor with its official page link", (await page.$$eval("dialog.menu .menu-ext", (a, S) => a.filter((x) => x.href.startsWith(S)).length, SITE)) === 9);
   const tm = Date.now();
   await clickText(page, "dialog.menu .menu-go", /Fire Protection/);
   await idle(page, "fire");
@@ -178,7 +251,7 @@ try {
   await page.waitForSelector("dialog.contact[open]");
   const mail = await page.$eval('dialog.contact a[href^="mailto:"]', (a) => a.href).catch(() => "");
   const rfq = await page.$eval("dialog.contact a.btn.primary", (a) => a.href).catch(() => "");
-  check("contact sheet has email and the RFQ link", /info@fast-arabia\.com/.test(mail) && /fast-arabia\.com\/contact/.test(rfq), `${mail} | ${rfq}`);
+  check("contact sheet has email and the RFQ link", /info@fast-arabia\.com/.test(mail) && rfq === SITE + "contact?type=rfq", `${mail} | ${rfq}`);
   await shot(page, "09-contact");
   await page.keyboard.press("Escape");
   await sleep(300);
@@ -212,7 +285,10 @@ try {
   await page.click(".top .lang");
   await sleep(500);
 
+  } else await ready(page);
+
   // repeated lift rides through every floor
+  if (on("rides")) {
   const order = [
     [/Electrical/, "electrical"],
     [/Mechanical/, "mechanical"],
@@ -240,7 +316,10 @@ try {
   check("ten consecutive lift rides all arrive", rides.length === 10, rides.map((r) => `${r.id}:${r.ms}ms`).join(" "));
   check("no frame gap over 250 ms during any ride", Math.max(...rides.map((r) => r.worst)) < 250, rides.map((r) => `${r.id}:${r.worst}`).join(" "));
 
+  }
+
   // interrupted transitions: the latest choice wins
+  if (on("roof")) {
   await page.evaluate(() => {
     const e = window.__fast.engine;
     e.travel("fire");
@@ -276,26 +355,29 @@ try {
   await page.evaluate(() => window.__fast.engine.goStation(7));
   await page.waitForSelector(".farewell", { timeout: 40000 }).catch(() => {});
   check("past the last cooling-tower stop the drone pull-out starts by itself", (await page.$(".farewell")) !== null && (await page.$(".card.finale")) === null);
-  await sleep(13500);
+  await page.waitForFunction(() => window.__fast.engine.current.flight >= 11.5, { timeout: 30000, polling: 200 }).catch(() => {});
   const fare = await page.evaluate(() => ({ flight: window.__fast.engine.current.flight, txt: document.querySelector(".farewell h2")?.innerText ?? "", y: window.__fast.engine.camera.position.y }));
   check("skyline farewell flies out and shows the closing message", fare.flight >= 11.5 && /Thank you/i.test(fare.txt) && fare.y > 30, JSON.stringify(fare));
   await shot(page, "16-farewell");
   await clickText(page, ".farewell .btn", /Back to the rooftop/);
   await page.waitForFunction(() => !document.querySelector(".farewell") && /6 \/ 6/.test(document.querySelector(".card .eyebrow, .card-eyebrow")?.innerText ?? document.querySelector(".card")?.innerText ?? ""), { timeout: 30000 }).catch(() => {});
   check("back to the rooftop returns to the last cooling-tower stop", (await page.$(".farewell")) === null && /6 \/ 6/.test(await eyebrow(page)), await eyebrow(page));
+  }
   check("no runtime errors on desktop", d.errors.length === 0, d.errors.join(" | "));
   await page.close();
+  }
 
   // ------------------------------------------------------------------ reduced motion: fast route
+  if (on("lite")) {
   const r = await open(BASE, { reduced: true });
   await r.page.waitForSelector(".lite h1", { timeout: 20000 });
-  const lite = await r.page.evaluate(() => ({
+  const lite = await r.page.evaluate((S) => ({
     canvas: !!document.querySelector("canvas"),
     floors: document.querySelectorAll(".lite-floor").length,
-    links: [...document.querySelectorAll(".lite-floor a.btn")].filter((a) => /fast-arabia\.com\/services/.test(a.href)).length,
+    links: [...document.querySelectorAll(".lite-floor a.btn")].filter((a) => a.href.startsWith(S + "services/")).length,
     mail: !!document.querySelector('.lite a[href^="mailto:"]'),
     overflow: document.documentElement.scrollWidth > innerWidth + 1,
-  }));
+  }), SITE);
   check("reduced motion starts in the still overview with no WebGL", !lite.canvas && lite.floors === 8, JSON.stringify(lite));
   check("overview links every service to its official page and has contact", lite.links >= 8 && lite.mail);
   await shot(r.page, "20-overview");
@@ -311,7 +393,10 @@ try {
   check("without WebGL the complete overview is shown", (await n.page.$(".lite h1")) !== null && /3D is not available/i.test(await text(n.page, ".lite .note")));
   await n.page.close();
 
+  }
+
   // ------------------------------------------------------------------ phone
+  if (on("phone")) {
   const mob = await open(BASE + "?probe", {
     viewport: { width: 390, height: 844, deviceScaleFactor: 3, isMobile: true, hasTouch: true },
     ua: "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36",
@@ -363,12 +448,13 @@ try {
   check("phone: Arabic layout applies", (await mp.evaluate(() => document.documentElement.dir)) === "rtl");
   check("no runtime errors on phone", mob.errors.length === 0, mob.errors.join(" | "));
   await mp.close();
+  }
 } catch (e) {
   check("test run completed", false, String(e).slice(0, 300));
   console.log(String(e.stack).split(/\n/).filter((l) => /test\.mjs/.test(l)).join(" | "));
 }
 await browser.close();
 const failed = results.filter((r) => !r.pass);
-fs.writeFileSync(path.join(out, "..", "test-report.json"), JSON.stringify({ when: new Date().toISOString(), passed: results.length - failed.length, failed: failed.length, results }, null, 1));
+fs.writeFileSync(path.join(out, "..", parts.length === PARTS.length ? "test-report.json" : `test-report-${parts.join("-")}.json`), JSON.stringify({ when: new Date().toISOString(), passed: results.length - failed.length, failed: failed.length, results }, null, 1));
 console.log(`\n${results.length - failed.length} passed, ${failed.length} failed`);
 process.exit(failed.length ? 1 : 0);

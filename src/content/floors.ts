@@ -1079,9 +1079,6 @@ export const floors: Floor[] = [
   // p. 24 (ERP & Business Solutions), pp. 25–27 (partners, Meta Smart Factory modules),
   // fast-arabia.com/services/industrial-automation, /3d-digital, /erp-solutions
   // (delivery partners per service, Arabic).
-  // Other official pages for this floor:
-  //   https://fast-arabia.com/services/3d-digital
-  //   https://fast-arabia.com/services/erp-solutions
   // ───────────────────────────────────────────────────────────────────────────
   {
     id: "digital",
@@ -1096,6 +1093,10 @@ export const floors: Floor[] = [
       ar: "الأتمتة الصناعية والحلول الهندسية ثلاثية الأبعاد والرقمية وحلول ERP والأعمال في طابق واحد، تُدمج وتُنفَّذ محلياً مع شركائنا التقنيين الدوليين.",
     },
     href: "https://fast-arabia.com/services/industrial-automation",
+    more: [
+      { name: { en: "3D & Digital", ar: "ثلاثي الأبعاد والرقمية" }, href: "https://fast-arabia.com/services/3d-digital" },
+      { name: { en: "ERP Solutions", ar: "حلول ERP" }, href: "https://fast-arabia.com/services/erp-solutions" },
+    ],
     accent: "#8f7cf7",
     stations: [
       {

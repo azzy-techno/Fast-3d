@@ -5,6 +5,7 @@ import { company } from "../content/company";
 import { floors } from "../content/floors";
 import { lang } from "../state";
 import { url } from "./assets";
+import { pictureMaterial } from "./materials";
 import { fontFor } from "./signs";
 
 /**
@@ -240,7 +241,7 @@ export function attachAboutWalls(root: Object3D) {
     tex.colorSpace = SRGBColorSpace;
     tex.minFilter = LinearMipmapLinearFilter;
     tex.anisotropy = 8;
-    mesh.material = new MeshBasicMaterial({ map: tex, toneMapped: false });
+    mesh.material = pictureMaterial({ map: tex });
     const x = c.getContext("2d")!;
     let run = 0;
     const draw = () => {

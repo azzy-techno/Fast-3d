@@ -1,50 +1,97 @@
-import {
-  AdditiveBlending,
-  BackSide,
-  BufferAttribute,
-  BufferGeometry,
-  CanvasTexture,
-  Color,
-  EquirectangularReflectionMapping,
-  ImageBitmapLoader,
-  Mesh,
-  MeshBasicMaterial,
-  PMREMGenerator,
-  SRGBColorSpace,
-  Sprite,
-  SpriteMaterial,
-  Texture,
-  Vector3,
-  WebGLRenderer,
-  LinearFilter,
-} from "three";
+import { AdditiveBlending, BackSide, CanvasTexture, Color, DataTexture, DataUtils, EquirectangularReflectionMapping, HalfFloatType, ImageBitmapLoader, LinearFilter, Mesh, PMREMGenerator, RepeatWrapping, ShaderMaterial, SphereGeometry, Sprite, SpriteMaterial, Texture, Vector3, WebGLRenderer } from "three";
 import { loadTexture, url } from "./assets";
+import { DECL, TONE, U } from "./gfx/shared";
 import type { Look } from "./materials";
 
 export type SkyName = "sunset" | "dusk";
+type RGB = [number, number, number];
 
-/** Lighting rig values per sky for objects that are lit at runtime (people, cars). From tools/blender/sky.py. */
-export const SKY_RIG: Record<SkyName, { sunDir: [number, number, number]; sun: [number, number, number]; sky: [number, number, number]; ground: [number, number, number]; fog: number; fogDensity: number }> = {
-  // Blender (x, y, z) -> three (x, z, -y)
-  sunset: { sunDir: [-0.386, 0.2, 0.9], sun: [1.5, 1.0, 0.62], sky: [0.42, 0.5, 0.66], ground: [0.3, 0.26, 0.22], fog: 0xb9bfc8, fogDensity: 0.0026 },
-  dusk: { sunDir: [-0.38, 0.2, 0.9], sun: [0.75, 0.5, 0.55], sky: [0.4, 0.4, 0.6], ground: [0.2, 0.17, 0.2], fog: 0x9d93b5, fogDensity: 0.0024 },
+/**
+ * The two skies of the visit, measured from the rendered panoramas (tools/sky.mjs writes them to
+ * _work/sky.json). Radiance is relative to a sunlit white wall at about 1.5.
+ */
+const SKIES: Record<SkyName, { dir: RGB; sun: RGB; up: RGB; hor: RGB; low: RGB; airA: RGB; airB: RGB; air: [number, number, number]; lamp: number; night: number }> = {
+  sunset: { dir: [-0.5279, 0.2164, 0.8212], sun: [5.4, 3.15, 1.5], up: [0.36, 0.38, 0.52], hor: [0.62, 0.5, 0.42], low: [1.9, 1.1, 0.5], airA: [0.62, 0.54, 0.54], airB: [2.1, 1.2, 0.56], air: [0.00088, 0.011, 0.9], lamp: 0.1, night: 0 },
+  dusk: { dir: [-0.5407, 0.0305, 0.8406], sun: [0.95, 0.3, 0.08], up: [0.155, 0.155, 0.285], hor: [0.31, 0.195, 0.22], low: [1.7, 0.5, 0.15], airA: [0.26, 0.2, 0.28], airB: [1.7, 0.52, 0.17], air: [0.00082, 0.013, 0.88], lamp: 1, night: 0 },
 };
+
+/** Point every shader at this sky's sun, colours and air. */
+export function applySky(name: SkyName) {
+  const k = SKIES[name];
+  U.uSunDir.value.set(...k.dir).normalize();
+  U.uSunCol.value.setRGB(...k.sun);
+  U.uSkyUp.value.setRGB(...k.up);
+  U.uSkyHor.value.setRGB(...k.hor);
+  U.uSkySun.value.setRGB(...k.low);
+  U.uFogA.value.setRGB(...k.airA);
+  U.uFogB.value.setRGB(...k.airB);
+  U.uFogK.value.set(k.air[0], k.air[1], k.air[2], 0);
+  U.uLamp.value = k.lamp;
+  U.uNight.value = k.night;
+  U.uDusk.value = name === "dusk" ? 1 : 0;
+}
+
+const NIGHT = { up: [0.03, 0.04, 0.095], hor: [0.062, 0.052, 0.1], low: [0.3, 0.1, 0.07], airA: [0.036, 0.036, 0.075], airB: [0.3, 0.11, 0.075] } as const;
+const c0 = new Color();
+/** Evening turning to night over the city: 0 = the dusk sky as it is, 1 = dark, with the lights carrying the picture. */
+export function nightfall(k: number) {
+  const d = SKIES.dusk;
+  const go = (u: { value: Color }, a: RGB, b: readonly number[]) => u.value.setRGB(a[0], a[1], a[2]).lerp(c0.setRGB(b[0], b[1], b[2]), k);
+  go(U.uSkyUp, d.up, NIGHT.up);
+  go(U.uSkyHor, d.hor, NIGHT.hor);
+  go(U.uSkySun, d.low, NIGHT.low);
+  go(U.uFogA, d.airA, NIGHT.airA);
+  go(U.uFogB, d.airB, NIGHT.airB);
+  U.uSunCol.value.setRGB(...d.sun).multiplyScalar(Math.max(0, 1 - k * 1.6));
+  U.uNight.value = k;
+}
+
+/** Runtime light for people and vehicles out of doors: open sky above, warm ground below. */
+export function applyRig(look: Look, name: SkyName, scale = 1) {
+  const k = SKIES[name];
+  look.sunCol.value.setRGB(0, 0, 0);
+  look.sunDir.value.set(...k.dir).normalize();
+  look.sky.value.setRGB(k.up[0] * 1.5 * scale, k.up[1] * 1.45 * scale, k.up[2] * 1.4 * scale);
+  look.ground.value.setRGB(k.hor[0] * 0.75 * scale, k.hor[1] * 0.68 * scale, k.hor[2] * 0.6 * scale);
+}
 
 const envCache = new Map<string, Promise<Texture>>();
 const flipLoader = new ImageBitmapLoader();
 flipLoader.setOptions({ imageOrientation: "flipY", premultiplyAlpha: "none", colorSpaceConversion: "none" });
 
-/** Prefiltered reflection map from the small equirect image for this sky. */
+/** Panoramas store radiance as sqrt( value / 16 ), so lamps and sunny windows stay far brighter than walls. */
+function decodePano(bmp: ImageBitmap) {
+  const { width: w, height: h } = bmp;
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const x = c.getContext("2d", { willReadFrequently: true })!;
+  x.drawImage(bmp, 0, 0);
+  const src = x.getImageData(0, 0, w, h).data;
+  const lut = Uint16Array.from({ length: 256 }, (_, i) => DataUtils.toHalfFloat((i / 255) ** 2 * 16));
+  const one = DataUtils.toHalfFloat(1);
+  const out = new Uint16Array(w * h * 4);
+  for (let i = 0; i < out.length; i += 4) {
+    out[i] = lut[src[i]];
+    out[i + 1] = lut[src[i + 1]];
+    out[i + 2] = lut[src[i + 2]];
+    out[i + 3] = one;
+  }
+  const t = new DataTexture(out, w, h);
+  t.type = HalfFloatType;
+  t.wrapS = RepeatWrapping;
+  t.minFilter = t.magFilter = LinearFilter;
+  t.mapping = EquirectangularReflectionMapping;
+  t.needsUpdate = true;
+  return t;
+}
+
+/** Prefiltered reflection map of an interior, from its small rendered panorama. */
 export function loadEnv(renderer: WebGLRenderer, name: string): Promise<Texture> {
   let p = envCache.get(name);
   if (!p) {
     p = flipLoader.loadAsync(url(`tex/env_${name}.webp`)).then((bmp) => {
-      const eq = new CanvasTexture(bmp as unknown as HTMLCanvasElement);
-      eq.flipY = false;
-      eq.mapping = EquirectangularReflectionMapping;
-      eq.colorSpace = SRGBColorSpace;
-      eq.generateMipmaps = false;
-      eq.minFilter = LinearFilter;
+      const eq = decodePano(bmp);
       const pm = new PMREMGenerator(renderer);
       const rt = pm.fromEquirectangular(eq);
       pm.dispose();
@@ -56,55 +103,50 @@ export function loadEnv(renderer: WebGLRenderer, name: string): Promise<Texture>
   return p;
 }
 
-/** Sky dome: the top of the equirect image (zenith to 9 degrees below the horizon). */
+const VS = /* glsl */ `varying vec3 vD; void main() { vD = position; vec4 p = projectionMatrix * vec4( mat3( viewMatrix ) * position, 1.0 ); gl_Position = p.xyww; gl_Position.z = p.w * 0.999999; }`;
+
+// The panorama holds zenith to 6 degrees below the horizon as sqrt( radiance / 6 ), without the sun itself.
+// Clouds travel: two copies slide along the wind and cross-fade, so there is never a jump.
+const FS = /* glsl */ `
+varying vec3 vD; uniform sampler2D tSky;
+vec3 pano( vec2 uv ) { vec3 c = texture2D( tSky, vec2( fract( uv.x ), clamp( uv.y, 0.002, 0.998 ) ) ).rgb; return c * c * 6.0; }
+void main() {
+  vec3 d = normalize( vD ); float az = atan( d.z, d.x ) / 6.2831853 + 0.5, el = asin( clamp( d.y, -1.0, 1.0 ) ); vec2 uv = vec2( az, ( 1.5707963 - el ) / 1.6755161 );
+  float up = smoothstep( 0.02, 0.3, d.y ) * ( 1.0 - smoothstep( 0.86, 0.97, d.y ) ), T = uTime / 110.0;
+  vec2 w = vec2( 0.034 / max( 0.35, sqrt( 1.0 - d.y * d.y ) ), 0.006 ) * up; float a = fract( T ), b = fract( T + 0.5 );
+  vec3 c = mix( pano( uv + w * ( a - 0.5 ) ), pano( uv + w * ( b - 0.5 ) ), abs( a * 2.0 - 1.0 ) );
+  c *= mix( vec3( 1.0 ), vec3( 0.13, 0.15, 0.2 ), uNight );
+  float s = dot( d, uSunDir );
+  if ( uDusk > 0.5 && d.y > 0.2 ) { vec2 g = vec2( az * 420.0, el * 130.0 ); vec2 h = fHash2( floor( g ) ), f = fract( g ) - 0.2 - 0.6 * h; float tw = 0.7 + 0.3 * sin( uTime * ( 1.0 + 3.0 * h.x ) + h.y * 40.0 ); c += vec3( 0.8, 0.86, 1.0 ) * step( 0.93, fHash( floor( g ) + 3.0 ) ) * smoothstep( 0.09, 0.0, length( f ) ) * smoothstep( 0.2, 0.6, d.y ) * tw * ( 1.0 + uNight ) * ( 1.0 - smoothstep( 0.15, 0.6, c.r ) ); }
+  if ( uCapture < 0.5 ) c += uSunCol * ( 42.0 * smoothstep( 0.99994, 0.99998, s ) + 0.55 * pow( max( s, 0.0 ), 1400.0 ) + 0.06 * pow( max( s, 0.0 ), 120.0 ) ) * smoothstep( -0.012, 0.004, d.y );
+  c = mix( c, fAir( d ), exp( -max( d.y, 0.0 ) * 30.0 ) * 0.86 ); if ( d.y < 0.0 ) c = fAir( d );
+  gl_FragColor = vec4( c, 1.0 );
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`;
+
+const domes = new Map<SkyName, Promise<Mesh>>();
+/** Sky dome for a scene; the texture and material are shared, the mesh is not. */
 export async function makeSky(name: SkyName): Promise<Mesh> {
-  const tex = await loadTexture(`tex/sky_${name}.webp`, { mips: false });
-  const R = 1800;
-  const segU = 48;
-  const segV = 14;
-  const latTop = Math.PI / 2;
-  const latBot = (-9 * Math.PI) / 180;
-  const pos: number[] = [];
-  const uv: number[] = [];
-  const idx: number[] = [];
-  for (let j = 0; j <= segV; j++) {
-    const v = j / segV;
-    const lat = latTop + (latBot - latTop) * v;
-    for (let i = 0; i <= segU; i++) {
-      const u = i / segU;
-      // three.js equirect convention: u = atan2(z, x) / 2pi + 0.5
-      const az = (u - 0.5) * Math.PI * 2;
-      pos.push(Math.cos(az) * Math.cos(lat) * R, Math.sin(lat) * R, Math.sin(az) * Math.cos(lat) * R);
-      uv.push(u, v);
-    }
+  let p = domes.get(name);
+  if (!p) {
+    p = loadTexture(`tex/sky_${name}.webp`, { mips: false, srgb: false }).then((t) => {
+      const m = new ShaderMaterial({ uniforms: { ...U, tSky: { value: t } }, vertexShader: VS, fragmentShader: `${DECL}\n${TONE}\n${FS}`, side: BackSide, depthWrite: false });
+      return new Mesh(new SphereGeometry(900, 40, 24), m);
+    });
+    domes.set(name, p);
   }
-  for (let j = 0; j < segV; j++)
-    for (let i = 0; i < segU; i++) {
-      const a = j * (segU + 1) + i;
-      idx.push(a, a + 1, a + segU + 1, a + 1, a + segU + 2, a + segU + 1);
-    }
-  const g = new BufferGeometry();
-  g.setAttribute("position", new BufferAttribute(new Float32Array(pos), 3));
-  g.setAttribute("uv", new BufferAttribute(new Float32Array(uv), 2));
-  g.setIndex(idx);
-  const m = new MeshBasicMaterial({ map: tex, side: BackSide, depthWrite: false, fog: false, toneMapped: false });
-  const mesh = new Mesh(g, m);
-  mesh.renderOrder = -10;
+  const base = await p;
+  const mesh = new Mesh(base.geometry, base.material);
+  mesh.renderOrder = 3; // after everything solid, so only open sky is shaded
   mesh.frustumCulled = false;
   mesh.matrixAutoUpdate = false;
+  mesh.userData.noSun = true;
   return mesh;
 }
 
-export function applyRig(look: Look, name: SkyName, scale = 1) {
-  const r = SKY_RIG[name];
-  look.sunDir.value.set(...r.sunDir).normalize();
-  look.sunCol.value.setRGB(r.sun[0] * scale, r.sun[1] * scale, r.sun[2] * scale);
-  look.sky.value.setRGB(r.sky[0] * scale, r.sky[1] * scale, r.sky[2] * scale);
-  look.ground.value.setRGB(r.ground[0] * scale, r.ground[1] * scale, r.ground[2] * scale);
-}
-
 let glowTex: CanvasTexture | null = null;
-/** Soft additive halo used on lamps and headlights: the cheap half of bloom. */
+/** Soft additive halo used on lamps and headlights: the wide half of bloom. */
 export function makeGlow(color: string | number, size: number, at: Vector3, opacity = 0.9): Sprite {
   if (!glowTex) {
     const c = document.createElement("canvas");

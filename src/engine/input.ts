@@ -15,7 +15,16 @@ export class ScrollInput {
   /** Fired when the visitor keeps pushing past either end of the rail. */
   onOverscroll: (dir: 1 | -1) => void = () => {};
   enabled = true;
+  /** Called on every deliberate wheel, touch or key press, before it is acted on. */
+  onUser: (sure: boolean) => void = () => {};
+  /** While true the visitor's input is reported but does not move them (an opening shot is playing). */
+  hold = false;
+  /** Seconds since the last push, and which way it went. */
+  rest = 9;
+  heading: 1 | -1 = 1;
   private over = 0;
+  private calmed = -1e9;
+  private calmUntil = 0;
   private touchY: number | null = null;
   private touchV = 0;
   private lastTouchT = 0;
@@ -29,6 +38,7 @@ export class ScrollInput {
       let d = e.deltaY;
       if (e.deltaMode === 1) d *= 32;
       else if (e.deltaMode === 2) d *= innerHeight;
+      this.onUser(false);
       this.push(MathUtils.clamp(d, -260, 260));
     };
     const ts = (e: TouchEvent) => {
@@ -46,6 +56,7 @@ export class ScrollInput {
       const now = performance.now();
       const dt = Math.max(1, now - this.lastTouchT);
       this.lastTouchT = now;
+      if (Math.abs(dy) > 1) this.onUser(false);
       this.touchV = MathUtils.lerp(this.touchV, (dy * 2.4) / dt, 0.5);
       this.push(dy * 2.4);
       if (e.cancelable) e.preventDefault();
@@ -69,7 +80,8 @@ export class ScrollInput {
       else if (e.key === " " && !onControl) dir = e.shiftKey ? -1 : 1;
       if (dir) {
         e.preventDefault();
-        this.onStep(dir);
+        this.onUser(true);
+        if (!this.hold) this.onStep(dir);
       }
     };
     el.addEventListener("wheel", wheel, { passive: true });
@@ -93,14 +105,27 @@ export class ScrollInput {
     return !!el && (el.tagName !== "DIALOG" || el.open);
   }
 
+  /** A panel just closed: scrolling that is still running out must not push past the end and open it again. */
+  calm() {
+    this.over = 0;
+    this.fling = 0;
+    this.calmed = performance.now();
+    this.calmUntil = this.calmed + 700;
+  }
+
   push(d: number) {
+    if (this.hold) return;
+    this.rest = 0;
+    if (Math.abs(d) > 1) this.heading = d > 0 ? 1 : -1;
     const before = this.target;
     // Never let the target run far ahead of the camera: scrolling stays readable.
     this.target = MathUtils.clamp(this.target + d, Math.max(0, this.x - 1500), Math.min(this.max, this.x + 1500));
     if (this.target === before && Math.abs(d) > 0) {
       const atEnd = this.target >= this.max - 1 && d > 0;
       const atStart = this.target <= 1 && d < 0;
-      if (atEnd || atStart) {
+      const now = performance.now();
+      if (now < this.calmUntil) this.calmUntil = Math.max(this.calmUntil, Math.min(now + 180, this.calmed + 2000));
+      else if (atEnd || atStart) {
         this.over += Math.abs(d);
         if (this.over > 420) {
           this.over = 0;
@@ -129,7 +154,13 @@ export class ScrollInput {
     return Math.abs(this.target - this.x) < 2 && Math.abs(this.v) < 4;
   }
 
+  /** A finger is on the screen. */
+  get touching() {
+    return this.touchY !== null;
+  }
+
   update(dt: number) {
+    this.rest += dt;
     if (this.fling) {
       this.push(this.fling * dt * 1000);
       this.fling *= Math.exp(-dt * 3.2);

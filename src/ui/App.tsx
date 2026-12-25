@@ -2,16 +2,19 @@ import { useEffect, useRef } from "preact/hooks";
 import { effect, useComputed, useSignal } from "@preact/signals";
 import type { ComponentChildren } from "preact";
 import { floors } from "../content/floors";
-import { company } from "../content/company";
+import { company, sitePages } from "../content/company";
 import { partners, projects } from "../content/about";
 import * as bridge from "../bridge";
 import { arrivalStops, t, tr } from "../i18n";
 import {
   anyModal,
+  autoplay,
   contactOpen,
   currentFloor,
+  cut,
   finale,
   floorById,
+  flying,
   lang,
   liftFrom,
   liftPanel,
@@ -37,6 +40,7 @@ import {
 import { Lite } from "./Lite";
 import { Viewer } from "./Viewer";
 import { asset, Icon } from "./bits";
+import { site } from "../links";
 
 // ------------------------------------------------------------------------------------------------ shell
 export function App() {
@@ -106,9 +110,13 @@ function Header() {
         onClick={() => (lite ? window.scrollTo({ top: 0 }) : bridge.restartFromStreet())}
         aria-label={`FAST Operations & Maintenance: ${lite ? t("overview") : t("restart")}`}
       >
-        <img src={asset("brand/fast-logo-white.png")} alt="" width="112" height="33" />
+        <img src={asset("brand/fast-logo.png")} alt="" width="104" height="31" />
       </button>
       <nav class="top-nav" aria-label={t("menu")}>
+        <a class="btn ghost to-site" {...site(company.contact.website)} aria-label={t("backToSite")} title={t("backToSite")}>
+          <Icon name="home" />
+          <span>{t("website")}</span>
+        </a>
         <button class="btn ghost" onClick={() => (menuOpen.value = true)} aria-haspopup="dialog">
           <Icon name="grid" />
           <span>{t("services")}</span>
@@ -120,7 +128,8 @@ function Header() {
           </button>
         )}
         <button class="btn ghost lang" onClick={() => setLang(lang.value === "ar" ? "en" : "ar")} aria-label={t("otherLangLabel")} lang={lang.value === "ar" ? "en" : "ar"}>
-          {t("otherLang")}
+          <b class="lang-full">{t("otherLang")}</b>
+          <b class="lang-short">{lang.value === "ar" ? "EN" : "ع"}</b>
         </button>
         <button class="btn primary" onClick={() => (contactOpen.value = true)} aria-haspopup="dialog">
           <span>{t("talk")}</span>
@@ -153,15 +162,19 @@ function Stage() {
   useLayoutShift(stage);
   const hidden = mode.value !== "tour";
   return (
-    <div class="stage" ref={stage} id={hidden ? undefined : "content"} hidden={hidden} data-ready={ready3d.value} data-lift={liftPhase.value} data-scene={scene.value} data-finale={finale.value}>
+    <div class="stage" ref={stage} id={hidden ? undefined : "content"} hidden={hidden} data-ready={ready3d.value} data-lift={liftPhase.value} data-scene={scene.value} data-finale={finale.value} data-cine={flying.value || finale.value === "farewell"}>
       <canvas ref={canvas} aria-hidden="true" />
       <div class="labels" ref={labels} />
       <div class="vignette" aria-hidden="true" />
+      <div class="bars" aria-hidden="true" />
+      <div class={`cut ${cut.value ? "is-on" : ""}`} aria-hidden="true" />
       <Poster />
       {ready3d.value && (
         <>
+          <Opening />
           <Panel />
           <Dock />
+          <Player />
           <Finale />
           <Hint />
         </>
@@ -180,15 +193,16 @@ function useLayoutShift(stage: { current: HTMLDivElement | null }) {
       if (!el) return;
       const w = el.clientWidth;
       const h = el.clientHeight;
-      const card = station.value >= 0 && finale.value === "none";
+      const card = station.value >= 0 && finale.value === "none" && !flying.value;
       if (!card) bridge.setLayout(0, 0);
-      else if (w >= 900 && w > h) bridge.setLayout((lang.value === "ar" ? -1 : 1) * Math.min(0.15, 230 / w), 0);
+      else if (w >= 900 && w > h) bridge.setLayout((lang.value === "ar" ? -1 : 1) * Math.min(0.115, 170 / w), 0);
       else bridge.setLayout(0, 0.13);
     };
     const stop = effect(() => {
       void station.value;
       void lang.value;
       void finale.value;
+      void flying.value;
       void ready3d.value;
       apply();
     });
@@ -237,8 +251,25 @@ function Poster() {
   );
 }
 
+/** Titles over the opening drone shot, in the place where the poster had them. */
+function Opening() {
+  if (!flying.value) return null;
+  return (
+    <div class="opening">
+      <div class="poster-copy">
+        <p class="eyebrow">FAST Operations &amp; Maintenance · {tr(company.hq)}</p>
+        <h1>{t("tagline")}</h1>
+      </div>
+      <button class="btn glass opening-skip" onClick={() => bridge.sceneCall("skipOpening")}>
+        <span>{t("skipIntro")}</span>
+        <Icon name="arrow" />
+      </button>
+    </div>
+  );
+}
+
 function Hint() {
-  if (moved.value || scene.value !== "arrival" || station.value !== 0) return null;
+  if (flying.value || moved.value || scene.value !== "arrival" || station.value !== 0) return null;
   return (
     <div class="hint" aria-hidden="true">
       <span class="hint-mouse">
@@ -276,11 +307,6 @@ const INSPECT: Record<string, "certificates" | "registrations" | "partners" | "p
 
 type Card = { eyebrow: string; title: string; body: string; n: number; count: number; kind: "arrival" | "intro" | "stop" | "lift" };
 
-export function stopCount(id: SceneId) {
-  const f = floorById(id);
-  return f ? f.stations.length + (f.id === "roof" ? 3 : 2) : arrivalStops.length;
-}
-
 function useCard() {
   return useComputed<Card | null>(() => {
     const s = station.value;
@@ -303,7 +329,7 @@ function useCard() {
 function Panel() {
   const card = useCard().value;
   const f = currentFloor.value;
-  if (!card || finale.value !== "none" || liftPhase.value !== "idle") return null;
+  if (!card || flying.value || finale.value !== "none" || liftPhase.value !== "idle") return null;
   const first = card.n === 0;
   const last = card.n === card.count - 1;
   const nextFloor = f ? floors[floors.indexOf(f) + 1] : floors[0];
@@ -359,12 +385,10 @@ function Panel() {
   );
 }
 
-/** Right-hand dock: where you are in the building, the lift call button and the stops on this floor. */
+/** Where you are in the building, and the lift call button. */
 function Dock() {
   const f = currentFloor.value;
-  const count = stopCount(scene.value);
-  const s = station.value;
-  if (finale.value === "farewell") return null;
+  if (finale.value === "farewell" || flying.value) return null;
   return (
     <aside class="dock" style={f ? { "--accent": f.accent } : undefined}>
       <button class="lift-call" onClick={() => (liftPanel.value = true)} aria-haspopup="dialog" aria-label={`${t("lift")}: ${t("chooseFloor")}`} title="L">
@@ -372,17 +396,46 @@ function Dock() {
         <span class="lift-name">{f ? tr(f.name) : t("ground")}</span>
         <Icon name="lift" />
       </button>
+    </aside>
+  );
+}
+
+function stopNames(id: SceneId) {
+  const f = floorById(id);
+  if (!f) return arrivalStops.map((a) => tr(a.label));
+  return [t("stopOverview"), ...f.stations.map((s) => tr(s.label)), t(f.id === "roof" ? "stopEdge" : "lift")];
+}
+
+/** Along the bottom, like a film's timeline: play the tour hands-free, sound, and every stop on this floor. */
+function Player() {
+  const f = currentFloor.value;
+  const s = station.value;
+  const auto = autoplay.value;
+  if (finale.value !== "none" || flying.value) return null;
+  const play = () => {
+    autoplay.value = !auto;
+    // the guide leads the hands-free tour, so his voice comes with it; the button beside it mutes him
+    if (!auto) sound.value = true;
+  };
+  return (
+    <nav class={`player ${auto ? "is-auto" : ""}`} aria-label={t("stop")} style={f ? { "--accent": f.accent } : undefined}>
+      <button class="player-play" onClick={play} aria-pressed={auto} aria-label={auto ? t("autoOff") : t("autoOn")} title={auto ? t("autoOff") : t("autoOn")}>
+        <Icon name={auto ? "pause" : "play"} />
+      </button>
       <button class="sound" onClick={() => (sound.value = !sound.value)} aria-pressed={sound.value} aria-label={sound.value ? t("soundOff") : t("soundOn")} title={sound.value ? t("soundOff") : t("soundOn")}>
         <Icon name={sound.value ? "sound" : "mute"} />
       </button>
-      <ol class="stops" aria-label={t("stop")}>
-        {Array.from({ length: count }, (_, i) => (
-          <li key={i}>
-            <button class={i === s ? "is-on" : ""} onClick={() => bridge.goStation(i)} aria-label={`${t("stop")} ${i + 1} ${t("of")} ${count}`} aria-current={i === s ? "step" : undefined} />
+      <ol class="stops" key={scene.value}>
+        {stopNames(scene.value).map((name, i, all) => (
+          <li key={i} class={i === s ? "is-on" : i < s ? "is-past" : ""}>
+            <button onClick={() => bridge.goStation(i)} aria-label={`${t("stop")} ${i + 1} ${t("of")} ${all.length}: ${name}`} aria-current={i === s ? "step" : undefined}>
+              <i />
+              <span>{name}</span>
+            </button>
           </li>
         ))}
       </ol>
-    </aside>
+    </nav>
   );
 }
 
@@ -490,7 +543,7 @@ function Finale() {
       <h2>{t("farewellTitle")}</h2>
       <p>{t("farewellLead")}</p>
       <div class="card-actions">
-        <a class="btn solid" href={company.contact.rfq} target="_blank" rel="noopener">
+        <a class="btn solid" {...site(company.contact.rfq)}>
           <span>{t("quote")}</span>
           <Icon name="arrow" />
         </a>
@@ -573,12 +626,19 @@ function Menu() {
                 <small>{tr(f.title)}</small>
               </span>
             </button>
-            <a class="menu-ext" href={f.href} target="_blank" rel="noopener" aria-label={`${tr(f.name)}: ${t("officialPage")}`}>
+            <a class="menu-ext" {...site(f.href)} aria-label={`${tr(f.name)}: ${t("officialPage")}`}>
               <Icon name="ext" />
             </a>
           </li>
         ))}
       </ul>
+      <nav class="menu-site" aria-label={t("website")}>
+        {sitePages.map((p) => (
+          <a key={p.href} {...site(p.href)}>
+            {tr(p.name)}
+          </a>
+        ))}
+      </nav>
       <div class="menu-foot">
         <button
           class="btn primary"
@@ -613,11 +673,11 @@ function Contact() {
       <h2>{t("contactTitle")}</h2>
       <p class="muted">{t("contactLead")}</p>
       <div class="contact-cta">
-        <a class="btn primary" href={c.rfq} target="_blank" rel="noopener" data-autofocus="">
+        <a class="btn primary" {...site(c.rfq)} data-autofocus="">
           <span>{t("quote")}</span>
           <Icon name="arrow" />
         </a>
-        <a class="btn ghost" href={c.contactPage} target="_blank" rel="noopener">
+        <a class="btn ghost" {...site(c.contactPage)}>
           {t("contact")}
         </a>
       </div>
@@ -642,7 +702,7 @@ function Contact() {
         </dd>
       </dl>
       {c.profilePdf && (
-        <a class="link" href={c.profilePdf} target="_blank" rel="noopener">
+        <a class="link" {...site(c.profilePdf)}>
           {t("profile")} <Icon name="ext" />
         </a>
       )}
@@ -663,14 +723,20 @@ function Scope() {
           <p class="muted">{tr(f.intro)}</p>
           <ScopeBody floor={f} />
           <div class="contact-cta">
-            <a class="btn primary" href={company.contact.rfq} target="_blank" rel="noopener">
+            <a class="btn primary" {...site(company.contact.rfq)}>
               <span>{t("quote")}</span>
               <Icon name="arrow" />
             </a>
-            <a class="btn ghost" href={f.href} target="_blank" rel="noopener">
-              <span>{t("officialPage")}</span>
+            <a class="btn ghost" {...site(f.href)}>
+              <span>{f.more ? tr({ en: "Industrial Automation", ar: "الأتمتة الصناعية" }) : t("officialPage")}</span>
               <Icon name="ext" />
             </a>
+            {f.more?.map((p) => (
+              <a key={p.href} class="btn ghost" {...site(p.href)}>
+                <span>{tr(p.name)}</span>
+                <Icon name="ext" />
+              </a>
+            ))}
           </div>
         </div>
       )}

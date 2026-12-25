@@ -29,7 +29,7 @@ def emats(m):
     m["cable_blue"] = M("cable_blue", "#1d5fb0", rough=0.55)
     m["xlpe"] = M("xlpe", "#e7e2d2", rough=0.5)
     m["porcelain"] = M("porcelain", "#7a3b2a", rough=0.3)
-    m["plinth"] = M("plinth", "#22262b", rough=0.55, tex="concrete", tile=4.0)
+    m["plinth"] = M("plinth", "#30343a", rough=0.42, tex="polished", tile=4.0)
     m["plinth_edge"] = M("plinth_edge", "#3a3f46", rough=0.4, metal=0.5)
     m["accent"] = M("accent", "#27a8ee", emit=5.0, kind="emit", accent=1)
     m["led_green"] = M("led_green", "#3cff8a", emit=6.0, kind="emit")

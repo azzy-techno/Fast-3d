@@ -14,8 +14,7 @@ import {
   PlaneGeometry,
   Quaternion,
   SkinnedMesh,
-  Vector3,
-} from "three";
+  Vector3, type PerspectiveCamera } from "three";
 import { loadGLB } from "./assets";
 import { dynMaterial, type Look } from "./materials";
 
@@ -62,6 +61,7 @@ export class Guide {
   private actions: Record<string, AnimationAction> = {};
   private bones: Record<string, Bone> = {};
   private mats: MeshStandardMaterial[] = [];
+  readonly meshes: SkinnedMesh[] = [];
   private path: Vector3[] = [];
   private speed = 0;
   private heading = 0;
@@ -106,6 +106,7 @@ export class Guide {
       if (sm.isSkinnedMesh) {
         sm.frustumCulled = false;
         this.mats.push(sm.material as MeshStandardMaterial);
+        this.meshes.push(sm);
       }
     });
     this.loaded = true;
@@ -148,6 +149,23 @@ export class Guide {
     return this.path.length > 0;
   }
 
+  /** Nobody is looking: skip the long way and continue from the last corner of the walk. */
+  catchUp(camera: PerspectiveCamera) {
+    if (this.path.length < 2 || this.seen(this.pos, camera)) return;
+    const last = this.path[this.path.length - 2];
+    if (this.seen(last, camera)) return;
+    this.pos.copy(last);
+    this.path.splice(0, this.path.length - 1);
+    this.heading = Math.atan2(this.path[0].x - last.x, this.path[0].z - last.z);
+  }
+  private seen(p: Vector3, camera: PerspectiveCamera) {
+    for (const y of [0.2, 1.7]) {
+      v1.set(p.x, p.y + y, p.z).project(camera);
+      if (v1.z < 1 && Math.abs(v1.x) < 1.35 && Math.abs(v1.y) < 1.5) return true;
+    }
+    return false;
+  }
+
   distanceTo(p: Vector3) {
     return Math.hypot(this.pos.x - p.x, this.pos.z - p.z);
   }
@@ -179,7 +197,7 @@ export class Guide {
       const d = v1.length();
       let remaining = d;
       for (let i = 1; i < this.path.length; i++) remaining += this.path[i].distanceTo(this.path[i - 1]);
-      const hurry = remaining > 9 ? 1.45 : 1;
+      const hurry = 1 + 0.6 * MathUtils.clamp((remaining - 2.5) / 6, 0, 1);
       targetSpeed = Math.min(WALK_SPEED * hurry, Math.max(0.35, remaining * 1.8));
       if (d < Math.max(0.04, this.speed * dt * 1.1)) {
         this.pos.copy(next);

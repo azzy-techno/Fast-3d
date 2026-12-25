@@ -2,8 +2,8 @@
 //   node tools/pack.mjs <name> [--lm <lightmapName>[:size]]...
 import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from "@gltf-transform/extensions";
-import { dedup, prune, weld, reorder, quantize } from "@gltf-transform/functions";
-import { MeshoptEncoder } from "meshoptimizer";
+import { dedup, prune, weld, reorder, quantize, simplify } from "@gltf-transform/functions";
+import { MeshoptEncoder, MeshoptSimplifier } from "meshoptimizer";
 import sharp from "sharp";
 import fs from "node:fs";
 import path from "node:path";
@@ -22,6 +22,13 @@ const src = path.join(work, `${name}.raw.glb`);
 const doc = await io.read(src);
 const keep = { keepExtras: true, keepLeaves: true, keepAttributes: true };
 await doc.transform(dedup(), prune(keep), weld());
+// smooth bodywork carries far more triangles than its curves need
+if (args.includes("--simplify")) {
+  await MeshoptSimplifier.ready;
+  for (const m of doc.getRoot().listMeshes()) for (const q of m.listPrimitives()) q.setAttribute("TEXCOORD_0", null); // plain paint, no textures
+  await doc.transform(weld());
+  await doc.transform(simplify({ simplifier: MeshoptSimplifier, ratio: 0.3, error: 0.006, lockBorder: true }));
+}
 
 // Tiling UVs run far beyond 0..1 and no texture is embedded to carry a compensating transform, so
 // quantise them here: 16-bit normalised, with [scaleU, scaleV, offsetU, offsetV] in the primitive extras.

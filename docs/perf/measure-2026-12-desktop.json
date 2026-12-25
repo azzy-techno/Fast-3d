@@ -1,0 +1,51 @@
+[
+ {
+  "name": "new",
+  "profile": "desktop",
+  "url": "http://127.0.0.1:4173/Fast-3d/?probe",
+  "firstUsableMs": 129,
+  "firstUsableKB": 421,
+  "ready3dMs": 3262,
+  "ready3dKB": 4060,
+  "ready3dRequests": 43,
+  "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A78B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "canvas": [
+   1440,
+   900
+  ],
+  "scrollArrival": {
+   "frames": 384,
+   "avgMs": 51,
+   "p95Ms": 96.9,
+   "p99Ms": 133.3,
+   "worstMs": 176,
+   "over33": 288,
+   "over50": 171,
+   "over100": 18
+  },
+  "liftCoveredMs": 1756,
+  "liftTotalMs": 2382,
+  "afterLift": {
+   "frames": 243,
+   "avgMs": 22.1,
+   "p95Ms": 66.6,
+   "p99Ms": 66.8,
+   "worstMs": 79,
+   "over33": 73,
+   "over50": 47,
+   "over100": 0
+  },
+  "scrollFloor": {
+   "frames": 566,
+   "avgMs": 32,
+   "p95Ms": 60.7,
+   "p99Ms": 66.8,
+   "worstMs": 188,
+   "over33": 283,
+   "over50": 147,
+   "over100": 1
+  },
+  "totalKB": 7288,
+  "errors": []
+ }
+]

@@ -7,10 +7,13 @@ taken from a source whose licence allows commercial web use. Nothing is loaded f
 
 | Files | Generator |
 | --- | --- |
-| `public/models/arrival.glb`, `city.glb`, `floor.glb`, `roof.glb`, `cars.glb`, `ex_*.glb` | `tools/blender/*.py` (procedural geometry, Cycles-baked lighting) |
+| `public/models/arrival.glb`, `floor.glb`, `roof.glb`, `cars.glb`, `ex_*.glb` | `tools/blender/*.py` (procedural geometry, Cycles-baked lighting) |
 | `public/tex/lm_*.webp` | Lightmaps baked by the same scripts |
 | `public/tex/env_lobby.webp`, `env_floor.webp` | Panoramas of our own scenes rendered in Cycles (reflection maps) |
-| `public/img/poster.webp`, `floor-*.webp` | Cycles stills of our own scenes |
+| `public/img/poster.webp`, `floor-*.webp` | Photographed in the tour itself by `tools/stills.mjs` |
+| `public/tex/sky_sunset.webp`, `sky_dusk.webp` | `tools/sky.mjs`: simulated atmosphere and volumetric clouds; the same sky lights the bakes |
+| `public/tex/marble.webp`, `polished.webp`, `granite.webp`, `carpet.webp` | `tools/surfaces.mjs`: procedural stone, concrete and carpet |
+| The city, trees, street furniture, distant traffic and sea | Generated in the browser by `src/engine/city` |
 | `public/audio/*.ogg`, `chime.wav` | Procedural sound designs from `tools/audio/generate-service-sounds.py` (no recordings) |
 
 ## FAST material
@@ -28,10 +31,7 @@ taken from a source whose licence allows commercial web use. Nothing is loaded f
 | Asset | Source | Licence | Changes |
 | --- | --- | --- | --- |
 | `public/models/engineer.glb`, `ped-1..3.glb` (meshes, skeleton, Idle / Walk / Talk / Wave clips) | [Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox) | MIT, © 2020 Microsoft | Rescaled, re-rigged to 53 bones, PPE recoloured to FAST colours, FAST logo added, textures resized. Full list and the licence text: `tools/blender/character/SOURCES.md`. |
-| `public/tex/sky_sunset.webp`, `env_sunset.webp` | [Industrial Sunset (Pure Sky)](https://polyhaven.com/a/industrial_sunset_puresky), Poly Haven | CC0 | Tone-mapped, rotated, cropped to the upper hemisphere. Also used as the light source for baking. |
-| `public/tex/sky_dusk.webp`, `env_dusk.webp` | [Qwantani Dusk 2 (Pure Sky)](https://polyhaven.com/a/qwantani_dusk_2_puresky), Poly Haven | CC0 | Same processing. |
 | `public/tex/asphalt.webp` | [asphalt_02](https://polyhaven.com/a/asphalt_02), Poly Haven | CC0 | Normalised to a neutral detail map, resized. |
-| `public/tex/concrete.webp` | [concrete_floor_02](https://polyhaven.com/a/concrete_floor_02) | CC0 | same |
 | `public/tex/paving.webp` | [concrete_pavers](https://polyhaven.com/a/concrete_pavers) | CC0 | same |
 | `public/tex/stone.webp` | [large_floor_tiles_02](https://polyhaven.com/a/large_floor_tiles_02) | CC0 | same |
 | `public/tex/wood.webp` | [oak_veneer_01](https://polyhaven.com/a/oak_veneer_01) | CC0 | same |
@@ -44,7 +44,7 @@ owner-supplied facade textures are no longer used or shipped.
 
 ## Rebuilding from sources
 
-- HDRIs: download the 4k `.hdr` of the two Poly Haven skies into `../_downloads/hdri/`.
+- Skies: `node tools/sky.mjs`; stone, concrete and carpet: `node tools/surfaces.mjs`.
 - Textures: download the 1k diffuse JPGs named in `tools/textures.mjs` into `../_downloads/tex/`, then `node tools/textures.mjs`.
 - Character: `tools/blender/character/fetch_sources.sh` then `build.sh all`.
 - Scenes: `bash tools/bake.sh <names>` (see the README).

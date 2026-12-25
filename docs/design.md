@@ -21,14 +21,17 @@ what the company builds, end above the city. They are all kept and re-made.
 ## Direction: an evening visit to one designed building
 
 - **Light tells the time.** Arrival is late afternoon with a low sun behind the visitor; the galleries
-  look out at the same sunset through their glazing; the roof is at dusk with the city's windows on. One
-  sky model lights the bakes and draws the dome, so reflections, shadows and background agree.
+  look out at the same sunset through their glazing; the roof is at dusk, and night falls over the city
+  while the closing drone shot climbs. One sky model lights the bakes, the live sun and the dome, so
+  reflections, shadows and background agree.
 - **One building.** The lift is in the same place on every level. The lobby, each gallery and the roof
-  share materials (pale stone, polished concrete, graphite metal, champagne fins) and each floor adds a
+  share materials (veined marble, polished concrete, timber, graphite metal, bronze trims) and each floor adds a
   single accent colour, used for its wall numeral, platform edge, card rule and lift button.
-- **Baked, not faked.** Global illumination is path-traced offline and stored; the runtime only
-  multiplies and reflects. Contact shadows, soft daylight through glass and light bouncing off the floor
-  come for free, and the frame budget goes to resolution and smoothness.
+- **Baked where it is still, live where it moves.** Sky, lamps and bounced light are path-traced offline and
+  stored. The sun is computed live with shadow maps, so a palm sways and its shadow sways with it.
+- **A place in use.** Cars queue at the crossing, people walk the pavement, cross the lobby and stand in the
+  galleries, the plaza fountain runs, dust drifts through the sunbeams. All of it yields to the visitor and
+  is dropped first when a device struggles.
 - **The exhibit is the explanation.** Every floor is a line of five real assemblies in working order,
   so the service is recognisable before the heading is read: a ring main unit feeding a transformer and
   an open switchboard; colour-coded pipework with a hot tap; a skid on trestles under a welding arc; a
@@ -42,11 +45,25 @@ what the company builds, end above the city. They are all kept and re-made.
 - **Thirty seconds or ten minutes.** The header always offers Services (every floor and its official
   page), Contact and the quick overview. The tour itself rests at each stop and never forces a sequence.
 
+## Opening and presentation (26 December 2026)
+
+- **It begins as a drone shot.** Fifteen seconds from high behind the tower, against the sun, round over the park
+  and the mosque to a hover in front of the FAST sign. The title sits over the picture, film bars mark that the
+  camera is flying itself, and "Skip intro" cuts to the hover behind a short dip to black. The flight runs by the
+  clock, so a slow machine gets a coarser flight, never a longer one. Reduced motion never sees it.
+- **Round stages on an open floor.** Each machine has its own stage and light. As the visitor arrives it is drawn in
+  by a scan line, then opens: covers lift, doors swing, parts move apart, and leader lines name them
+  (`src/content/callouts.ts`). It closes again behind them.
+- **A tour that plays itself.** The play button walks every stop and floor, with one spoken line at each, and waits
+  for the guide to finish. Any scroll or tap hands control back.
+- **Letting go never leaves the camera between two stops**: it glides on to the one it was making for.
+
 ## Interface
 
-Graphite panels, warm white type, FAST blue for primary actions. Sora for headings, Plus Jakarta Sans
-for text, Cairo for Arabic (the company site's families). One card for the story, one dock for where
-you are, a lift panel styled as a control panel. No decoration that is not also navigation.
+Graphite, warm white type, FAST blue for primary actions; the FAST logo always in its own colours on a white plate.
+Sora for headings, Plus Jakarta Sans for text, Cairo for Arabic (the company site's families). The story is a lower
+third on the picture itself, a player along the bottom holds play, sound and the named stops, the lift button says
+where you are. No decoration that is not also navigation.
 
 ## Accuracy rules
 

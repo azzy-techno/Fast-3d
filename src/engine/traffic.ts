@@ -1,12 +1,11 @@
-import { AnimationAction, AnimationMixer, Color, Group, MathUtils, Mesh, MeshStandardMaterial, Object3D, SkinnedMesh, Vector3, type AnimationClip } from "three";
-import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
+import { Color, Group, MathUtils, Mesh, MeshStandardMaterial, Object3D, Vector3 } from "three";
 import { loadGLB } from "./assets";
-import { applyMaterials, dynMaterial } from "./materials";
+import { applyMaterials } from "./materials";
+import { People } from "./people";
 import { makeGlow } from "./sky";
 import type { TourScene } from "./scene";
 
 type Car = { node: Object3D; lane: number; x: number; v: number; v0: number; len: number };
-type Ped = { node: Object3D; mixer: AnimationMixer; x: number; z: number; dir: 1 | -1; speed: number; walk: AnimationAction; idle: AnimationAction | null; w: number; min: number; max: number };
 
 // three.js coordinates (Blender y -> -z). Lanes of the boulevard in front of the tower.
 const LANES = [
@@ -16,8 +15,8 @@ const LANES = [
   { z: 33.0, dir: 1 },
 ] as const;
 const ROAD_Y = -0.15;
-const HALF = 108;
-const PAINTS = [0xe9eaeb, 0x2b2f35, 0xb8a98a, 0x1f4f86, 0x8c1f1f, 0xc9ccd0, 0x3d4a3a, 0x16181c];
+const HALF = 190;
+const PAINTS = [0xc4c6c8, 0x23272c, 0xa39471, 0x173f6e, 0x741616, 0x9fa4a9, 0x323e30, 0x121417];
 
 /**
  * Life on the street that does not depend on the camera: cars keep their lanes and their distance, and
@@ -26,12 +25,13 @@ const PAINTS = [0xe9eaeb, 0x2b2f35, 0xb8a98a, 0x1f4f86, 0x8c1f1f, 0xc9ccd0, 0x3d
  */
 export class Traffic {
   private cars: Car[] = [];
-  private peds: Ped[] = [];
+  private people: People;
   private root = new Group();
   private crossing = 0;
 
   constructor(private scene: TourScene) {
     scene.root.add(this.root);
+    this.people = new People(scene);
   }
 
   async load() {
@@ -41,7 +41,7 @@ export class Traffic {
     applyMaterials(src, this.scene.look);
     const styles = src.children.filter((c) => c.name.startsWith("car_"));
     if (!styles.length) return;
-    const perLane = low ? 2 : 3;
+    const perLane = low ? 3 : 5;
     let n = 0;
     LANES.forEach((lane, li) => {
       for (let i = 0; i < perLane; i++) {
@@ -55,14 +55,23 @@ export class Traffic {
             mat.onBeforeCompile = (m.material as MeshStandardMaterial).onBeforeCompile;
             mat.customProgramCacheKey = (m.material as MeshStandardMaterial).customProgramCacheKey;
             mat.color = paint;
+            // clear lacquer over the paint: it carries the street's reflection
+            mat.roughness = 0.16;
+            mat.metalness = 0.35;
+            mat.envMapIntensity = 1.15;
             m.material = mat;
           }
           o.matrixAutoUpdate = true;
+          if (m.isMesh && m.userData.cast) this.scene.movers.push(m);
+          m.userData.cast = false;
         });
         node.rotation.y = lane.dir > 0 ? 0 : Math.PI;
         const len = Number(proto.userData.len ?? 4.8);
-        node.add(makeGlow(0xfff0d0, 2.2, new Vector3(len / 2 + 0.1, 0.62, 0), 0.55));
-        node.add(makeGlow(0xff3020, 1.5, new Vector3(-len / 2 - 0.05, 0.7, 0), 0.5));
+        // with the camera pipeline on, bloom does this from the lamps themselves
+        if (!this.scene.engine.quality) {
+          node.add(makeGlow(0xfff0d0, 1.6, new Vector3(len / 2 + 0.4, 0.7, 0), 0.4));
+          node.add(makeGlow(0xff3020, 1.2, new Vector3(-len / 2 - 0.35, 0.85, 0), 0.4));
+        }
         this.root.add(node);
         const v0 = 9.5 + ((n * 37) % 10) * 0.42;
         this.cars.push({ node, lane: li, x: -HALF + ((i + ((li * 0.37) % 1)) / perLane) * HALF * 2 + ((n * 13) % 9), v: v0, v0, len });
@@ -73,45 +82,22 @@ export class Traffic {
   }
 
   private async loadPeds(count: number) {
-    const files = ["models/ped-1.glb", "models/ped-2.glb", "models/ped-3.glb"];
-    const gl = await Promise.all(files.map((f) => loadGLB(f)));
-    const clips: AnimationClip[] = gl[0].animations;
-    const walkClip = clips.find((c) => c.name === "Walk");
-    const idleClip = clips.find((c) => c.name === "Idle");
-    if (!walkClip) return;
-    // pavement lines on the plaza side (three z): close to the kerb and one further in
-    const lines = [16.4, 14.6, 16.4, 36.9, 14.6];
-    for (let i = 0; i < count; i++) {
-      const node = cloneSkinned(gl[i % gl.length].scene) as Object3D;
-      node.traverse((o) => {
-        const sm = o as SkinnedMesh;
-        if (sm.isSkinnedMesh) {
-          sm.material = dynMaterial(sm.material as MeshStandardMaterial, this.scene.look);
-          sm.frustumCulled = false;
-        }
-      });
-      const mixer = new AnimationMixer(node);
-      const walk = mixer.clipAction(walkClip);
-      walk.play();
-      walk.time = (i * 0.37) % walkClip.duration;
-      let idle = null;
-      if (idleClip) {
-        idle = mixer.clipAction(idleClip);
-        idle.play();
-        idle.setEffectiveWeight(0);
-      }
-      const dir = (i % 2 ? 1 : -1) as 1 | -1;
-      const far = lines[i % lines.length] > 30;
-      const p: Ped = { node, mixer, x: -34 + i * 15.5, z: lines[i % lines.length], dir, speed: 0.92 + (i % 3) * 0.07, walk, idle, w: 1, min: far ? -60 : -48, max: far ? 60 : 48 };
-      node.rotation.y = dir > 0 ? Math.PI / 2 : -Math.PI / 2;
-      this.root.add(node);
-      this.peds.push(p);
-    }
+    // pavement on the plaza side: close to the kerb and one line further in; one walker across the road
+    const rows: [number, number][] = [
+      [16.4, 48],
+      [14.6, 48],
+      [13.2, 40],
+      [37.6, 60],
+      [16.0, 44],
+    ];
+    await this.people.add(
+      rows.slice(0, count).map(([z, h], i) => ({ who: (i % 3) as 0 | 1 | 2, path: i % 2 ? [[-h, z], [h, z]] : [[h, z], [-h, z]], speed: 0.92 + (i % 3) * 0.07, at: 0.3 + i * 0.13 })),
+      this.scene.look,
+    );
   }
 
   update(dt: number, _t: number) {
     const cam = this.scene.engine.camera.position;
-    const lean = this.scene.engine.lean;
     // the visitor is on (or stepping onto) the carriageway: the crossing signal holds the traffic
     const onRoad = cam.z > 16.2 && cam.z < 36.2 && Math.abs(cam.x) < 14;
     this.crossing = MathUtils.damp(this.crossing, onRoad ? 1 : 0, 6, dt);
@@ -139,29 +125,6 @@ export class Traffic {
       c.node.position.set(c.x, ROAD_Y, lane.z);
     }
 
-    for (const p of this.peds) {
-      if (lean) {
-        // a struggling device keeps the cars and drops the walkers
-        p.node.visible = false;
-        continue;
-      }
-      const dx = cam.x - p.x;
-      const dz = cam.z - p.z;
-      const ahead = dx * p.dir;
-      const near = Math.abs(dz) < 1.6 && ahead > -0.3 && ahead < 2.6;
-      p.w = MathUtils.damp(p.w, near ? 0 : 1, 5, dt);
-      p.x += p.dir * p.speed * p.w * dt;
-      if (p.x > p.max || p.x < p.min) {
-        p.dir = (p.dir * -1) as 1 | -1;
-        p.x = MathUtils.clamp(p.x, p.min, p.max);
-      }
-      const want = p.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
-      p.node.rotation.y = MathUtils.damp(p.node.rotation.y, want, 5, dt);
-      p.node.position.set(p.x, 0, p.z);
-      p.walk.setEffectiveWeight(Math.max(0.001, p.w));
-      p.idle?.setEffectiveWeight(1 - p.w);
-      // only animate skeletons that can be seen
-      if (Math.abs(dx) < 70) p.mixer.update(dt);
-    }
+    this.people.update(dt);
   }
 }

@@ -1,12 +1,31 @@
-# FAST Tower — an interactive visit to FAST O&M
+# FAST O&M — website and 3D tour
 
-A visitor arrives on a Dammam street at golden hour, walks into reception, meets a FAST engineer and
+One site in two parts, each linked to the other page by page and in both languages:
+
+| Address | What | Source |
+| --- | --- | --- |
+| https://azzy-techno.github.io/Fast-3d/ | The website: services, partners, branches, careers, documents, insights, contact | `web/` (see `web/README.md`) |
+| https://azzy-techno.github.io/Fast-3d/3d/ | FAST Tower, the 3D tour | this folder |
+
+Every "View in 3D" button on the website opens the matching floor; in the tour, "Website", the Services menu, each
+floor's scope panel and the contact sheet lead back to the matching page (`src/links.ts`).
+
+```powershell
+npm ci; npm ci --prefix web                  # once
+$env:BASE_PATH='/Fast-3d/'; npm run site     # both parts into _site/
+node tools/serve.mjs                         # http://127.0.0.1:4173/Fast-3d/, answers like GitHub Pages
+node tools/links.mjs                         # every address and section in _site/ exists
+```
+
+The rest of this page is about the tour.
+
+## FAST Tower, an interactive visit
+
+A visitor arrives over Dammam by drone at golden hour, lands at the tower, walks into reception, meets a FAST engineer and
 takes the lift to any floor of a concept building. Each floor is one discipline shown as a working
 exhibit; the roof carries a cooling tower that opens layer by layer, and the visit ends over the city
 at dusk. Everything a client needs — every service, its official page and how to contact FAST — is
 also one tap away from the header at any time.
-
-Live: https://azzy-techno.github.io/Fast-3d/ · Company site: https://fast-arabia.com/
 
 ## Run
 
@@ -15,21 +34,19 @@ npm ci
 npm run dev            # http://127.0.0.1:5173
 ```
 
-Production build and checks (Windows PowerShell shown; on macOS / Linux use `BASE_PATH=/Fast-3d/ npm run build`):
+With the whole site built and served as above, `npm test` runs the tour's end-to-end checks in the installed Chrome, and
+`$env:BASE='http://127.0.0.1:4173/Fast-3d'; $env:OUT='../_site'; npm test --prefix web` the website's, including the way
+from 2D to 3D and back.
 
-```powershell
-$env:BASE_PATH='/Fast-3d/'; npm run build
-node tools/serve.mjs dist 4173 /Fast-3d/     # static server that gzips like GitHub Pages
-npm test                                     # end-to-end checks in the installed Chrome
-```
-
-Useful URLs: `/#electrical` (or any floor id) opens that floor directly; `?view=list` opens the quick
+Useful URLs, after `/3d/`: `#electrical` (or any floor id) opens that floor directly; `?view=list` opens the quick
 overview; `?lang=ar` starts in Arabic; `?probe` exposes the engine and frame times on `window.__fast`.
 
 ## What the visitor can do
 
 - **Walk in**: wheel, swipe or arrow keys move the camera along an authored path that rests at every stop.
   Cars stop at the crossing while you walk over; the lobby doors open as you approach.
+- **Or press play**: the hands-free tour visits every stop and floor with a line from the guide at each; any scroll
+  or tap takes over again. "Skip intro" cuts the opening flight short.
 - **Choose any floor, any time**: the lift button (or `L`) opens the selector; the Services menu in the
   header jumps straight to a floor or to its official page; deep links work.
 - **Follow the engineer**: he walks ahead at a human pace, stands clear of the text and points at the
@@ -40,7 +57,8 @@ overview; `?lang=ar` starts in Arabic; `?probe` exposes the engine and frame tim
   building. The lift button stays available for anyone who wants another floor.
 - **A spoken guide**: with sound on, the engineer welcomes the visitor once at the reception desk, prompts at
   the lift, introduces each floor the first time its doors open, and says goodbye late in the closing drone
-  shot. Script, timing and voice direction are in `src/voice.ts` (browser speech voices, English and Arabic).
+  shot. The script and voice direction are in `src/content/script.ts`, the timing in `src/voice.ts` (browser voices in
+  English and Arabic, or recorded clips listed in `public/voice/index.json`).
 - **Skip all of it**: the quick overview (also the default for reduced-motion visitors and for devices
   without WebGL) has every service, credential and contact on one ordinary, fast page.
 - English and Arabic throughout, with mirrored layouts and the guide changing side with the text card.
@@ -57,11 +75,22 @@ overview; `?lang=ar` starts in Arabic; `?probe` exposes the engine and frame tim
 
 ### Rendering approach
 
-There are **no real-time lights or shadow maps**. Lighting is path-traced once in Blender and stored as
-lightmaps (architecture) or vertex colours (equipment); at runtime the shader multiplies it with the
-material and adds reflections from a pre-filtered panorama of the same space. That is what makes the
-picture believable on an integrated GPU at 60–120 fps. Moving things (the engineer, cars, pedestrians)
-use a small analytic sky / sun rig and soft contact shadows under each shoe.
+Light is split in two. The slow, soft part (sky, lamps and every bounce) is path-traced once in Blender and
+stored as light maps (architecture) or vertex colours (equipment). The sun itself is live: each surface asks
+three shadow maps (the city, the scene, and whatever moves) whether the sun reaches it, so people, cars and
+swaying palms cast real shadows. On top of that:
+
+- **The city is generated in the browser** (`src/engine/city`): blocks, facades with rooms behind the glass,
+  a park, a mosque, the corniche, traffic and people, with no model to download.
+- **A camera pipeline** (`src/engine/gfx/post.ts`) draws in high dynamic range and adds contact shadows,
+  bloom, sun shafts, lens flare and a film curve. Logos, portraits and photos are drawn through the inverse
+  of that curve, so they keep their exact colours.
+- **Four quality levels** (`src/engine/gfx/quality.ts`), picked from the graphics card: phones skip the camera
+  pipeline, integrated graphics get all of it at reduced sampling, gaming cards add floor mirrors and more
+  detail. `?gfx=0` to `?gfx=3` forces a level.
+- **A depth pre-pass** keeps hidden surfaces from being shaded, which cut a third of the frame time on
+  integrated graphics.
+- **Night falls during the closing drone shot**: the sky darkens while windows and street lamps take over.
 
 Other choices that follow from profiling the previous version:
 
@@ -71,16 +100,17 @@ Other choices that follow from profiling the previous version:
   background while the visitor looks around, and the lift doors only open on a finished frame.
 - Scroll is virtual (wheel, touch and keys feed one spring-damped position), so pace is identical on
   every device and a fast wheel cannot throw the visitor past an exhibit.
-- Resolution adapts to measured frame time; if a device still struggles, the visitor is offered the
+- Resolution adapts to measured frame time, then edge smoothing and contact shadows are dropped; if a device still struggles, the visitor is offered the
   quick overview.
 
 ### Regenerating assets
 
-Requires Blender 5.x (`blender` path is set in `tools/bake.sh`) and the two Poly Haven HDRIs in
-`../_downloads/hdri` (see `docs/assets.md`).
+Requires Blender 5.x (`blender` path is set in `tools/bake.sh`). The skies and stone textures are generated
+first, by `node tools/sky.mjs` and `node tools/surfaces.mjs` (see `docs/assets.md`).
 
 ```bash
-bash tools/bake.sh sky city floor ex_electrical arrival roof   # any subset, or `npm run assets` for all
+bash tools/bake.sh floor ex_electrical arrival roof cars   # any subset
+node tools/stills.mjs                                      # poster and floor pictures, photographed in the tour
 ```
 
 Each script accepts `--preview` (quick Cycles stills of every camera stop into `../_previews`) and

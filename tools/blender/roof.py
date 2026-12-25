@@ -14,13 +14,12 @@ import kit, eq, building as B
 reset_scene()
 m = eq.emats(kit.mats())
 G = Geo()
-SKY = json.load(open(os.path.join(WORK, "sky.json")))["dusk"]
 FRP = M("frp", "#d9d6cb", rough=0.6)
 PVCF = M("fill_pvc", "#2c3f52", rough=0.6, side="double")
 NOZ = M("nozzle", "#e07a2a", rough=0.5)
 HOT = M("pipe_hot", "#b6492f", rough=0.45, metal=0.2)
 COLD = m["paint_blue"]
-DECK = M("roof_paver", "#a7a39a", rough=0.85, tex="paving", tile=2.4)
+DECK = M("roof_paver", "#8d8880", rough=0.7, tex="granite", tile=2.4)
 
 X0, X1, Y0, Y1 = -B.W / 2 + 0.3, B.W / 2 - 0.3, 0.3, B.D - 0.3
 CX, CY = 4.6, 8.6           # the cell the visitor opens
@@ -60,6 +59,12 @@ with G.group("crown", bake="vc"):
             G.box(m["darkmetal"], (length, 0.5, 1.1), at=(length / 2, -0.25, B.ROOF_Z + 0.55))
             if name in ("back", "right"):
                 G.box(m["spandrel"], (length, 0.05, H - 1.2), at=(length / 2, 0.1, B.ROOF_Z + 1.1 + (H - 1.2) / 2))
+                # inner lining: stone panels with bronze joints, washed by the light line at its foot
+                k_ = int(length / 2.0)
+                for i in range(k_):
+                    G.box(m["stone"], (2.0 - 0.05, 0.08, 3.9), at=(1.0 + i * 2.0, 0.22, B.ROOF_Z + 2.0), maxseg=0.8)
+                    G.box(m["bronze"], (0.05, 0.05, 3.9), at=(i * 2.0, 0.22, B.ROOF_Z + 2.0))
+                G.box(m["bronze"], (length, 0.16, 0.06), at=(length / 2, 0.22, B.ROOF_Z + 3.98))
     B.lift_portal(G, m, B.LIFT_X, B.LOBBY_BACK, open_cabin=True, prefix="lift")
     B.lift_portal(G, m, B.LIFT_B_X, B.LOBBY_BACK, open_cabin=False, prefix="liftB")
 with G.group("tower_body", bake="vc", far=1):
@@ -85,10 +90,32 @@ with G.group("roof_lights", bake="none"):
     for x in (-13.5, -6.6):
         G.box(m["light_warm"], (0.3, 0.06, 0.12), at=(x, B.LOBBY_BACK - 0.05, 2.9))
         G.marker("glow", f"bulk{x}", (x, B.LOBBY_BACK - 0.2, 2.9), color="#ffd9a0", size=2.2)
+    # light line at the foot of the parapet
+    for y in (0.5, B.D - 0.5):
+        G.box(m["light_soft"], (B.W - 2.0, 0.04, 0.05), at=(0, y, 0.06))
+    for x in (-B.W / 2 + 0.5, B.W / 2 - 0.5):
+        G.box(m["light_soft"], (0.04, B.D - 2.0, 0.05), at=(x, B.D / 2, 0.06))
     # red obstruction light on a mast
     G.sphere(m["led_red"], 0.09, at=(X1 - 1.2, Y1 - 1.2, 6.4), seg=10, rings=6)
     G.marker("glow", "obstruction", (X1 - 1.2, Y1 - 1.2, 6.4), color="#ff3b2b", size=3.0, blink=[1.6, 0.5, 0])
 G.cyl(m["galv"], 0.05, 6.3, at=(X1 - 1.2, Y1 - 1.2, 3.15), seg=8)
+
+# a strip of roof garden along the west edge and by the penthouse
+with G.group("garden", bake="vc"):
+    for gx, gy, L_, rz_, th_, sd_ in ((-18.2, 7.5, 9.0, 90, 3.0, 3), (-1.6, 19.6, 6.4, 90, 3.4, 6)):
+        with G.at((gx, gy, 0), rz=rz_):
+            G.box(m["stone"], (L_, 1.3, 0.6), base=True, bevel=0.03, maxseg=0.9)
+            G.box(m["soil"], (L_ - 0.16, 1.14, 0.04), at=(0, 0, 0.59))
+            for i in range(int(L_ / 3)):
+                with G.at((-L_ / 2 + 1.5 + i * 3.0, 0, 0.55)):
+                    kit.indoor_tree(G, m, th_, seed=sd_ + i, leaves=700, pot=False)
+            v_, f_ = [], []
+            rg = random.Random(sd_)
+            for _ in range(int(L_ * 130)):
+                a_ = rg.uniform(0, 6.283)
+                d_ = Vector((math.cos(a_) * 0.6, math.sin(a_) * 0.6, rg.uniform(0.5, 1.1))).normalized()
+                kit._leaf(v_, f_, Vector((rg.uniform(-L_ / 2 + 0.2, L_ / 2 - 0.2), rg.uniform(-0.5, 0.5), 0.58)), d_, Vector((0, 0, 1)), rg.uniform(0.25, 0.6), rg.uniform(0.03, 0.06))
+            G.add_raw(m["leaf"], v_, f_)
 
 # ----------------------------------------------------------------------------- the cooling tower cell
 def louvres(z0=0.8, z1=2.0):
@@ -295,13 +322,17 @@ G.shot("fare3", (-128.0, -180.0, 86.0), (0.0, -24.0, -40.0), fov=44)   # high en
 objs = G.finish()
 
 # ----------------------------------------------------------------------------- light: dusk sky, warm floods on the plant
-set_world_hdri(os.path.join(DOWNLOADS, "hdri", "qwantani_dusk_2_puresky_4k.hdr"), strength=1.0, rot_z=SKY["rot_z"])
-for pos, tgt, pw in (((-1.0, 13.5, 3.2), (CX, CY, 3.0), 900), ((CX - 5.0, CY - 4.5, 0.6), (CX, CY, 4.0), 500), ((CX + 9.5, CY + 5.0, 0.6), (CX + 6.6, CY, 3.5), 420), ((-10.0, 12.8, 3.0), (-9.0, 10.0, 0.0), 260)):
+set_sky("dusk")
+for pos, tgt, pw in (((-1.0, 13.5, 3.2), (CX, CY, 3.0), 300), ((CX - 5.0, CY - 4.5, 0.6), (CX, CY, 4.0), 180), ((CX + 9.5, CY + 5.0, 0.6), (CX + 6.6, CY, 3.5), 150), ((-10.0, 12.8, 3.0), (-9.0, 10.0, 0.0), 110)):
     add_area(pos, 0.5, pw, color=(1.0, 0.82, 0.6), target=tgt, shape="DISK")
-add_area((B.LIFT_X, 15.3, 2.6), 1.4, 60, color=(1.0, 0.9, 0.75), rot=(0, 0, 0))
+add_area((B.LIFT_X, 15.3, 2.6), 1.4, 30, color=(1.0, 0.9, 0.75), rot=(0, 0, 0))
+for x in (-14.0, -4.0, 6.0, 16.0):
+    add_area((x, B.D - 0.9, 0.15), (8.0, 0.1), 60, color=(1.0, 0.82, 0.6), target=(x, B.D - 0.2, 3.0))
+for y in (6.0, 13.0, 20.0):
+    add_area((B.W / 2 - 0.9, y, 0.15), (0.1, 6.0), 50, color=(1.0, 0.82, 0.6), target=(B.W / 2 - 0.2, y, 3.0))
 # wash the penthouse walls so they do not read as black slabs at dusk
-add_area((-2.5, 16.5, 2.6), 1.0, 320, color=(1.0, 0.84, 0.64), target=(-5.4, 16.5, 1.6), shape="DISK")
-add_area((-10.0, 11.0, 2.8), 1.0, 380, color=(1.0, 0.84, 0.64), target=(-10.0, 14.0, 1.6), shape="DISK")
+add_area((-2.5, 16.5, 2.6), 1.0, 110, color=(1.0, 0.84, 0.64), target=(-5.4, 16.5, 1.6), shape="DISK")
+add_area((-10.0, 11.0, 2.8), 1.0, 130, color=(1.0, 0.84, 0.64), target=(-10.0, 14.0, 1.6), shape="DISK")
 
 sc = bpy.context.scene
 exploded = [(o, o.get("explode")) for o in sc.objects if o.type == "EMPTY" and o.get("explode")]
@@ -327,6 +358,7 @@ if arg("--still"):
     render_still("floor-roof", (-2.6, 13.4, 1.8), (CX + 0.4, CY, 2.9), fov=58, res=(1280, 880), samples=128)
 if not arg("--nobake"):
     fast = arg("--fast")
+    cull_hidden([o for o in objs if o.get("bake") == "lm"], (-B.W / 2, 0, 0), (B.W / 2, B.D, 30))
     bake_lightmap("lm_roof", size=1024 if fast else 2048, samples=48 if fast else 200)
     # bake the layers apart so the inner parts carry light, then close the tower again for export
     set_explode(1)

@@ -3,6 +3,43 @@
 Both builds were served the same way and driven by the same script, on the same machine, back to back.
 Raw results are in `docs/perf/` (`measure-old.json`, `measure-new.json`, `test-report.json`).
 
+## After the visual upgrade (24 December 2026)
+
+The tables further down compare the first version of the site with the November rebuild. The December upgrade
+(live sun and shadows, generated city, camera effects) spends part of that gain on the picture. Same laptop,
+same script, Intel UHD integrated graphics, each profile run on its own:
+
+| | Desktop 1440 × 900 (three runs) | Phone profile, 4× CPU throttle (one run) |
+| --- | --- | --- |
+| First usable view | 0.2 s, 347 KB | 0.3 s, 421 KB |
+| 3D arrival interactive | 2.6 – 3.0 s, 4.1 MB | 3.6 s, 4.6 MB |
+| Scrolling the arrival, avg / 95th / worst | 18 / 24 / 67 ms | 7.8 / 12 / 236 ms |
+| Lift ride + first 3 s, avg / 95th / worst | 14 / 24 – 30 / 79 ms | 9 / 24 / 103 ms |
+| Scrolling a floor, avg / 95th / worst | 15 – 17 / 19 / 79 ms | 7.8 / 12 / 48 ms |
+| Total after arrival + one floor | 7.3 MB | 7.4 MB |
+
+**One unexplained pause.** The first desktop run after a build recorded a single 18.9 s gap while walking the
+arrival. Ten further walks on their own, five of them with every shader made unique so that no driver cache could help,
+did not repeat it (worst gap while walking about 170 ms), and Windows logged no driver reset. The cause was not found.
+
+## After the new interiors and opening (26 December 2026)
+
+Same laptop and graphics (Intel UHD), 1440 × 900, one run on its own with `requestAnimationFrame` deltas:
+
+| | Frames per second | 95th percentile | Worst frame |
+| --- | --- | --- | --- |
+| Opening flight over the city | 52 | 24 ms | 85 ms |
+| Hover, descent, entrance | 49 – 72 | 18 – 24 ms | 42 ms |
+| Lift rides | 83 – 87 | 24 ms | 61 ms |
+| Floors, stop to stop | 67 – 73 | 18 ms | 30 ms |
+
+- The city behind the gallery windows is photographed once into a cube map while the lift doors are closed: a floor
+  is now 105 – 180 draw calls.
+- Indoors and outdoors each remember their own sharpness, so a floor no longer inherits the city's lower one.
+- Lobby fittings are not drawn while the camera is more than 120 m away.
+- Shader checks used to stop the page until the graphics card had finished the new floor's light (279 ms on the way to
+  Level 01). The engine now polls a fence between frames; the worst gap in ten rides is 85 ms.
+
 ## Conditions
 
 | | |
@@ -97,8 +134,9 @@ main thread stretched the first lift ride from 2.7 s to 5.4 s.
 
 ## Functional test
 
-`npm test` drives the production build through its real controls: **42 checks, all passing** on the
-final build. It covers the street-to-reception walk, the lift selector, keyboard control, the About
+`npm test` drives the production build through its real controls: **56 checks, all passing** on the
+26 December build. Parts can run side by side (`node tools/test.mjs walk`, `film`, `rides`, `roof`, `lite`, `phone`).
+It covers the opening flight and its skip button, the hands-free tour with a stand-in voice, part names, the street-to-reception walk, the lift selector, keyboard control, the About
 viewer, the services menu, contact, Arabic and right-to-left layout, ten consecutive lift rides,
 changing floor mid-ride, reversing mid-move, the rooftop ending (automatic drone pull-out and the
 return to the roof), reduced motion, no-WebGL fallback, and the phone layout with swipe input.
@@ -120,8 +158,8 @@ Screenshots from the run are written to `artifacts/test/`.
 # old build: check out main in a second folder, build it there with BASE_PATH=/Fast-3d/
 node tools/serve.mjs ../baseline/Fast-3d 4174 /Fast-3d/
 # new build
-BASE_PATH=/Fast-3d/ npm run build          # PowerShell: $env:BASE_PATH='/Fast-3d/'; npm run build
-node tools/serve.mjs dist 4173 /Fast-3d/
+BASE_PATH=/Fast-3d/ npm run site           # PowerShell: $env:BASE_PATH='/Fast-3d/'; npm run site
+node tools/serve.mjs _site 4173 /Fast-3d/
 node tools/measure.mjs                     # --only old|new, --profile desktop|mobile
 npm test
 node tools/compare-shots.mjs               # before / after images into docs/media
@@ -137,6 +175,7 @@ rewrite the base path.
   iOS and low-memory Android devices were not.
 - **Safari and Firefox.** Only Chrome was run.
 - **A slow network.** Download sizes are measured; times on 4G were not.
-- **Sound.** The optional ambience is off by default. It was not listened to and judged.
+- **Sound.** Off by default. The order and timing of the guide's lines were tested with a silent stand-in; the voice
+  itself, which depends on the visitor's browser, was not listened to and judged.
 - **The guide's motion in real time.** Walking, pointing and the idle and talk loops were judged mostly
   from stills and frame sequences; the talk loop has a visible seam where it repeats.

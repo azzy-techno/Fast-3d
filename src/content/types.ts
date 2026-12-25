@@ -40,6 +40,8 @@ export type Floor = {
   intro: L;
   /** Official fast-arabia.com page for this service. */
   href: string;
+  /** Further official pages, for a floor that shows more than one service. */
+  more?: { name: L; href: string }[];
   /** Accent colour for this floor (hex). */
   accent: string;
   stations: Station[];

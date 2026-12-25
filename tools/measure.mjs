@@ -1,6 +1,6 @@
 // Compare loading and frame pacing of two builds under identical conditions.
 //   node tools/serve.mjs ../baseline/Fast-3d 4174 /Fast-3d/   (old build)
-//   node tools/serve.mjs dist 4173 /Fast-3d/                  (new build)
+//   node tools/serve.mjs _site 4173 /Fast-3d/                 (new build)
 //   node tools/measure.mjs [--only old|new] [--profile desktop|mobile]
 // Writes artifacts/measure.json and screenshots. Uses the installed Chrome with its real GPU.
 import puppeteer from "puppeteer-core";
@@ -16,7 +16,7 @@ fs.mkdirSync(out, { recursive: true });
 
 const TARGETS = {
   old: { url: "http://127.0.0.1:4174/Fast-3d/", kind: "old" },
-  new: { url: "http://127.0.0.1:4173/Fast-3d/?probe", kind: "new" },
+  new: { url: "http://127.0.0.1:4173/Fast-3d/3d/?probe", kind: "new" },
 };
 const PROFILES = {
   desktop: { viewport: { width: 1440, height: 900, deviceScaleFactor: 1 }, cpu: 1, touch: false },

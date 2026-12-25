@@ -15,6 +15,8 @@ def mats():
     m["paint_y"] = M("paint_y", "#d9a514", rough=0.7)
     m["sand"] = M("sand", "#c8b48f", rough=0.95)
     m["soil"] = M("soil", "#4c4034", rough=0.95)
+    m["granite"] = M("granite", "#a89f92", rough=0.62, tex="granite", tile=2.4)
+    m["granite_dark"] = M("granite_dark", "#4a4744", rough=0.4, tex="granite", tile=2.4)
     # architecture
     m["stone"] = M("stone", "#e2dbcd", rough=0.78, tex="stone", tile=2.4)
     m["stone_dark"] = M("stone_dark", "#5c5850", rough=0.7, tex="stone", tile=2.4)
@@ -30,8 +32,14 @@ def mats():
     m["glass_clear"] = M("glass_clear", "#9fb6c4", rough=0.04, kind="glass", glass="clear", alpha=0.22, transmission=1.0)
     m["glass_dark"] = M("glass_dark", "#0b1016", rough=0.08, metal=0.9)
     # interior
-    m["floor_stone"] = M("floor_stone", "#d6cfc1", rough=0.22, tex="stone", tile=2.4)
-    m["floor_conc"] = M("floor_conc", "#a3a19b", rough=0.32, tex="concrete", tile=4.0)
+    m["floor_stone"] = M("floor_stone", "#a5a19a", rough=0.14, tex="marble", tile=4.8)
+    m["floor_dark"] = M("floor_dark", "#48464a", rough=0.12, tex="marble", tile=4.8)
+    m["floor_conc"] = M("floor_conc", "#6f6d69", rough=0.2, tex="polished", tile=4.0)
+    m["marble"] = M("marble", "#d4d0c9", rough=0.2, tex="marble", tile=4.8)
+    m["bronze"] = M("bronze", "#8d6b43", rough=0.32, metal=0.9)
+    m["carpet"] = M("carpet", "#6c7480", rough=0.98, tex="carpet", tile=1.0)
+    m["carpet_warm"] = M("carpet_warm", "#8b7a66", rough=0.98, tex="carpet", tile=1.0)
+    m["cushion"] = M("cushion", "#b98a4e", rough=0.95)
     m["wall"] = M("wall", "#ebe6dc", rough=0.9)
     m["stone_wall"] = M("stone_wall", "#ddd5c6", rough=0.82)
     m["wall_dark"] = M("wall_dark", "#262a30", rough=0.8)
@@ -57,6 +65,8 @@ def mats():
     m["leaf"] = M("leaf", "#4d6b38", rough=0.75, side="double")
     m["leaf_dry"] = M("leaf_dry", "#7d7446", rough=0.85, side="double")
     m["shrub"] = M("shrub", "#3f5a34", rough=0.9)
+    m["leaf_deep"] = M("leaf_deep", "#2f4d2a", rough=0.55, side="double")
+    m["leaf_light"] = M("leaf_light", "#6d8a45", rough=0.6, side="double")
     m["water"] = M("water", "#27506a", rough=0.05, metal=0.6, kind="water")
     # signs (textured at runtime)
     m["sign_logo"] = M("sign_logo", "#ffffff", emit=3.0, kind="sign", sign="logo")
@@ -158,6 +168,75 @@ def blade_plant(G, m, h=1.5, seed=0, n=13):
         G.add_raw(m["leaf"], verts, faces)
 
 
+def _leaf(verts, faces, p, d, up, L, w):
+    """One folded leaf: two quads meeting at the midrib."""
+    s = d.cross(up)
+    if s.length < 1e-4:
+        s = Vector((1, 0, 0))
+    s.normalize()
+    n = s.cross(d).normalized()
+    b = len(verts)
+    mid = p + d * L * 0.5 + n * w * 0.12
+    verts += [tuple(p), tuple(mid + s * w * 0.5 + n * w * 0.18), tuple(p + d * L - n * L * 0.12), tuple(mid - s * w * 0.5 + n * w * 0.18)]
+    faces += [[b, b + 1, b + 2], [b, b + 2, b + 3]]
+
+
+def indoor_tree(G, m, h=4.6, seed=0, leaves=1500, pot=True):
+    """Ficus / olive in a large planter: branching trunk and individual leaves."""
+    rnd = random.Random(seed)
+    if pot:
+        G.cyl(m["white"], 0.46, 0.7, base=True, seg=28, r2=0.58)
+        G.cyl(m["soil"], 0.55, 0.02, at=(0, 0, 0.68), seg=20)
+    z0 = 0.66 if pot else 0.0
+    tips = []
+
+    def grow(p, d, L, r, depth):
+        pts = [p]
+        q = Vector(p)
+        for _ in range(3):
+            d = (d + Vector((rnd.uniform(-0.16, 0.16), rnd.uniform(-0.16, 0.16), 0.06))).normalized()
+            q = q + d * (L / 3)
+            pts.append(q.copy())
+        G.tube(m["trunk"], [tuple(v) for v in pts], r, seg=6 if depth else 8, bend=0, cap=False)
+        if depth == 0:
+            tips.extend([(pts[1], d), (pts[2], d), (pts[3], d)])
+            return
+        for k in range(3 if depth > 1 else 4):
+            a = rnd.uniform(0, 6.283)
+            dd = (d * 0.62 + Vector((math.cos(a), math.sin(a), 0.25)) * 0.72).normalized()
+            grow(pts[-1] if k else pts[2], dd, L * rnd.uniform(0.6, 0.78), r * 0.58, depth - 1)
+
+    grow(Vector((0, 0, z0)), Vector((0.05, 0.02, 1)).normalized(), h * 0.42, 0.055, 2)
+    for mat, share in ((m["leaf_deep"], 0.7), (m["leaf_light"], 0.3)):
+        verts, faces = [], []
+        for _ in range(int(leaves * share)):
+            p, d = rnd.choice(tips)
+            o = Vector((rnd.gauss(0, 0.2), rnd.gauss(0, 0.2), rnd.gauss(0.02, 0.17)))
+            a = rnd.uniform(0, 6.283)
+            dd = (o * 1.6 + Vector((math.cos(a), math.sin(a), rnd.uniform(-0.5, 0.35)))).normalized()
+            _leaf(verts, faces, p + o, dd, Vector((0, 0, 1)), rnd.uniform(0.1, 0.17), rnd.uniform(0.045, 0.07))
+        G.add_raw(mat, verts, faces)
+
+
+def green_wall(G, m, w, h, seed=0, density=46):
+    """Living wall on the local XZ plane facing -Y: drifts of different plants, thousands of leaves."""
+    rnd = random.Random(seed)
+    G.box(m["soil"], (w, 0.1, h), at=(0, 0.02, h / 2), maxseg=0.9)
+    sets = [([], [], m["leaf_deep"]), ([], [], m["leaf"]), ([], [], m["leaf_light"])]
+    for _ in range(int(w * h * density)):
+        x, z = rnd.uniform(-w / 2, w / 2), rnd.uniform(0.05, h - 0.05)
+        f = math.sin(x * 1.1 + 1.4 * math.sin(z * 0.8 + seed)) + 0.7 * math.sin(z * 1.7 - x * 0.6) + rnd.uniform(-0.5, 0.5)
+        k = 0 if f < -0.35 else 1 if f < 0.75 else 2
+        L = (0.24, 0.32, 0.2)[k] * rnd.uniform(0.7, 1.25)
+        a = rnd.uniform(-1.3, 1.3)
+        d = Vector((math.sin(a) * 0.8, -rnd.uniform(0.35, 1.0), -0.35 - 0.5 * math.cos(a) * rnd.random())).normalized()
+        v, fc, _m = sets[k]
+        _leaf(v, fc, Vector((x, -0.02, z)), d, Vector((0, 0, 1)), L, L * (0.42, 0.26, 0.5)[k])
+    for v, fc, mat in sets:
+        if v:
+            G.add_raw(mat, v, fc)
+
+
 def planter(G, m, size=(2.4, 2.4, 0.55), plant="palm", seed=0, h=7.0):
     sx, sy, sz = size
     G.box(m["stone"], (sx, sy, sz), base=True, bevel=0.03)
@@ -219,60 +298,10 @@ def flagpole(G, m, h=9.0, phase=0.0):
 
 
 # ----------------------------------------------------------------------------- vehicles
-CAR_STYLES = {
-    # L, W: size; clear: ground clearance; belt: beltline height; cab: cabin height above the belt;
-    # fractions measured from the rear: rb/rr = rear window base/top, ff/fb = windscreen top/base
-    "sedan": dict(L=4.75, W=1.84, clear=0.17, belt=0.93, cab=0.5, rb=0.13, rr=0.27, ff=0.57, fb=0.71, wr=0.33),
-    "suv": dict(L=4.9, W=1.96, clear=0.23, belt=1.08, cab=0.62, rb=0.02, rr=0.07, ff=0.6, fb=0.74, wr=0.38),
-    "pickup": dict(L=5.35, W=1.96, clear=0.26, belt=1.1, cab=0.62, rb=0.4, rr=0.43, ff=0.64, fb=0.77, wr=0.39),
-    "van": dict(L=5.3, W=2.0, clear=0.2, belt=1.2, cab=0.85, rb=0.01, rr=0.03, ff=0.8, fb=0.9, wr=0.36),
-}
+CAR_STYLES = {"sedan": dict(L=4.72), "suv": dict(L=4.89), "pickup": dict(L=5.34), "van": dict(L=5.24)}
 
 
 def car(G, m, style="sedan", paint=None, lights=True):
-    """Car centred on the local origin, wheels on z=0, nose towards +X."""
-    s = CAR_STYLES[style]
-    L, W, clear, belt, cabh, wr = s["L"], s["W"], s["clear"], s["belt"], s["cab"], s["wr"]
-    paint = paint or M("carpaint_silver", "#b9bec4", rough=0.3, metal=0.6)
-    rim = M("rim", "#8f949b", rough=0.3, metal=0.75)
-    trim = m["plastic_dark"]
-    x0, x1 = -L / 2, L / 2
-    xw = x0 + s["fb"] * L          # windscreen base
-    xr = x0 + s["rb"] * L          # rear window base
-    # body shell: side profile extruded across the width
-    prof = [(x0 + 0.12, clear), (x1 - 0.14, clear), (x1, clear + 0.14), (x1, clear + 0.44), (x1 - 0.16, belt - 0.13),
-            (xw, belt), (xr, belt + 0.01), (x0 + 0.04, belt - 0.07), (x0, clear + 0.42), (x0, clear + 0.14)]
-    with G.at((0, W / 2, 0), rx=90):
-        G.extrude(paint, prof, W, bevel=0.06)
-    # glass house, narrower than the body (tumblehome)
-    cab = [(xr, belt - 0.02), (x0 + s["rr"] * L, belt + cabh), (x0 + s["ff"] * L, belt + cabh), (xw, belt - 0.02)]
-    cw = W * 0.84
-    with G.at((0, cw / 2, 0), rx=90):
-        G.extrude(m["glass_dark"], cab, cw, bevel=0.05)
-    rx0, rx1 = cab[1][0], cab[2][0]
-    G.box(paint, (rx1 - rx0 + 0.06, cw - 0.04, 0.05), at=((rx0 + rx1) / 2, 0, belt + cabh + 0.005), bevel=0.02)
-    # pillars
-    for px in (rx0 + 0.02, (rx0 + rx1) / 2, rx1 - 0.02):
-        for sy in (-1, 1):
-            G.box(paint, (0.07, 0.03, cabh - 0.02), at=(px, sy * (cw / 2 + 0.002), belt + cabh / 2))
-    if style == "pickup":
-        G.box(trim, (L * 0.34, W * 0.82, 0.04), at=(x0 + L * 0.2, 0, belt - 0.32))
-    # sills, bumpers, grille
-    for sy in (-1, 1):
-        G.box(trim, (L * 0.56, 0.03, 0.1), at=(0, sy * (W / 2 + 0.002), clear + 0.06))
-        G.box(trim, (0.16, 0.06, 0.09), at=(xw - 0.12, sy * (W / 2 + 0.07), belt + 0.06), bevel=0.02)
-    G.box(trim, (0.05, W * 0.6, 0.2), at=(x1 - 0.015, 0, clear + 0.18), bevel=0.01)
-    G.box(trim, (0.05, W * 0.86, 0.1), at=(x0 + 0.015, 0, clear + 0.12), bevel=0.01)
-    # wheels with arches
-    for fx in (0.185, 0.815):
-        cx = x0 + fx * L
-        for sy in (-1, 1):
-            G.cyl(trim, wr * 1.2, 0.02, at=(cx, sy * (W / 2 + 0.004), wr + 0.03), axis="y", seg=18)
-            G.cyl(m["rubber"], wr, 0.25, at=(cx, sy * (W / 2 - 0.11), wr), axis="y", seg=18)
-            G.cyl(rim, wr * 0.62, 0.03, at=(cx, sy * (W / 2 + 0.018), wr), axis="y", seg=12)
-            G.cyl(trim, wr * 0.2, 0.035, at=(cx, sy * (W / 2 + 0.022), wr), axis="y", seg=8)
-    if lights:
-        for sy in (-1, 1):
-            G.box(m["head"], (0.04, 0.36, 0.1), at=(x1 - 0.045, sy * (W / 2 - 0.3), clear + 0.5), rot=(0, -12, 0))
-            G.box(m["tail"], (0.04, 0.38, 0.09), at=(x0 + 0.012, sy * (W / 2 - 0.3), belt - 0.2))
-    return s
+    """Car centred on the local origin, wheels on z=0, nose towards +X. See carkit.py."""
+    import carkit
+    return carkit.car(G, m, style, paint, lights)

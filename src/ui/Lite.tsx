@@ -7,6 +7,7 @@ import * as bridge from "../bridge";
 import { t, tr } from "../i18n";
 import { contactOpen, noWebgl, reducedMotion, setMode, viewer } from "../state";
 import { asset, Icon } from "./bits";
+import { site } from "../links";
 
 /**
  * The fast route: every service, credential and contact on one ordinary page. No WebGL, no animation.
@@ -16,7 +17,7 @@ import { asset, Icon } from "./bits";
 export function Lite() {
   useEffect(() => {
     const id = location.hash.replace("#", "");
-    if (id.startsWith("floor-")) document.getElementById(id)?.scrollIntoView();
+    if (id) document.getElementById(id.startsWith("floor-") ? id : `floor-${id}`)?.scrollIntoView();
   }, []);
   const enter3d = (f?: Floor) => {
     setMode("tour");
@@ -40,7 +41,7 @@ export function Lite() {
               <span>{t("talk")}</span>
               <Icon name="arrow" />
             </button>
-            <a class="btn glass" href={company.contact.rfq} target="_blank" rel="noopener">
+            <a class="btn glass" {...site(company.contact.rfq)}>
               {t("quote")}
             </a>
             {!noWebgl.value && (
@@ -106,7 +107,7 @@ export function Lite() {
                     </div>
                   )}
                   <div class="row">
-                    <a class="btn ghost" href={f.href} target="_blank" rel="noopener">
+                    <a class="btn ghost" {...site(f.href)}>
                       <span>{t("officialPage")}</span>
                       <Icon name="ext" />
                     </a>
@@ -186,7 +187,7 @@ export function Lite() {
         <h2>{t("contactTitle")}</h2>
         <p class="lead">{t("contactLead")}</p>
         <div class="row">
-          <a class="btn primary" href={company.contact.rfq} target="_blank" rel="noopener">
+          <a class="btn primary" {...site(company.contact.rfq)}>
             <span>{t("quote")}</span>
             <Icon name="arrow" />
           </a>
@@ -205,7 +206,7 @@ export function Lite() {
               {company.group.map((g) => (
                 <li key={g.name.en}>
                   {g.url ? (
-                    <a href={g.url} target="_blank" rel="noopener">
+                    <a {...site(g.url)}>
                       {tr(g.name)}
                     </a>
                   ) : (
@@ -219,7 +220,7 @@ export function Lite() {
         )}
       </section>
       <footer class="lite-foot">
-        <img src={asset("brand/fast-logo-white.png")} alt="FAST O&M" width="120" height="36" />
+        <img class="logo-plate" src={asset("brand/fast-logo.png")} alt="FAST O&M" width="120" height="36" />
         <p>
           {t("concept")} {t("imageCredits")}
         </p>

@@ -24,8 +24,16 @@ export class Rail {
   readonly length: number;
   private posCurve: CatmullRomCurve3 | null = null;
   private tgtCurve: CatmullRomCurve3 | null = null;
+  private aims: { yaw: number; pitch: number; dist: number }[] = [];
 
-  constructor(readonly keys: Shot[]) {
+  /**
+   * `look`: turn the head between stops instead of sliding the point it looks at. In a room the visitor
+   * walks round, a sliding target can pass close to the camera and whip the view about.
+   */
+  constructor(
+    readonly keys: Shot[],
+    look = false,
+  ) {
     let x = 0;
     keys.forEach((k, i) => {
       if (i === 0) {
@@ -34,11 +42,22 @@ export class Rail {
       }
       const prev = keys[i - 1];
       const dist = prev.pos.distanceTo(k.pos) + prev.target.distanceTo(k.target) * 0.35;
-      const travel = MathUtils.clamp(300 + dist * 46, 480, 1200);
+      const travel = MathUtils.clamp(280 + dist * 40, 440, 1080);
       x += prev.hold / 2 + travel + k.hold / 2;
       this.centers.push(x);
     });
     this.length = x;
+    if (look) {
+      const d = new Vector3();
+      let yaw = 0;
+      this.aims = keys.map((k, i) => {
+        d.subVectors(k.target, k.pos);
+        const raw = Math.atan2(d.x, d.z);
+        // always the shorter way round
+        yaw = i ? yaw + MathUtils.euclideanModulo(raw - yaw + Math.PI, 2 * Math.PI) - Math.PI : raw;
+        return { yaw, pitch: Math.asin(d.y / d.length()), dist: d.length() };
+      });
+    }
     if (keys.length > 1) {
       this.posCurve = new CatmullRomCurve3(
         keys.map((k) => k.pos),
@@ -74,7 +93,13 @@ export class Rail {
     s = stopA && stopB ? inOut(s) : stopA ? easeIn(s) : stopB ? easeOut(s) : s;
     const u = (i + s) / (n - 1);
     this.posCurve.getPoint(u, pos);
-    this.tgtCurve.getPoint(u, target);
+    if (this.aims.length) {
+      const [p, q] = [this.aims[i], this.aims[i + 1]];
+      const yaw = MathUtils.lerp(p.yaw, q.yaw, s);
+      const pitch = MathUtils.lerp(p.pitch, q.pitch, s);
+      const d = MathUtils.lerp(p.dist, q.dist, s);
+      target.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(d).add(pos);
+    } else this.tgtCurve.getPoint(u, target);
     return MathUtils.lerp(a.fov, b.fov, s);
   }
 
