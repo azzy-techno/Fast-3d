@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /assets/downloads/images/
+
+Sitemap: https://fast-arabia.com/sitemap-index.xml

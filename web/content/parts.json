@@ -1,0 +1,97 @@
+{
+ "elec": {
+  "title": ["Inside a substation", "داخل محطة التحويل", "Por dentro de uma subestação", "Im Inneren einer Umspannstation", "À l'intérieur d'un poste électrique", "Dentro de una subestación"],
+  "parts": [
+   ["doors", ["Ring main unit", "وحدة الحلقة الرئيسية", "Unidade RMU", "Ringkabelschaltanlage", "Tableau RMU", "Celda RMU"], "Switches the medium-voltage ring and isolates a fault without dropping the rest.", "تفصل وتصل حلقة الجهد المتوسط وتعزل العطل دون قطع التغذية عن بقية الشبكة."],
+   ["cables", ["MV cables", "كابلات الجهد المتوسط", "Cabos de média tensão", "Mittelspannungskabel", "Câbles moyenne tension", "Cables de media tensión"], "Carry power from the switchgear to the transformer; most failures start at a poor termination.", "تنقل الطاقة من لوحة التوصيل إلى المحوّل، ومعظم الأعطال تبدأ من نهاية كابل غير متقنة."],
+   ["tank", ["Tank and cooling fins", "الخزان وزعانف التبريد", "Tanque e aletas de arrefecimento", "Kessel und Kühlrippen", "Cuve et ailettes de refroidissement", "Cuba y aletas de refrigeración"], "Holds the insulating oil and sheds the transformer's heat to the air.", "يحتوي على زيت العزل ويبدّد حرارة المحوّل في الهواء."],
+   ["core", ["Core and windings", "القلب والملفات", "Núcleo e enrolamentos", "Kern und Wicklungen", "Noyau et enroulements", "Núcleo y devanados"], "Laminated steel and copper coils step the voltage down.", "رقائق فولاذية وملفات نحاسية تخفض الجهد."],
+   ["lid", ["Bushings and conservator", "العوازل وخزان التمدد", "Buchas e conservador", "Durchführungen und Ausdehnungsgefäß", "Traversées et conservateur", "Pasatapas y conservador"], "Bring the conductors out safely and give the oil room to expand.", "تُخرج الموصلات بأمان وتمنح الزيت مجالاً للتمدد."]
+  ]
+ },
+ "mech": {
+  "title": ["Inside a cooling tower", "داخل برج التبريد", "Por dentro de uma torre de arrefecimento", "Im Inneren eines Kühlturms", "À l'intérieur d'une tour de refroidissement", "Dentro de una torre de enfriamiento"],
+  "parts": [
+   ["deck", ["Fan stack and deck", "مدخنة المروحة والسطح", "Difusor e plataforma", "Diffusor und Plattform", "Diffuseur et plateforme", "Difusor y plataforma"], "Guides warm, moist air clear of the tower so it is not drawn back in.", "توجّه الهواء الدافئ الرطب بعيداً عن البرج حتى لا يُسحب مجدداً."],
+   ["fanlift", ["Fan", "المروحة", "Ventilador", "Ventilator", "Ventilateur", "Ventilador"], "Pulls air up through the falling water.", "تسحب الهواء إلى الأعلى عبر الماء المتساقط."],
+   ["drive", ["Motor, shaft and gearbox", "المحرّك والعمود وعلبة التروس", "Motor, eixo e redutor", "Motor, Welle und Getriebe", "Moteur, arbre et réducteur", "Motor, eje y reductor"], "Turn the fan slowly and with high torque.", "تدير المروحة بسرعة منخفضة وعزم مرتفع."],
+   ["elim", ["Drift eliminators", "مانعات الرذاذ", "Eliminadores de gotas", "Tropfenabscheider", "Séparateurs de gouttelettes", "Eliminadores de gotas"], "Catch droplets before they leave with the air.", "تلتقط القطرات قبل أن تخرج مع الهواء."],
+   ["dist", ["Water distribution", "توزيع المياه", "Distribuição de água", "Wasserverteilung", "Distribution d'eau", "Distribución de agua"], "Headers and nozzles spread hot water evenly over the fill.", "الأنابيب والفوهات توزّع الماء الساخن بالتساوي فوق الحشوة."],
+   ["fill", ["Fill pack", "الحشوة", "Enchimento", "Füllkörper", "Garnissage", "Relleno"], "Thin sheets that stretch the water into a film: this is where the cooling happens.", "ألواح رقيقة تنشر الماء كغشاء رقيق، وهنا يحدث التبريد."],
+   ["basin", ["Cold water basin", "حوض الماء البارد", "Bacia de água fria", "Kaltwasserbecken", "Bassin d'eau froide", "Balsa de agua fría"], "Collects the cooled water for the next pass.", "يجمع الماء المبرّد للدورة التالية."],
+   ["pump", ["Circulation pump", "مضخة التدوير", "Bomba de circulação", "Umwälzpumpe", "Pompe de circulation", "Bomba de circulación"], "Sends the water back up to the top of the tower.", "تعيد الماء إلى أعلى البرج."]
+  ]
+ },
+ "civil": {
+  "title": ["How a frame goes up", "كيف يُبنى الهيكل", "Como se ergue uma estrutura", "So entsteht ein Tragwerk", "Comment s'élève une ossature", "Cómo se levanta una estructura"],
+  "parts": [
+   ["beams", ["Upper slab and starter bars", "السقف وأشاير التسليح", "Laje superior e arranques", "Decke und Anschlussbewehrung", "Dalle haute et aciers en attente", "Losa superior y esperas"], "Ties the frame together; the steel left standing continues into the next lift.", "يربط الهيكل معاً، ويمتد الحديد البارز إلى الطابق التالي."],
+   ["columns", ["Columns", "الأعمدة", "Pilares", "Stützen", "Poteaux", "Columnas"], "Carry every floor above straight down to the footings.", "تنقل أحمال الطوابق العلوية مباشرة إلى القواعد."],
+   ["lift", ["Precast panel", "لوح خرساني سابق الصب", "Painel pré-fabricado", "Fertigteilplatte", "Panneau préfabriqué", "Panel prefabricado"], "Cast off site, lifted in and fixed, so walls close quickly.", "يُصب خارج الموقع ثم يُرفع ويُثبّت لإغلاق الجدران بسرعة."],
+   ["slab", ["Ground slab", "بلاطة الأرضية", "Laje térrea", "Bodenplatte", "Dallage", "Solera"], "Spreads floor loads over the prepared ground.", "توزّع أحمال الأرضية على التربة المجهّزة."],
+   ["footing", ["Footings and ground beams", "القواعد والميدات", "Sapatas e vigas de fundação", "Fundamente und Fundamentbalken", "Semelles et longrines", "Zapatas y vigas de cimentación"], "Pass the building's weight into the soil.", "تنقل وزن المبنى إلى التربة."],
+   ["ground", ["Prepared ground", "التربة المجهّزة", "Solo preparado", "Vorbereiteter Baugrund", "Sol préparé", "Terreno preparado"], "Excavated, compacted and tested in layers before any concrete is poured.", "تُحفر وتُدمك وتُختبر على طبقات قبل صب أي خرسانة."]
+  ]
+ },
+ "fab": {
+  "title": ["Inside a process skid", "داخل وحدة معالجة على زلاجة", "Por dentro de um skid de processo", "Im Inneren eines Prozess-Skids", "À l'intérieur d'un skid de procédé", "Dentro de un skid de proceso"],
+  "parts": [
+   ["shell", ["Vessel shell", "جسم الوعاء", "Virola do vaso", "Behältermantel", "Virole", "Virola del recipiente"], "Rolled plate, welded along and around, with nozzles cut in.", "ألواح مدرفلة ملحومة طولياً ومحيطياً مع فتحات للوصلات."],
+   ["head_r", ["Dished head", "الغطاء المقعّر", "Tampo", "Klöpperboden", "Fond bombé", "Cabezal"], "A curved end carries pressure far better than a flat plate.", "النهاية المنحنية تتحمل الضغط أفضل بكثير من اللوح المسطح."],
+   ["piping", ["Piping spool", "وصلات الأنابيب", "Tubagem pré-fabricada", "Rohrleitung", "Tuyauterie préfabriquée", "Tubería prefabricada"], "Cut, fitted and welded in the shop, then bolted on.", "تُقطع وتُركّب وتُلحم في الورشة ثم تُثبّت بالمسامير."],
+   ["saddles", ["Saddles", "حوامل الوعاء", "Selas", "Sattellager", "Berceaux", "Cunas"], "Spread the vessel's weight into the frame.", "توزّع وزن الوعاء على الهيكل."],
+   ["skid", ["Skid frame", "هيكل الزلاجة", "Estrutura do skid", "Skidrahmen", "Châssis", "Bastidor"], "One welded base, so the whole unit ships and lifts as a single piece.", "قاعدة ملحومة واحدة تتيح نقل الوحدة ورفعها كقطعة واحدة."]
+  ]
+ },
+ "fire": {
+  "title": ["Inside a fire pump set", "داخل مجموعة مضخات الحريق", "Por dentro de um grupo de bombas de incêndio", "Im Inneren einer Feuerlöschpumpenanlage", "À l'intérieur d'un groupe de pompage incendie", "Dentro de un grupo de bombas contra incendios"],
+  "parts": [
+   ["sprinkler", ["Sprinkler heads", "رؤوس الرشاشات", "Sprinklers", "Sprinklerköpfe", "Têtes de sprinkleur", "Rociadores"], "Each head opens on its own when it gets hot enough.", "يفتح كل رأس بمفرده عند وصوله إلى درجة حرارة محددة."],
+   ["header", ["Discharge header", "مجمّع الطرد", "Coletor de descarga", "Druckleitung", "Collecteur de refoulement", "Colector de descarga"], "Joins both pumps to one main, with valves to isolate each side.", "يجمع المضختين في خط رئيسي واحد مع محابس لعزل كل جهة."],
+   ["electric", ["Electric pump", "المضخة الكهربائية", "Bomba elétrica", "Elektropumpe", "Pompe électrique", "Bomba eléctrica"], "The duty pump: starts first when pressure falls.", "المضخة الأساسية: تعمل أولاً عند انخفاض الضغط."],
+   ["diesel", ["Diesel standby pump", "مضخة الديزل الاحتياطية", "Bomba diesel de reserva", "Diesel-Reservepumpe", "Pompe diesel de secours", "Bomba diésel de reserva"], "Takes over if the power fails.", "تتولى العمل إذا انقطع التيار."],
+   ["control", ["Pump controllers", "لوحات التحكم بالمضخات", "Controladores das bombas", "Pumpensteuerungen", "Coffrets de commande", "Controladores de bombas"], "Watch the pressure and start the pumps without anyone present.", "تراقب الضغط وتشغّل المضخات دون تدخل بشري."],
+   ["hydrant", ["Hydrant", "حنفية الحريق", "Hidrante", "Hydrant", "Poteau d'incendie", "Hidrante"], "Gives the fire crew water where they need it.", "توفّر الماء لفرق الإطفاء حيث يحتاجونه."]
+  ]
+ },
+ "it": {
+  "title": ["Inside a server room", "داخل غرفة الخوادم", "Por dentro de uma sala de servidores", "Im Inneren eines Serverraums", "À l'intérieur d'une salle serveurs", "Dentro de una sala de servidores"],
+  "parts": [
+   ["tray", ["Cable tray", "حامل الكابلات", "Esteira de cabos", "Kabeltrasse", "Chemin de câbles", "Bandeja de cables"], "Keeps data and power apart, supported and easy to trace.", "يفصل كابلات البيانات عن الطاقة ويسهّل تتبّعها."],
+   ["server4", ["Servers", "الخوادم", "Servidores", "Server", "Serveurs", "Servidores"], "Slide out on rails, so one can be changed while the rest keep running.", "تنزلق على سكك بحيث يمكن استبدال أحدها بينما تستمر البقية في العمل."],
+   ["cooling", ["In-row cooling", "التبريد داخل الصف", "Refrigeração em linha", "Reihenkühlung", "Refroidissement en rangée", "Refrigeración en fila"], "Takes heat out right beside the racks that make it.", "يزيل الحرارة بجوار الخزائن التي تولّدها مباشرة."],
+   ["camera", ["CCTV camera", "كاميرا المراقبة", "Câmara CCTV", "Überwachungskamera", "Caméra de surveillance", "Cámara CCTV"], "Pans, tilts and zooms over the entrance.", "تدور وتميل وتقرّب الصورة عند المدخل."],
+   ["turnstile", ["Access control", "التحكم في الدخول", "Controlo de acessos", "Zutrittskontrolle", "Contrôle d'accès", "Control de acceso"], "Lets one badge holder through at a time.", "يسمح بمرور حامل بطاقة واحد في كل مرة."]
+  ]
+ },
+ "auto": {
+  "title": ["Inside a robotic cell", "داخل خلية روبوتية", "Por dentro de uma célula robótica", "Im Inneren einer Roboterzelle", "À l'intérieur d'une cellule robotisée", "Dentro de una célula robótica"],
+  "parts": [
+   ["j1", ["Robot arm", "ذراع الروبوت", "Braço robótico", "Roboterarm", "Bras robotisé", "Brazo robótico"], "Repeats the same pick and place, shift after shift.", "يكرر عملية الالتقاط والوضع نفسها مناوبة بعد مناوبة."],
+   ["vision", ["Vision station", "محطة الرؤية", "Estação de visão", "Kamerastation", "Station de vision", "Estación de visión"], "Checks every item as it passes.", "تفحص كل قطعة أثناء مرورها."],
+   ["conveyor", ["Conveyor", "السير الناقل", "Transportador", "Förderband", "Convoyeur", "Transportador"], "Sets the pace of the line.", "يحدد إيقاع الخط."],
+   ["hmi", ["Operator screen", "شاشة المشغّل", "Ecrã do operador", "Bedienpanel", "Écran opérateur", "Pantalla del operador"], "Shows what the line is doing and takes the operator's commands.", "تعرض حالة الخط وتستقبل أوامر المشغّل."],
+   ["panel", ["Control panel", "لوحة التحكم", "Painel de controlo", "Schaltschrank", "Armoire de commande", "Cuadro de control"], "The controller that reads the sensors and drives the motors.", "وحدة التحكم التي تقرأ الحساسات وتشغّل المحركات."]
+  ]
+ },
+ "d3": {
+  "title": ["From plant to point cloud", "من المصنع إلى سحابة النقاط", "Da instalação à nuvem de pontos", "Von der Anlage zur Punktwolke", "De l'usine au nuage de points", "De la planta a la nube de puntos"],
+  "parts": [
+   ["drone", ["Survey drone", "طائرة المسح", "Drone de levantamento", "Vermessungsdrohne", "Drone de relevé", "Dron de levantamiento"], "Captures roofs and structures nobody has to climb.", "تلتقط الأسطح والهياكل دون حاجة إلى التسلّق."],
+   ["piperack", ["Pipe rack", "حامل الأنابيب", "Pipe rack", "Rohrbrücke", "Rack de tuyauterie", "Rack de tuberías"], "Scanned as it really stands, not as the old drawing says.", "يُمسح كما هو قائم فعلاً، لا كما في الرسم القديم."],
+   ["column", ["Process column", "عمود المعالجة", "Coluna de processo", "Prozesskolonne", "Colonne de procédé", "Columna de proceso"], "Modelled from the cloud with its nozzles and platforms.", "يُنمذج من سحابة النقاط مع وصلاته ومنصاته."],
+   ["scanner", ["Laser scanner", "الماسح الليزري", "Scanner a laser", "Laserscanner", "Scanner laser", "Escáner láser"], "Measures the distance to everything around it, point by point.", "يقيس المسافة إلى كل ما حوله نقطة بنقطة."],
+   ["skidpump", ["Pump and piping", "المضخة والأنابيب", "Bomba e tubagem", "Pumpe und Rohrleitung", "Pompe et tuyauterie", "Bomba y tuberías"], "Clashes show up on screen before anything is cut.", "تظهر التعارضات على الشاشة قبل قص أي شيء."]
+  ]
+ },
+ "erp": {
+  "title": ["One company, one system", "شركة واحدة، نظام واحد", "Uma empresa, um sistema", "Ein Unternehmen, ein System", "Une entreprise, un système", "Una empresa, un sistema"],
+  "parts": [
+   ["hub", ["ERP core", "نواة نظام ERP", "Núcleo ERP", "ERP-Kern", "Cœur de l'ERP", "Núcleo ERP"], "One set of records that every department works from.", "سجل واحد تعمل منه جميع الإدارات."],
+   ["factory", ["Production", "الإنتاج", "Produção", "Produktion", "Production", "Producción"], "Orders, materials and machine time planned together.", "تخطيط الطلبات والمواد ووقت الآلات معاً."],
+   ["warehouse", ["Warehouse", "المستودع", "Armazém", "Lager", "Entrepôt", "Almacén"], "Stock counted once and visible everywhere.", "مخزون يُحصى مرة واحدة ويظهر في كل مكان."],
+   ["office", ["Finance and people", "المالية والموارد البشرية", "Finanças e pessoas", "Finanzen und Personal", "Finance et personnel", "Finanzas y personal"], "Invoices, payroll and reports from the same data.", "الفواتير والرواتب والتقارير من البيانات نفسها."],
+   ["shop", ["Sales", "المبيعات", "Vendas", "Vertrieb", "Ventes", "Ventas"], "A sale updates stock and accounts straight away.", "كل عملية بيع تحدّث المخزون والحسابات فوراً."]
+  ]
+ }
+}

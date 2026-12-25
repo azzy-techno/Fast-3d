@@ -1,0 +1,2152 @@
+{
+ "SERVICES": [
+  {
+   "k": "elec",
+   "icon": "bolt",
+   "color": "var(--c-elec)",
+   "img": "assets/svc-elec.jpg",
+   "imgs": [
+    "assets/svc-elec.jpg",
+    "assets/svc-elec-2.jpg",
+    "assets/svc-elec-3.jpg",
+    "assets/svc-elec-4.jpg",
+    "assets/svc-elec-5.jpg"
+   ],
+   "en": {
+    "name": "Electrical",
+    "tag": "Power & systems",
+    "title": "Electrical Contracting",
+    "desc": "Design, installation, testing and commissioning of electrical systems for industrial facilities.",
+    "items": [
+     "Smart RMU installation",
+     "Transformer installation",
+     "LV & MV cable termination",
+     "Cable pulling & laying",
+     "Indoor & outdoor lighting",
+     "RMU testing & commissioning",
+     "Power & distribution panels",
+     "Smart meter installation"
+    ]
+   },
+   "ar": {
+    "name": "الكهرباء",
+    "tag": "الطاقة والأنظمة",
+    "title": "المقاولات الكهربائية",
+    "desc": "تصميم وتركيب واختبار وتشغيل الأنظمة الكهربائية للمنشآت الصناعية.",
+    "items": [
+     "تركيب وحدات RMU الذكية",
+     "تركيب المحوّلات",
+     "إنهاء كابلات الجهد المنخفض والمتوسط",
+     "سحب ومدّ الكابلات",
+     "الإنارة الداخلية والخارجية",
+     "اختبار وتشغيل RMU",
+     "لوحات الطاقة والتوزيع",
+     "تركيب العدّادات الذكية"
+    ]
+   }
+  },
+  {
+   "k": "mech",
+   "icon": "gear",
+   "color": "var(--c-mech)",
+   "img": "assets/svc-mech.jpg",
+   "imgs": [
+    "assets/svc-mech-2.jpg",
+    "assets/svc-mech-3.jpg",
+    "assets/svc-mech-4.jpg",
+    "assets/svc-mech-5.jpg"
+   ],
+   "en": {
+    "name": "Mechanical",
+    "tag": "Rotating & static",
+    "title": "Mechanical Contracting",
+    "desc": "Supply, installation and maintenance of mechanical equipment, cooling towers and piping systems - including cooling tower retrofit.",
+    "items": [
+     "Cooling tower design",
+     "Cooling tower supply & retrofit",
+     "HVAC services",
+     "Hot tapping works",
+     "Piping installations",
+     "Heavy equipment installation",
+     "Water treatment plants",
+     "Air compressor solutions"
+    ]
+   },
+   "ar": {
+    "name": "الميكانيكا",
+    "tag": "الدوّارة والثابتة",
+    "title": "المقاولات الميكانيكية",
+    "desc": "توريد وتركيب وصيانة المعدات الميكانيكية وأبراج التبريد وأنظمة الأنابيب - بما في ذلك إعادة تأهيل أبراج التبريد.",
+    "items": [
+     "تصميم أبراج التبريد",
+     "توريد وإعادة تأهيل أبراج التبريد",
+     "خدمات التكييف",
+     "أعمال الربط الساخن",
+     "تركيب الأنابيب",
+     "تركيب المعدات الثقيلة",
+     "محطات معالجة المياه",
+     "حلول ضواغط الهواء"
+    ]
+   }
+  },
+  {
+   "k": "civil",
+   "icon": "building",
+   "color": "var(--c-civil)",
+   "img": "assets/svc-civil.jpg",
+   "imgs": [
+    "assets/svc-civil.jpg",
+    "assets/svc-civil-2.jpg",
+    "assets/svc-civil-3.jpg",
+    "assets/svc-civil-4.jpg",
+    "assets/svc-civil-5.jpg"
+   ],
+   "en": {
+    "name": "Civil",
+    "tag": "Structures & works",
+    "title": "Civil Contracting",
+    "desc": "Civil and structural works supporting industrial and infrastructure projects across the Kingdom.",
+    "items": [
+     "Structural concrete works",
+     "Building construction & renovation",
+     "Roadworks & asphalt",
+     "Foundations & earthworks",
+     "Parking shade installation",
+     "Cathodic protection systems",
+     "Precast concrete installation",
+     "Waterproofing & coatings"
+    ]
+   },
+   "ar": {
+    "name": "الأعمال المدنية",
+    "tag": "الإنشاءات والأعمال",
+    "title": "المقاولات المدنية",
+    "desc": "الأعمال المدنية والإنشائية الداعمة للمشاريع الصناعية والبنية التحتية في المملكة.",
+    "items": [
+     "الأعمال الخرسانية الإنشائية",
+     "إنشاء وترميم المباني",
+     "الطرق والأسفلت",
+     "الأساسات والحفريات",
+     "تركيب مظلات المواقف",
+     "أنظمة الحماية الكاثودية",
+     "تركيب الخرسانة سابقة الصب",
+     "العزل والطلاءات"
+    ]
+   }
+  },
+  {
+   "k": "fab",
+   "icon": "steel",
+   "color": "var(--c-fab)",
+   "img": "assets/svc-fab.jpg",
+   "imgs": [
+    "assets/svc-fab.jpg",
+    "assets/svc-fab-2.jpg",
+    "assets/svc-fab-3.jpg",
+    "assets/svc-fab-4.jpg",
+    "assets/svc-fab-5.jpg"
+   ],
+   "en": {
+    "name": "Fabrication",
+    "tag": "In-house yard",
+    "title": "Fabrication Services",
+    "desc": "Custom industrial fabrication from our own in-house fabrication yard with welding and finishing capability.",
+    "items": [
+     "Skid fabrication",
+     "Tank fabrication",
+     "Heavy & light structural fabrication",
+     "Stainless steel control panels",
+     "Kitchen equipment fabrication",
+     "Ancillary fabrication",
+     "Sandblasting & painting",
+     "Site erection & installation"
+    ]
+   },
+   "ar": {
+    "name": "التصنيع",
+    "tag": "ساحة داخلية",
+    "title": "خدمات التصنيع",
+    "desc": "تصنيع صناعي مخصّص من ساحة التصنيع الداخلية الخاصة بنا بقدرات لحام وتشطيب.",
+    "items": [
+     "تصنيع الهياكل الحاملة للمعدات (Skids)",
+     "تصنيع الخزّانات",
+     "تصنيع الهياكل الثقيلة والخفيفة",
+     "لوحات تحكّم من الفولاذ المقاوم",
+     "تصنيع معدات المطابخ",
+     "أعمال التصنيع المساندة",
+     "السفع الرملي والدهان",
+     "التركيب في الموقع"
+    ]
+   }
+  },
+  {
+   "k": "fire",
+   "icon": "flame",
+   "color": "var(--c-fire)",
+   "img": "assets/svc-fire.jpg",
+   "imgs": [
+    "assets/svc-fire.jpg",
+    "assets/svc-fire-2.jpg",
+    "assets/svc-fire-3.jpg",
+    "assets/svc-fire-4.jpg",
+    "assets/svc-fire-5.jpg"
+   ],
+   "en": {
+    "name": "Fire Protection",
+    "tag": "Detection & suppression",
+    "title": "Fire and Safety Systems",
+    "desc": "Fire and life-safety systems for industrial and commercial facilities.",
+    "items": [
+     "Fire alarm systems installation",
+     "Fire alarm testing & commissioning",
+     "Fire suppression systems",
+     "Fire fighting systems",
+     "Fire pump installation & testing",
+     "Hydrant & hose reel systems",
+     "Clean agent systems",
+     "Annual maintenance contracts"
+    ]
+   },
+   "ar": {
+    "name": "الحماية من الحريق",
+    "tag": "الكشف والإطفاء",
+    "title": "أنظمة الحريق والسلامة",
+    "desc": "أنظمة كشف وإطفاء الحريق وسلامة الأرواح للمنشآت الصناعية والتجارية.",
+    "items": [
+     "تركيب أنظمة إنذار الحريق",
+     "اختبار وتشغيل أنظمة الإنذار",
+     "أنظمة إطفاء الحريق",
+     "أنظمة مكافحة الحريق",
+     "تركيب واختبار مضخّات الحريق",
+     "أنظمة الحنفيات وبكرات الخراطيم",
+     "أنظمة الإطفاء بالغاز النظيف",
+     "عقود الصيانة السنوية"
+    ]
+   }
+  },
+  {
+   "k": "it",
+   "icon": "it",
+   "color": "var(--c-it)",
+   "img": "assets/svc-it.jpg",
+   "imgs": [
+    "assets/svc-it.jpg",
+    "assets/svc-it-2.jpg",
+    "assets/svc-it-3.jpg",
+    "assets/svc-it-4.jpg",
+    "assets/svc-it-5.jpg"
+   ],
+   "en": {
+    "name": "IT Services",
+    "tag": "Hardware & software",
+    "title": "Information Technology",
+    "desc": "Hardware installation, low-current systems and digital solutions for industrial sites and offices.",
+    "items": [
+     "CCTV security installation",
+     "Access control installations",
+     "Structured cabling & networks",
+     "Server room setup",
+     "Turnstile access control",
+     "Smart board & LED wall",
+     "Software & web development",
+     "Annual maintenance contracts"
+    ]
+   },
+   "ar": {
+    "name": "تقنية المعلومات",
+    "tag": "الأجهزة والبرمجيات",
+    "title": "تقنية المعلومات",
+    "desc": "تركيب الأجهزة وأنظمة التيار الخفيف والحلول الرقمية للمواقع الصناعية والمكاتب.",
+    "items": [
+     "تركيب كاميرات المراقبة",
+     "أنظمة التحكم في الدخول",
+     "الكابلات المهيكلة والشبكات",
+     "تجهيز غرف الخوادم",
+     "بوابات التحكم في الدخول",
+     "الشاشات الذكية وجدران LED",
+     "تطوير البرمجيات والمواقع",
+     "عقود الصيانة السنوية"
+    ]
+   }
+  }
+ ],
+ "NEWSVC": [
+  {
+   "k": "auto",
+   "color": "var(--c-it)",
+   "imgs": [],
+   "en": {
+    "name": "Industrial Automation",
+    "tag": "Industry 4.0",
+    "title": "Industrial Automation & Smart Manufacturing",
+    "desc": "A technology platform that brings MES, EMS, SCADA, predictive maintenance and Industry 4.0 capability to the Kingdom's industrial base - integrated and delivered locally with our international technology partners.",
+    "items": [
+     "Manufacturing Execution Systems (MES)",
+     "Energy Management Systems (EMS)",
+     "SCADA integration",
+     "Predictive maintenance",
+     "IIoT integration",
+     "Robotic automation & palletizing systems",
+     "AI operations platforms",
+     "AI-driven energy optimization & Net-Zero monitoring"
+    ]
+   },
+   "ar": {
+    "name": "الأتمتة الصناعية",
+    "tag": "الصناعة 4.0",
+    "title": "الأتمتة الصناعية والتصنيع الذكي",
+    "desc": "منصة تقنية تجلب أنظمة MES وEMS وSCADA والصيانة التنبّؤية وقدرات الصناعة 4.0 إلى القاعدة الصناعية للمملكة - تُدمج وتُنفَّذ محلياً مع شركائنا التقنيين الدوليين.",
+    "items": [
+     "أنظمة تنفيذ التصنيع (MES)",
+     "أنظمة إدارة الطاقة (EMS)",
+     "تكامل أنظمة SCADA",
+     "الصيانة التنبّؤية",
+     "تكامل إنترنت الأشياء الصناعي (IIoT)",
+     "الأتمتة الروبوتية وأنظمة التستيف",
+     "منصات العمليات بالذكاء الاصطناعي",
+     "تحسين الطاقة بالذكاء الاصطناعي ومراقبة الحياد الكربوني"
+    ]
+   }
+  },
+  {
+   "k": "d3",
+   "color": "var(--c-civil)",
+   "imgs": [],
+   "en": {
+    "name": "3D & Digital",
+    "tag": "Digital engineering",
+    "title": "3D & Digital Solutions",
+    "desc": "Precise and data-driven - 3D laser scanning, drone surveying, BIM and digital-twin models that give the Kingdom's plants accurate as-built data for design, retrofit and asset management.",
+    "items": [
+     "BIM Modeling",
+     "UAV / Drone Surveying",
+     "3D Laser Scanning",
+     "Point Cloud Processing",
+     "Digital Twin Solutions",
+     "3D Plant Modeling",
+     "Reverse Engineering",
+     "2D As-Built Drawings",
+     "Facility Information Management (FIM)",
+     "Clash Detection & Coordination",
+     "Piping & Equipment Modeling",
+     "Engineering Visualization & VR",
+     "Plant Layout Optimization",
+     "Asset Integrity Data Management",
+     "Construction Progress Monitoring"
+    ]
+   },
+   "ar": {
+    "name": "ثلاثي الأبعاد والرقمية",
+    "tag": "الهندسة الرقمية",
+    "title": "الحلول ثلاثية الأبعاد والرقمية",
+    "desc": "دقيقة ومبنية على البيانات - المسح ثلاثي الأبعاد بالليزر والمسح بالطائرات المسيّرة ونمذجة معلومات البناء (BIM) ونماذج التوأم الرقمي، لتزويد منشآت المملكة ببيانات دقيقة عن الوضع القائم للتصميم والتحديث وإدارة الأصول.",
+    "items": [
+     "نمذجة معلومات البناء (BIM)",
+     "المسح بالطائرات بدون طيار",
+     "المسح الليزري ثلاثي الأبعاد",
+     "معالجة سحابة النقاط",
+     "حلول التوأم الرقمي",
+     "نمذجة المصانع ثلاثية الأبعاد",
+     "الهندسة العكسية",
+     "رسومات ما بعد التنفيذ ثنائية الأبعاد",
+     "إدارة معلومات المنشآت (FIM)",
+     "كشف التعارضات والتنسيق",
+     "نمذجة الأنابيب والمعدات",
+     "التصوير الهندسي والواقع الافتراضي",
+     "تحسين تخطيط المصانع",
+     "إدارة بيانات سلامة الأصول",
+     "مراقبة تقدّم الإنشاءات"
+    ]
+   }
+  },
+  {
+   "k": "erp",
+   "color": "var(--c-elec)",
+   "imgs": [],
+   "en": {
+    "name": "ERP Solutions",
+    "tag": "Digital transformation",
+    "title": "ERP & Business Solutions",
+    "desc": "ERP implementation and digital transformation for the Kingdom's industrial base - Microsoft Dynamics 365, Infor LN and Oracle - delivered locally with our international technology partner.",
+    "items": [
+     "ERP implementation & global rollout",
+     "Microsoft Dynamics 365 (Business Central, F&O)",
+     "Infor CloudSuite, LN & WMS",
+     "Oracle & LS Central",
+     "ERP migration & cloud upgrades",
+     "Business consulting & digital transformation",
+     "RPA & intelligent automation",
+     "Business intelligence & data visualisation",
+     "Managed services & support"
+    ]
+   },
+   "ar": {
+    "name": "حلول ERP",
+    "tag": "التحوّل الرقمي",
+    "title": "حلول تخطيط موارد المؤسسات والأعمال",
+    "desc": "تطبيق أنظمة تخطيط موارد المؤسسات والتحوّل الرقمي للقاعدة الصناعية في المملكة - Microsoft Dynamics 365 وInfor LN وOracle - تُنفَّذ محلياً مع شريكنا التقني الدولي.",
+    "items": [
+     "تطبيق أنظمة ERP والنشر العالمي",
+     "مايكروسوفت Dynamics 365 (Business Central وF&O)",
+     "Infor CloudSuite وLN وWMS",
+     "Oracle وLS Central",
+     "ترحيل أنظمة ERP والترقية إلى السحابة",
+     "الاستشارات الإدارية والتحوّل الرقمي",
+     "أتمتة العمليات الروبوتية والأتمتة الذكية",
+     "ذكاء الأعمال والتمثيل المرئي للبيانات",
+     "الخدمات المدارة والدعم"
+    ]
+   }
+  }
+ ],
+ "PROJECTS": {
+  "elec": [
+   [
+    "CCS / SGCC",
+    "RMU Replacements"
+   ],
+   [
+    "Energia Model General Contracting Co",
+    "RMU Replacement - DACO"
+   ],
+   [
+    "Al Hajry Overseas Co Ltd",
+    "Cable Pulling & Testing"
+   ],
+   [
+    "Gulf Advanced Cont Co",
+    "Electrical / Firefighting Installation - Avenues Mall"
+   ],
+   [
+    "Rakaez Industrial Contracting Est",
+    "AGL cabling"
+   ]
+  ],
+  "mech": [
+   [
+    "SPIG / DACO",
+    "Cooling Tower Retrofit - Dammam Airport"
+   ],
+   [
+    "Al Abdulkarim Holding Co.",
+    "Cooling Tower Retrofit - AK Tower"
+   ],
+   [
+    "Enjaz Energy",
+    "Cooling Towers - NFIC Jeddah"
+   ],
+   [
+    "WESCOSA",
+    "HVAC & Ducting Installation at Abu Ali Aramco Plant"
+   ],
+   [
+    "Rawabi Electric Co Ltd",
+    "Fresh Air Duct Installation"
+   ],
+   [
+    "Smart Products Pipes Co",
+    "Heat Exchanger Installation - Bahra Electric"
+   ],
+   [
+    "Petronash Arabia",
+    "WCH Shelter AC Installations"
+   ],
+   [
+    "Tenaris Saudi Arabia LTD",
+    "Furnace Exhaust Refractory Works"
+   ],
+   [
+    "Byrne Investment Saudi Arabia Co. Limited",
+    "Supply of 250 kW Super Heaters (380 V / 3-phase / 60 Hz)"
+   ],
+   [
+    "Tenaris Saudi Arabia LTD",
+    "Signage - GPC Plant"
+   ],
+   [
+    "SLFE",
+    "Head Office Signage"
+   ]
+  ],
+  "civil": [
+   [
+    "Tenaris Saudi Arabia LTD",
+    "Grouting Works at SSP"
+   ],
+   [
+    "Energia Model General Contracting Co",
+    "Civil & Structural Works - Substation - DACO Facility"
+   ],
+   [
+    "Energia Model General Contracting Co",
+    "Concrete Works - DG Foundations - DACO Facility"
+   ],
+   [
+    "Tenaris Saudi Arabia LTD",
+    "Electrical Room Roof Repair (TESA-1)"
+   ],
+   [
+    "Faisal Steel - Al Tuwairqi Group",
+    "Quality Building Construction"
+   ],
+   [
+    "Saudi Amana Contracting Co",
+    "Chain Link Fence & Gates"
+   ],
+   [
+    "Saudi Amana Contracting Co",
+    "Fulfillment Hub - SILZ Riyadh"
+   ],
+   [
+    "High Tech Contracting Co",
+    "Parking Sunshade - Aramco Abqaiq"
+   ],
+   [
+    "High Tech Contracting Co",
+    "TAQA Well Services Phase 2"
+   ],
+   [
+    "Majan Construction Company",
+    "Cementitious Coating - RIYAS NGL Plant"
+   ],
+   [
+    "Generic Engineering Technologies",
+    "Precast Installation - Shura Island, The Red Sea"
+   ]
+  ],
+  "fab": [
+   [
+    "Petronash Arabia",
+    "Steel Skid Fabrication"
+   ],
+   [
+    "Petronash Arabia",
+    "SS Enclosures Fabrication"
+   ],
+   [
+    "Petronash Arabia",
+    "Fabrication of Skid Ancillaries"
+   ],
+   [
+    "Saudi Wells Technology Factory",
+    "Steel Skid Fabrication"
+   ],
+   [
+    "Designs & Construction Est.",
+    "Steel Structure - SRACO Corniche"
+   ],
+   [
+    "Designs & Construction Est.",
+    "Glass Railing - Coffee Shops"
+   ],
+   [
+    "AMANA Contracting Co",
+    "Steel Bollards - Chalhoub Riyadh"
+   ],
+   [
+    "Majan Construction Company",
+    "Supply of Steel Rails"
+   ],
+   [
+    "Majan Construction Company",
+    "Aluminum Doors & Windows - Zuluf WTP"
+   ],
+   [
+    "ERAM SPC",
+    "Aluminum Doors (Supply & Installation)"
+   ],
+   [
+    "Jeraisy Electronic Services",
+    "Ceiling Mount Brackets Installation"
+   ],
+   [
+    "SRACO",
+    "Kitchen Cabinets Installation"
+   ]
+  ],
+  "fire": [
+   [
+    "SLFE",
+    "Fire Protection Systems"
+   ],
+   [
+    "Red Sea International Airport",
+    "Fire Protection System"
+   ],
+   [
+    "Sedres Contracting Co.",
+    "Amiral Project Civil / Fire Detection Works"
+   ],
+   [
+    "NAFFCO",
+    "Red Sea International Airport"
+   ],
+   [
+    "Gulf Advanced Cont Co",
+    "Electrical / Firefighting Installation - Avenues Mall"
+   ],
+   [
+    "EPC (Electrical & Power Contracting)",
+    "Fire Fighting System - Accommodation (Housing) Building"
+   ]
+  ],
+  "it": [
+   [
+    "SLFE",
+    "Main Building CCTV Replacement"
+   ],
+   [
+    "Tenaris Saudi Arabia LTD",
+    "CCTV Hardware & Services"
+   ],
+   [
+    "Tenaris Saudi Arabia LTD",
+    "CCTV Expansion - TSSP"
+   ],
+   [
+    "Mobark Al Salomi & Partner",
+    "LED Video Wall Installation"
+   ],
+   [
+    "Tasheel Information Technology",
+    "Supply of SmartNet"
+   ],
+   [
+    "Ingenia Polymers Co Ltd",
+    "UPS & Network SNMP"
+   ]
+  ],
+  "auto": [],
+  "d3": [],
+  "erp": []
+ },
+ "PROJECT_AR": {
+  "RMU Replacements": "استبدال وحدات الحلقة الرئيسية (RMU)",
+  "RMU Replacement - DACO": "استبدال وحدة الحلقة الرئيسية (RMU) - داكو",
+  "Cable Pulling & Testing": "سحب الكابلات واختبارها",
+  "Electrical / Firefighting Installation - Avenues Mall": "تركيبات كهربائية وأنظمة مكافحة الحريق - أفنيوز مول",
+  "AGL cabling": "تمديد كابلات الإنارة الأرضية للمطارات (AGL)",
+  "Cooling Tower Retrofit - Dammam Airport": "تحديث برج تبريد - مطار الدمام",
+  "Cooling Tower Retrofit - AK Tower": "تحديث برج تبريد - برج AK",
+  "Cooling Towers - NFIC Jeddah": "أبراج تبريد - NFIC جدة",
+  "HVAC & Ducting Installation at Abu Ali Aramco Plant": "تركيب أنظمة التكييف ومجاري الهواء في معمل أرامكو بأبو علي",
+  "Fresh Air Duct Installation": "تركيب مجاري الهواء النقي",
+  "Heat Exchanger Installation - Bahra Electric": "تركيب مبادل حراري - Bahra Electric",
+  "WCH Shelter AC Installations": "تركيب مكيفات ملاجئ WCH",
+  "Furnace Exhaust Refractory Works": "أعمال المواد الحرارية لعادم الفرن",
+  "Supply of 250 kW Super Heaters (380 V / 3-phase / 60 Hz)": "توريد سخانات فائقة بقدرة 250 كيلوواط (380 فولت / 3 أطوار / 60 هرتز)",
+  "Signage - GPC Plant": "اللوحات الإرشادية - مصنع GPC",
+  "Head Office Signage": "لوحات المقر الرئيسي",
+  "Grouting Works at SSP": "أعمال الحقن (الجراوت) في SSP",
+  "Civil & Structural Works - Substation - DACO Facility": "أعمال مدنية وإنشائية - محطة فرعية - منشأة داكو",
+  "Concrete Works - DG Foundations - DACO Facility": "أعمال خرسانية - قواعد مولدات الديزل - منشأة داكو",
+  "Electrical Room Roof Repair (TESA-1)": "إصلاح سقف غرفة الكهرباء (TESA-1)",
+  "Quality Building Construction": "إنشاء مبنى الجودة",
+  "Chain Link Fence & Gates": "سياج شبكي وبوابات",
+  "Fulfillment Hub - SILZ Riyadh": "مركز توزيع الطلبات - SILZ الرياض",
+  "Parking Sunshade - Aramco Abqaiq": "مظلات مواقف السيارات - أرامكو بقيق",
+  "TAQA Well Services Phase 2": "طاقة لخدمات الآبار - المرحلة الثانية",
+  "Cementitious Coating - RIYAS NGL Plant": "طلاء أسمنتي - مصنع رياس لسوائل الغاز الطبيعي",
+  "Precast Installation - Shura Island, The Red Sea": "تركيب عناصر سابقة الصب - جزيرة شورى، البحر الأحمر",
+  "Steel Skid Fabrication": "تصنيع هياكل فولاذية حاملة للمعدات (Skid)",
+  "SS Enclosures Fabrication": "تصنيع حاويات من الفولاذ المقاوم للصدأ",
+  "Fabrication of Skid Ancillaries": "تصنيع ملحقات الهياكل الحاملة (Skid)",
+  "Steel Structure - SRACO Corniche": "هيكل فولاذي - سراكو الكورنيش",
+  "Glass Railing - Coffee Shops": "درابزين زجاجي - مقاهٍ",
+  "Steel Bollards - Chalhoub Riyadh": "أعمدة حماية فولاذية - شلهوب الرياض",
+  "Supply of Steel Rails": "توريد قضبان فولاذية",
+  "Aluminum Doors & Windows - Zuluf WTP": "أبواب ونوافذ ألمنيوم - محطة معالجة المياه بالزلف",
+  "Aluminum Doors (Supply & Installation)": "أبواب ألمنيوم (توريد وتركيب)",
+  "Ceiling Mount Brackets Installation": "تركيب حوامل سقفية",
+  "Kitchen Cabinets Installation": "تركيب خزائن المطبخ",
+  "Fire Protection Systems": "أنظمة الحماية من الحريق",
+  "Fire Protection System": "نظام الحماية من الحريق",
+  "Amiral Project Civil / Fire Detection Works": "مشروع أميرال - أعمال مدنية وكشف الحريق",
+  "Red Sea International Airport": "مطار البحر الأحمر الدولي",
+  "Fire Fighting System - Accommodation (Housing) Building": "نظام مكافحة الحريق - مبنى السكن",
+  "Main Building CCTV Replacement": "استبدال كاميرات المراقبة في المبنى الرئيسي",
+  "CCTV Hardware & Services": "أجهزة وخدمات كاميرات المراقبة",
+  "CCTV Expansion - TSSP": "توسعة نظام كاميرات المراقبة - TSSP",
+  "LED Video Wall Installation": "تركيب شاشة عرض جدارية LED",
+  "Supply of SmartNet": "توريد SmartNet",
+  "UPS & Network SNMP": "أنظمة UPS ومراقبة الشبكة (SNMP)"
+ },
+ "SVC_PARTNER_CARDS": {
+  "auto": [
+   [
+    "Meta Smart Factory",
+    "Spain",
+    "Industry 4.0 & smart manufacturing - MES, APS, SCP, OEE and IIoT integration.",
+    "https://metasmartfactory.com/",
+    "ميتا سمارت فاكتوري",
+    "إسبانيا",
+    "الصناعة 4.0 والتصنيع الذكي - MES وAPS وSCP وOEE وتكامل إنترنت الأشياء.",
+    "var(--c-mech)",
+    "M",
+    "/assets/logos/partners/meta-smart-factory.png"
+   ],
+   [
+    "AutomAssist",
+    "France",
+    "AI operations platform connecting plant documents, PLC signals and ERP records.",
+    "https://www.automassist.ai/",
+    "أوتوم أسيست",
+    "فرنسا",
+    "منصة عمليات بالذكاء الاصطناعي تربط وثائق المصنع وإشارات PLC وسجلات ERP.",
+    "var(--c-it)",
+    "A",
+    "/assets/logos/partners/automassist.png"
+   ],
+   [
+    "Greenovative",
+    "India",
+    "AI-driven energy optimization, sustainability tracking and Net-Zero monitoring.",
+    "https://greenovative.com/",
+    "غرينوفيتيف",
+    "الهند",
+    "تحسين الطاقة بالذكاء الاصطناعي وتتبّع الاستدامة ومراقبة الحياد الكربوني.",
+    "var(--c-civil)",
+    "G",
+    "/assets/logos/partners/greenovative.png"
+   ]
+  ],
+  "d3": [
+   [
+    "Vasista Engineering Solutions",
+    "India",
+    "Specialists in 3D scanning, BIM, digital twins, and asset digitization.",
+    "https://vasistaengineering.com/",
+    "فاسيستا إنجنيرنغ سولوشنز",
+    "الهند",
+    "متخصصون في المسح ثلاثي الأبعاد ونمذجة معلومات البناء والتوائم الرقمية ورقمنة الأصول.",
+    "var(--c-civil)",
+    "V",
+    "/assets/logos/partners/vasista-engineering.png"
+   ]
+  ],
+  "erp": [
+   [
+    "Godrej Infotech",
+    "India",
+    "ERP practices across Microsoft Dynamics, Infor, LS Retail and Oracle - 25 years in business, 500+ customers worldwide, operating in Saudi Arabia, part of the Godrej Enterprise Group.",
+    "https://www.godrejinfotech.com/",
+    "جودريج إنفوتك",
+    "الهند",
+    "خبرات ERP عبر Microsoft Dynamics وInfor وLS Retail وOracle - 25 عاماً في السوق وأكثر من 500 عميل حول العالم، وتعمل في السعودية، وهي جزء من مجموعة جودريج.",
+    "var(--c-it)",
+    "G",
+    "/assets/logos/partners/godrej-infotech.png"
+   ]
+  ]
+ },
+ "TECH_PROJECTS": {
+  "auto": [
+   [
+    "MC4 - Fourth Milling Company",
+    "Real-time production monitoring and advanced anomaly detection.",
+    "مراقبة الإنتاج في الوقت الفعلي والكشف المتقدّم عن الحالات الشاذة."
+   ],
+   [
+    "AVK - Saudi Valves Manufacturing",
+    "Real-time operation visibility and OEE tracking.",
+    "رؤية فورية للعمليات وتتبّع الكفاءة الكلية للمعدات (OEE)."
+   ],
+   [
+    "BRC Industrial Limited",
+    "Production monitoring and AI-based KPI tracking.",
+    "مراقبة الإنتاج وتتبّع مؤشرات الأداء بالذكاء الاصطناعي."
+   ],
+   [
+    "Tenaris",
+    "Safety-line detection with AI computer vision - human and forklift presence.",
+    "كشف خطوط السلامة بالرؤية الحاسوبية والذكاء الاصطناعي - رصد وجود الأفراد والرافعات الشوكية."
+   ],
+   [
+    "Abdulrahman Ali Al-Turki Trading and Contracting Co. LLC",
+    "Schneider M340 logic - Jafurah.",
+    "منطق Schneider M340 - الجافورة."
+   ]
+  ]
+ },
+ "SVCGROUPS": {
+  "elec": [
+   {
+    "en": "Electrical Contracting",
+    "ar": "المقاولات الكهربائية",
+    "items": [
+     [
+      "LV & power panel installation",
+      "تركيب لوحات الجهد المنخفض والطاقة"
+     ],
+     [
+      "Smart RMU installation",
+      "تركيب وحدات RMU الذكية"
+     ],
+     [
+      "RMU testing & commissioning",
+      "اختبار وتشغيل وحدات RMU"
+     ],
+     [
+      "Transformer installation & alignment",
+      "تركيب المحوّلات ومحاذاتها"
+     ],
+     [
+      "LV & MV cable termination & jointing",
+      "إنهاء ووصل كابلات الجهد المنخفض والمتوسط"
+     ],
+     [
+      "Cable pulling & laying",
+      "سحب ومدّ الكابلات"
+     ],
+     [
+      "Distribution board (DB) installation",
+      "تركيب لوحات التوزيع"
+     ],
+     [
+      "Feeder pillar & outdoor mini pillar setup",
+      "تجهيز خزائن التغذية (Feeder Pillar) والخزائن الخارجية الصغيرة (Mini Pillar)"
+     ],
+     [
+      "Generator termination & connection with DB",
+      "توصيل المولّدات وربطها بلوحات التوزيع"
+     ],
+     [
+      "Preventive maintenance & servicing",
+      "الصيانة الوقائية والخدمة"
+     ]
+    ]
+   },
+   {
+    "en": "Electrical Automation",
+    "ar": "الأتمتة الكهربائية",
+    "items": [
+     [
+      "Energy efficiency & power factor management",
+      "كفاءة الطاقة وإدارة معامل القدرة"
+     ],
+     [
+      "Smart meter installation & configuration",
+      "تركيب وتهيئة العدّادات الذكية"
+     ],
+     [
+      "Testing & commissioning",
+      "الاختبار والتشغيل"
+     ]
+    ]
+   },
+   {
+    "en": "LV & ELV Infrastructure",
+    "ar": "البنية التحتية للجهد المنخفض والخفيف",
+    "items": [
+     [
+      "Industrial lighting systems",
+      "أنظمة الإنارة الصناعية"
+     ],
+     [
+      "Indoor & outdoor lighting installation",
+      "تركيب الإنارة الداخلية والخارجية"
+     ],
+     [
+      "Industrial fan installation",
+      "تركيب المراوح الصناعية"
+     ]
+    ]
+   }
+  ],
+  "mech": [
+   {
+    "en": "Cooling Towers",
+    "ar": "أبراج التبريد",
+    "items": [
+     [
+      "Cooling tower design",
+      "تصميم أبراج التبريد"
+     ],
+     [
+      "Cooling tower supply & retrofit",
+      "توريد وإعادة تأهيل أبراج التبريد"
+     ]
+    ]
+   },
+   {
+    "en": "HVAC & Piping",
+    "ar": "التكييف والأنابيب",
+    "items": [
+     [
+      "HVAC services",
+      "خدمات التكييف"
+     ],
+     [
+      "Piping installations",
+      "تركيب الأنابيب"
+     ],
+     [
+      "Hot tapping works",
+      "أعمال الربط الساخن"
+     ]
+    ]
+   },
+   {
+    "en": "Industrial Equipment & Plant",
+    "ar": "المعدات الصناعية والمنشآت",
+    "items": [
+     [
+      "Heavy equipment & machinery installations",
+      "تركيب المعدات والآلات الثقيلة"
+     ],
+     [
+      "Air compressor solutions",
+      "حلول ضواغط الهواء"
+     ],
+     [
+      "Industrial heating equipment supply & service",
+      "توريد وخدمة معدات التسخين الصناعية"
+     ],
+     [
+      "Water treatment plant design, supply & retrofit",
+      "تصميم وتوريد وإعادة تأهيل محطات معالجة المياه"
+     ],
+     [
+      "Steam trap surveys",
+      "فحوصات مصائد البخار"
+     ]
+    ]
+   }
+  ],
+  "civil": [
+   {
+    "en": "Structures & Construction",
+    "ar": "الإنشاءات والمباني",
+    "items": [
+     [
+      "Foundation & structural concrete works",
+      "أعمال الأساسات والخرسانة الإنشائية"
+     ],
+     [
+      "Building construction & renovation",
+      "إنشاء وترميم المباني"
+     ],
+     [
+      "Precast concrete installations",
+      "تركيب الخرسانة سابقة الصب"
+     ],
+     [
+      "Waterproofing & structural repair",
+      "العزل والإصلاح الإنشائي"
+     ]
+    ]
+   },
+   {
+    "en": "Groundworks & Infrastructure",
+    "ar": "الأعمال الأرضية والبنية التحتية",
+    "items": [
+     [
+      "Earthworks & excavation",
+      "الأعمال الترابية والحفريات"
+     ],
+     [
+      "Roadworks & asphalt works",
+      "أعمال الطرق والأسفلت"
+     ],
+     [
+      "Utility & drainage systems installation",
+      "تركيب أنظمة المرافق والصرف"
+     ],
+     [
+      "Fencing & boundary wall solutions",
+      "حلول الأسوار والجدران الحدودية"
+     ],
+     [
+      "Parking shade design & installation",
+      "تصميم وتركيب مظلات المواقف"
+     ],
+     [
+      "Landscaping & external works",
+      "تنسيق المواقع والأعمال الخارجية"
+     ]
+    ]
+   },
+   {
+    "en": "Coatings & Protection",
+    "ar": "الطلاءات والحماية",
+    "items": [
+     [
+      "Industrial coatings & protective systems",
+      "الطلاءات الصناعية وأنظمة الحماية"
+     ],
+     [
+      "Epoxy flooring & protective coatings",
+      "أرضيات الإيبوكسي والطلاءات الواقية"
+     ],
+     [
+      "Cathodic protection systems",
+      "أنظمة الحماية الكاثودية"
+     ]
+    ]
+   }
+  ],
+  "fire": [
+   {
+    "en": "Systems & Installation",
+    "ar": "الأنظمة والتركيب",
+    "items": [
+     [
+      "System design & engineering",
+      "تصميم وهندسة الأنظمة"
+     ],
+     [
+      "Fire alarm systems supply and installation",
+      "توريد وتركيب أنظمة إنذار الحريق"
+     ],
+     [
+      "Fire suppression systems supply and installation",
+      "توريد وتركيب أنظمة إطفاء الحريق"
+     ],
+     [
+      "Foam systems supply and installation",
+      "توريد وتركيب أنظمة الرغوة"
+     ],
+     [
+      "Sprinkler systems supply and installation",
+      "توريد وتركيب أنظمة الرشاشات"
+     ],
+     [
+      "Clean agent systems supply and installation",
+      "توريد وتركيب أنظمة الإطفاء بالغاز النظيف"
+     ],
+     [
+      "Fire pump supply, installation & testing",
+      "توريد وتركيب واختبار مضخّات الحريق"
+     ],
+     [
+      "Hydrant & hose reel systems",
+      "أنظمة الحنفيات وبكرات الخراطيم"
+     ]
+    ]
+   },
+   {
+    "en": "Inspection, Testing & Maintenance",
+    "ar": "الفحص والاختبار والصيانة",
+    "items": [
+     [
+      "Fire alarm testing & commissioning",
+      "اختبار وتشغيل أنظمة الإنذار"
+     ],
+     [
+      "Inspection services",
+      "خدمات الفحص"
+     ],
+     [
+      "Preventive & corrective maintenance",
+      "الصيانة الوقائية والتصحيحية"
+     ],
+     [
+      "Annual maintenance contracts (AMC)",
+      "عقود الصيانة السنوية"
+     ],
+     [
+      "Emergency & breakdown support",
+      "دعم الطوارئ والأعطال"
+     ]
+    ]
+   },
+   {
+    "en": "Supply & Support",
+    "ar": "التوريد والدعم",
+    "items": [
+     [
+      "Fire extinguisher supply & refilling",
+      "توريد وتعبئة طفايات الحريق"
+     ],
+     [
+      "Fire equipment supply & services",
+      "توريد وخدمات معدات الحريق"
+     ]
+    ]
+   }
+  ],
+  "it": [
+   {
+    "en": "ELV & Security Systems",
+    "ar": "أنظمة التيار الخفيف والأمن",
+    "items": [
+     [
+      "CCTV security installation & maintenance",
+      "تركيب وصيانة كاميرات المراقبة"
+     ],
+     [
+      "Access control installations, testing & commissioning",
+      "تركيب أنظمة التحكم بالدخول واختبارها وتشغيلها"
+     ],
+     [
+      "Turnstile access control installation",
+      "تركيب بوابات الدخول الدوّارة"
+     ],
+     [
+      "Biometric installation services",
+      "خدمات تركيب أنظمة البصمة"
+     ],
+     [
+      "AI-based computer vision",
+      "الرؤية الحاسوبية بالذكاء الاصطناعي"
+     ]
+    ]
+   },
+   {
+    "en": "ICT & Networking",
+    "ar": "تقنية المعلومات والاتصالات والشبكات",
+    "items": [
+     [
+      "Structured cabling & networks",
+      "الكابلات المهيكلة والشبكات"
+     ],
+     [
+      "Server room setup",
+      "تجهيز غرف الخوادم"
+     ],
+     [
+      "Server installation services",
+      "خدمات تركيب الخوادم"
+     ],
+     [
+      "System integration services",
+      "خدمات تكامل الأنظمة"
+     ],
+     [
+      "Smart board & LED wall installation & integration",
+      "تركيب وتكامل السبورات الذكية وشاشات LED"
+     ],
+     [
+      "Annual maintenance contracts (AMC)",
+      "عقود الصيانة السنوية (AMC)"
+     ]
+    ]
+   },
+   {
+    "en": "Software & Web Development",
+    "ar": "تطوير البرمجيات والمواقع",
+    "items": [
+     [
+      "Website development & web hosting",
+      "تطوير المواقع والاستضافة"
+     ],
+     [
+      "Mobile app development",
+      "تطوير تطبيقات الجوال"
+     ],
+     [
+      "Customized ERP systems",
+      "أنظمة ERP مخصصة"
+     ],
+     [
+      "Business intelligence & IoT services",
+      "ذكاء الأعمال وخدمات إنترنت الأشياء"
+     ],
+     [
+      "Cybersecurity solutions",
+      "حلول الأمن السيبراني"
+     ],
+     [
+      "Digital transformation services",
+      "خدمات التحوّل الرقمي"
+     ]
+    ]
+   }
+  ]
+ },
+ "SUBFILES": {
+  "elec": "electrical.html",
+  "mech": "mechanical.html",
+  "civil": "civil.html",
+  "fab": "fabrication.html",
+  "fire": "fire-protection.html",
+  "it": "it-services.html",
+  "auto": "industrial-automation.html",
+  "d3": "3d-digital.html",
+  "erp": "erp-solutions.html"
+ },
+ "CATS": [
+  {
+   "key": "gen",
+   "en": "General Contracting Services",
+   "ar": "خدمات المقاولات العامة",
+   "svcs": [
+    "elec",
+    "mech",
+    "civil",
+    "fab",
+    "fire"
+   ]
+  },
+  {
+   "key": "tech",
+   "en": "Technology & Digital Solutions",
+   "ar": "الحلول التقنية والرقمية",
+   "svcs": [
+    "it",
+    "auto",
+    "d3",
+    "erp"
+   ]
+  }
+ ],
+ "SVC": {
+  "elec": {
+   "title": "Electrical Contracting Saudi Arabia | FAST O&M",
+   "desc": "Electrical contractor in Saudi Arabia - design, installation, testing and commissioning of RMU, transformers, LV/MV cabling, lighting and smart meters.",
+   "keywords": "electrical contractor Saudi Arabia, electrical contracting Saudi Arabia, RMU installation, transformer installation, LV MV cable termination, industrial lighting, smart meter installation, power distribution panels, FAST O&M",
+   "ldDesc": "Design, installation, testing and commissioning of electrical systems for industrial facilities. RMU, transformers, LV/MV cabling, lighting, smart meters.",
+   "h2En": "Electrical contractor scope across Saudi Arabia",
+   "h2Ar": "نطاق أعمال المقاولات الكهربائية في جميع أنحاء السعودية",
+   "altBase": "Electrical contracting by FAST O&M, Saudi Arabia",
+   "anchorEn": "Electrical contracting - KSA",
+   "anchorAr": "المقاولات الكهربائية - السعودية",
+   "equipment": true,
+   "partners": []
+  },
+  "mech": {
+   "title": "Mechanical Contracting & Cooling Tower Retrofit | FAST O&M",
+   "desc": "Cooling tower design, supply and retrofit, HVAC, hot tapping and piping installations. Mechanical contractor for industrial facilities across Saudi Arabia.",
+   "keywords": "cooling tower retrofit Saudi Arabia, mechanical contractor Saudi Arabia, HVAC services Saudi Arabia, cooling tower design, hot tapping works, piping installations, air compressor solutions, FAST O&M",
+   "ldDesc": "Supply, installation and maintenance of mechanical equipment, cooling towers, HVAC, piping, hot tapping, rotating machinery and air compressors.",
+   "h2En": "Cooling tower retrofit &amp; mechanical scope across Saudi Arabia",
+   "h2Ar": "نطاق إعادة تأهيل أبراج التبريد والأعمال الميكانيكية في السعودية",
+   "altBase": "Mechanical contracting & cooling tower retrofit by FAST O&M, Saudi Arabia",
+   "anchorEn": "Cooling tower retrofit & mechanical - KSA",
+   "anchorAr": "إعادة تأهيل أبراج التبريد والميكانيكا - السعودية",
+   "equipment": false,
+   "partners": []
+  },
+  "civil": {
+   "title": "Civil & Structural Contracting KSA | FAST O&M",
+   "desc": "Civil contractor in Saudi Arabia - foundations, structural concrete, roadworks and building construction for industrial and infrastructure projects.",
+   "keywords": "civil contractor Saudi Arabia, civil contracting KSA, structural concrete works Saudi Arabia, foundations earthworks, roadworks asphalt Saudi Arabia, precast concrete installation, waterproofing coatings, FAST O&M",
+   "ldDesc": "Civil and structural works supporting industrial and infrastructure projects across the Kingdom. Foundations, concrete, building construction and renovation.",
+   "h2En": "Civil &amp; structural contracting scope across Saudi Arabia",
+   "h2Ar": "نطاق المقاولات المدنية والإنشائية في جميع أنحاء السعودية",
+   "altBase": "Civil & structural contracting by FAST O&M, Saudi Arabia",
+   "anchorEn": "Civil contracting - KSA",
+   "anchorAr": "المقاولات المدنية - السعودية",
+   "equipment": false,
+   "partners": []
+  },
+  "fab": {
+   "title": "Industrial Steel Fabrication Yard | FAST O&M",
+   "desc": "Steel fabrication from our in-house yard near Dammam - skids, tanks, structural steel, stainless panels, sandblasting, painting and site erection.",
+   "keywords": "steel fabrication Saudi Arabia, fabrication yard Dammam, skid fabrication, tank fabrication, structural steel fabrication KSA, stainless steel control panels, sandblasting painting, site erection, FAST O&M",
+   "ldDesc": "Custom industrial fabrication from in-house fabrication yard with welding, finishing and quality control. Skids, tanks, structural steel, kitchen equipment.",
+   "h2En": "Steel fabrication scope from our Dammam-area yard",
+   "h2Ar": "نطاق تصنيع الفولاذ من ساحتنا في منطقة الدمام",
+   "altBase": "Steel fabrication yard - FAST O&M, Dammam, Saudi Arabia",
+   "anchorEn": "Steel fabrication - KSA",
+   "anchorAr": "تصنيع الفولاذ - السعودية",
+   "equipment": true,
+   "partners": []
+  },
+  "fire": {
+   "title": "Fire Protection & Suppression Systems | FAST O&M",
+   "desc": "Fire protection contractor in Saudi Arabia - fire alarms, suppression, fire pumps, hydrants, clean agent systems and annual maintenance contracts.",
+   "keywords": "fire protection contractor Saudi Arabia, fire suppression systems KSA, fire alarm installation Saudi Arabia, fire pump installation testing, hydrant hose reel systems, clean agent systems, annual maintenance contracts, FAST O&M",
+   "ldDesc": "Fire detection, suppression and life-safety systems. Alarm systems, fire pumps, hydrants, clean agent systems.",
+   "h2En": "Fire protection contractor scope across KSA",
+   "h2Ar": "نطاق أعمال مقاول الحماية من الحريق في المملكة",
+   "altBase": "Fire protection & suppression systems by FAST O&M, Saudi Arabia",
+   "anchorEn": "Fire protection systems - KSA",
+   "anchorAr": "أنظمة الحماية من الحريق - السعودية",
+   "equipment": false,
+   "partners": []
+  },
+  "it": {
+   "title": "IT, CCTV, Networks & Software Solutions | FAST O&M",
+   "desc": "CCTV, access control, structured cabling and server rooms, plus software and web development - IT and low-current solutions in Saudi Arabia by FAST O&M.",
+   "keywords": "CCTV installation Saudi Arabia, low-current systems Saudi Arabia, structured cabling networks, access control installation, server room setup, IT services Saudi Arabia, software development, web development, digital transformation, cybersecurity, FAST O&M",
+   "ldDesc": "Hardware installation, low-current systems and digital solutions for industrial environments. CCTV, access control, server rooms, structured cabling.",
+   "h2En": "IT, low-current &amp; software solutions scope in Saudi Arabia",
+   "h2Ar": "نطاق حلول تقنية المعلومات والتيار الخفيف والبرمجيات في السعودية",
+   "altBase": "CCTV & low-current systems installation by FAST O&M, Saudi Arabia",
+   "anchorEn": "CCTV & IT installations - KSA",
+   "anchorAr": "تركيب كاميرات المراقبة وتقنية المعلومات - السعودية",
+   "equipment": false,
+   "partners": []
+  },
+  "auto": {
+   "title": "Industrial Automation & Smart Manufacturing | FAST O&M",
+   "desc": "MES, EMS, SCADA, predictive maintenance and Industry 4.0 for Saudi Arabia's industrial base - delivered locally with international technology partners.",
+   "keywords": "industrial automation Saudi Arabia, smart manufacturing KSA, MES Manufacturing Execution System, EMS Energy Management, SCADA integration, predictive maintenance, IIoT, Industry 4.0 Dammam, FAST O&M",
+   "ldDesc": "MES, EMS, SCADA, predictive maintenance and Industry 4.0 capability for the Kingdom's industrial base, delivered with international technology partners.",
+   "h2En": "Industrial automation &amp; smart manufacturing scope in Saudi Arabia",
+   "h2Ar": "نطاق الأتمتة الصناعية والتصنيع الذكي في السعودية",
+   "altBase": "Industrial automation & smart manufacturing by FAST O&M, Saudi Arabia",
+   "anchorEn": "Industrial automation - KSA",
+   "anchorAr": "الأتمتة الصناعية - السعودية",
+   "equipment": false,
+   "partners": []
+  },
+  "erp": {
+   "title": "ERP Solutions — Dynamics 365, Infor LN | FAST O&M",
+   "desc": "ERP implementation in Saudi Arabia - Microsoft Dynamics 365, Infor CloudSuite/LN, Oracle and LS Central with RPA, BI and managed services.",
+   "keywords": "ERP implementation Saudi Arabia, Microsoft Dynamics 365 KSA, Infor LN implementation, Infor CloudSuite, Oracle ERP, LS Central, digital transformation Saudi Arabia, RPA, managed services, FAST O&M",
+   "ldDesc": "ERP implementation and digital transformation - Microsoft Dynamics 365, Infor LN and Oracle - delivered locally with our international technology partner.",
+   "h2En": "ERP implementation &amp; digital transformation scope in Saudi Arabia",
+   "h2Ar": "نطاق تطبيق أنظمة ERP والتحوّل الرقمي في السعودية",
+   "altBase": "ERP & business solutions by FAST O&M, Saudi Arabia",
+   "anchorEn": "ERP & business solutions - KSA",
+   "anchorAr": "حلول تخطيط موارد المؤسسات - السعودية",
+   "equipment": false,
+   "partners": []
+  },
+  "d3": {
+   "title": "3D & Digital Solutions — Laser Scanning, BIM & Digital Twin | FAST O&M",
+   "desc": "3D laser scanning, drone surveying, BIM and digital-twin models of industrial plants in Saudi Arabia - accurate as-built data for design, retrofit and asset management.",
+   "keywords": "3D laser scanning Saudi Arabia, BIM modeling KSA, digital twin Saudi Arabia, point cloud processing, drone surveying, as-built drawings, FAST O&M",
+   "ldDesc": "3D laser scanning, UAV surveying, BIM, point-cloud processing and digital-twin solutions for industrial plants.",
+   "h2En": "3D &amp; digital solutions scope in Saudi Arabia",
+   "h2Ar": "نطاق الحلول ثلاثية الأبعاد والرقمية في السعودية",
+   "altBase": "3D & digital solutions by FAST O&M, Saudi Arabia",
+   "anchorEn": "3D & digital solutions - KSA",
+   "anchorAr": "الحلول ثلاثية الأبعاد والرقمية - السعودية",
+   "equipment": false,
+   "partners": []
+  }
+ },
+ "FAQS": {
+  "vendor": {
+   "qEn": "Is FAST O&M a registered Saudi Aramco vendor?",
+   "qAr": "هل فاست للتشغيل والصيانة مورّد مسجّل لدى أرامكو السعودية؟",
+   "aEn": "Yes. FAST O&M is a registered and approved Saudi Aramco vendor with Vendor Code 10112399. Our registration approval letter is available for download from the website.",
+   "aAr": "نعم. فاست للتشغيل والصيانة مورّد مسجّل ومعتمد لدى أرامكو السعودية برمز المورّد 10112399. خطاب اعتماد التسجيل متاح للتنزيل من الموقع."
+  },
+  "certs": {
+   "qEn": "What certifications does FAST O&M hold?",
+   "qAr": "ما الاعتمادات التي تحملها فاست للتشغيل والصيانة؟",
+   "aEn": "FAST O&M holds ISO 9001:2015 (Quality), ISO 14001:2015 (Environmental), and ISO 45001:2018 (Occupational Health & Safety) certifications, all issued by ANS System Certification and valid through October 2027. We are also CCC certified and hold an LCGPA Local Content certificate valid through July 2027.",
+   "aAr": "تحمل فاست اعتمادات آيزو 9001:2015 (الجودة) وآيزو 14001:2015 (البيئة) وآيزو 45001:2018 (الصحة والسلامة المهنية)، جميعها صادرة عن ANS System Certification وصالحة حتى أكتوبر 2027. كما أنها معتمدة CCC وحاصلة على شهادة محتوى محلي من هيئة المحتوى المحلي صالحة حتى يوليو 2027."
+  },
+  "quote": {
+   "qEn": "How can I request a quote from FAST O&M?",
+   "qAr": "كيف أطلب عرض سعر من فاست للتشغيل والصيانة؟",
+   "aEn": "You can request a quote through our website's contact form, by emailing info@fast-arabia.com or sales2@fast-arabia.com, by calling +966 13 831 1137, or via WhatsApp. Our Business Development team responds within 24 hours.",
+   "aAr": "يمكنك طلب عرض سعر عبر نموذج التواصل في الموقع، أو بالبريد الإلكتروني info@fast-arabia.com أو sales2@fast-arabia.com، أو بالاتصال على 1137 831 13 966+، أو عبر واتساب. يرد فريق تطوير الأعمال خلال 24 ساعة."
+  },
+  "yard": {
+   "qEn": "Does FAST O&M have its own steel fabrication facility?",
+   "qAr": "هل تمتلك فاست منشأة خاصة لتصنيع الفولاذ؟",
+   "aEn": "Yes. FAST O&M operates a dedicated in-house steel fabrication yard in the Dammam area with welding, finishing and quality control capability. This gives us full control over quality, cost and schedule for skid fabrication, tanks, structural steel and custom industrial equipment.",
+   "aAr": "نعم. تدير فاست ساحة تصنيع فولاذ داخلية مخصصة في منطقة الدمام بقدرات لحام وتشطيب ومراقبة جودة، ما يمنحنا تحكماً كاملاً في الجودة والتكلفة والجدول الزمني لتصنيع القواعد والخزانات والهياكل الفولاذية والمعدات الصناعية المخصصة."
+  },
+  "dElec": {
+   "qEn": "Which electrical scopes does FAST self-deliver?",
+   "qAr": "ما نطاقات الأعمال الكهربائية التي تنفّذها فاست ذاتياً؟",
+   "aEn": "FAST self-delivers LV and MV works including smart RMU installation, RMU testing and commissioning, transformer installation and alignment, LV & MV cable termination and jointing, cable pulling, distribution boards, feeder pillars and industrial lighting - with recent RMU replacement projects for CCS / SGCC and Energia.",
+   "aAr": "تنفّذ فاست ذاتياً أعمال الجهد المنخفض والمتوسط بما يشمل تركيب وحدات RMU الذكية واختبارها وتشغيلها، وتركيب المحوّلات ومحاذاتها، وإنهاء ووصل كابلات الجهد المنخفض والمتوسط، وسحب الكابلات، ولوحات التوزيع، وأعمدة التغذية، والإنارة الصناعية - مع مشاريع حديثة لاستبدال وحدات RMU لصالح CCS / SGCC وEnergia."
+  },
+  "dMech": {
+   "qEn": "Does FAST design, supply and retrofit cooling towers?",
+   "qAr": "هل تصمّم فاست أبراج التبريد وتورّدها وتعيد تأهيلها؟",
+   "aEn": "Yes. Cooling tower design, supply and retrofit is a core mechanical capability - recent projects include cooling tower retrofits for Dammam Airport (SPIG / DACO) and Al Abdulkarim Holding, and cooling towers for Enjaz Energy in Jeddah - alongside HVAC, hot tapping, piping and heavy equipment installations.",
+   "aAr": "نعم. تصميم أبراج التبريد وتوريدها وإعادة تأهيلها قدرة ميكانيكية أساسية لدينا - تشمل المشاريع الحديثة إعادة تأهيل أبراج التبريد لمطار الدمام (SPIG / DACO) وشركة العبدالكريم القابضة، وأبراج تبريد لإنجاز للطاقة في جدة - إلى جانب أعمال التكييف والربط الساخن والأنابيب وتركيب المعدات الثقيلة."
+  },
+  "dCivil": {
+   "qEn": "What civil and structural works does FAST deliver?",
+   "qAr": "ما الأعمال المدنية والإنشائية التي تنفّذها فاست؟",
+   "aEn": "FAST delivers foundations and structural concrete, building construction and renovation, roadworks and asphalt, precast installation, waterproofing and protective coatings - for clients including Tenaris, Energia, Saudi Amana Contracting and High Tech Contracting.",
+   "aAr": "تنفّذ فاست أعمال الأساسات والخرسانة الإنشائية، وإنشاء المباني وترميمها، والطرق والأسفلت، وتركيب الخرسانة سابقة الصب، والعزل والطلاءات الواقية - لعملاء منهم تيناريس وEnergia وأمانة السعودية للمقاولات وهاي تك للمقاولات."
+  },
+  "dFire": {
+   "qEn": "Does FAST provide fire system testing and maintenance contracts?",
+   "qAr": "هل تقدّم فاست عقود اختبار وصيانة أنظمة الحريق؟",
+   "aEn": "Yes. Alongside design and installation of fire alarm, suppression, sprinkler, hydrant and clean agent systems, FAST provides fire alarm testing and commissioning, inspection services and annual maintenance contracts (AMC) with emergency and breakdown support.",
+   "aAr": "نعم. إلى جانب تصميم وتركيب أنظمة الإنذار والإطفاء والرشاشات والحنفيات والغاز النظيف، تقدّم فاست اختبار وتشغيل أنظمة الإنذار وخدمات الفحص وعقود الصيانة السنوية مع دعم الطوارئ والأعطال."
+  },
+  "dIt": {
+   "qEn": "What low-current and IT systems does FAST install?",
+   "qAr": "ما أنظمة التيار الخفيف وتقنية المعلومات التي تركّبها فاست؟",
+   "aEn": "FAST installs CCTV security systems, access control and turnstiles, structured cabling and networks, server rooms, smart boards and LED walls - with annual maintenance contracts. Recent projects include CCTV works for Tenaris and SLFE and an LED video wall installation.",
+   "aAr": "تركّب فاست أنظمة كاميرات المراقبة، والتحكم في الدخول والبوابات الدوّارة، والكابلات المهيكلة والشبكات، وغرف الخوادم، والشاشات الذكية وجدران LED - مع عقود صيانة سنوية. تشمل المشاريع الحديثة أعمال كاميرات مراقبة لتيناريس وSLFE وتركيب جدار فيديو LED."
+  },
+  "dFab": {
+   "qEn": "What does the FAST fabrication yard produce?",
+   "qAr": "ما الذي تنتجه ساحة التصنيع لدى فاست؟",
+   "aEn": "The yard produces steel skids, tanks, heavy and light structural steel, stainless steel enclosures and control panels, kitchen equipment and ancillary fabrication - with sandblasting, painting and site erection, plus aluminum doors, signage and railing works.",
+   "aAr": "تنتج الساحة قواعد فولاذية وخزّانات وهياكل فولاذية ثقيلة وخفيفة وحاويات ولوحات تحكم من الفولاذ المقاوم ومعدات مطابخ وأعمال تصنيع مساندة - مع السفع الرملي والدهان والتركيب في الموقع، إضافة إلى الأبواب الألمنيوم واللوحات الإرشادية والدرابزين."
+  },
+  "dAuto": {
+   "qEn": "Which technologies does the industrial automation platform cover?",
+   "qAr": "ما التقنيات التي تغطيها منصة الأتمتة الصناعية؟",
+   "aEn": "MES, EMS, SCADA integration, predictive maintenance, IIoT, robotic automation and AI operations platforms - delivered with international partners including Meta Smart Factory, AutomAssist and Greenovative.",
+   "aAr": "أنظمة MES وEMS وتكامل SCADA والصيانة التنبّؤية وإنترنت الأشياء الصناعي والأتمتة الروبوتية ومنصات العمليات بالذكاء الاصطناعي - تُنفَّذ مع شركاء دوليين منهم ميتا سمارت فاكتوري وأوتوم أسيست وغرينوفيتيف."
+  },
+  "dD3": {
+   "qEn": "What 3D and digital engineering services are available?",
+   "qAr": "ما خدمات الهندسة ثلاثية الأبعاد والرقمية المتاحة؟",
+   "aEn": "3D laser scanning, BIM modeling, point cloud processing, digital twin solutions, UAV/drone surveying, reverse engineering and 2D as-built drawings - delivered with our partner Vasista Engineering Solutions.",
+   "aAr": "المسح الليزري ثلاثي الأبعاد، ونمذجة معلومات البناء BIM، ومعالجة السحب النقطية، وحلول التوأم الرقمي، والمسح بالطائرات المسيّرة، والهندسة العكسية، ومخططات الوضع الراهن ثنائية الأبعاد - تُنفَّذ مع شريكنا فاسيستا إنجنيرنغ سولوشنز."
+  },
+  "dErp": {
+   "qEn": "Which ERP platforms does FAST implement?",
+   "qAr": "ما منصات ERP التي تطبّقها فاست؟",
+   "aEn": "Microsoft Dynamics 365, Infor CloudSuite/LN, Oracle and LS Central - with RPA, business intelligence and managed services, delivered locally with Godrej Infotech.",
+   "aAr": "Microsoft Dynamics 365 وInfor CloudSuite/LN وOracle وLS Central - مع الأتمتة الروبوتية للعمليات وذكاء الأعمال والخدمات المدارة، تُنفَّذ محلياً مع جودريج إنفوتك."
+  }
+ },
+ "DISC_FAQ": {
+  "elec": "dElec",
+  "mech": "dMech",
+  "civil": "dCivil",
+  "fire": "dFire",
+  "it": "dIt",
+  "fab": "dFab",
+  "auto": "dAuto",
+  "d3": "dD3",
+  "erp": "dErp"
+ },
+ "SECTORS_DEFAULT": [
+  [
+   "Oil & Gas",
+   "النفط والغاز"
+  ],
+  [
+   "Petrochemicals",
+   "البتروكيماويات"
+  ],
+  [
+   "Power & Utilities",
+   "الطاقة والمرافق"
+  ],
+  [
+   "Manufacturing",
+   "التصنيع"
+  ],
+  [
+   "Infrastructure",
+   "البنية التحتية"
+  ],
+  [
+   "Government",
+   "القطاع الحكومي"
+  ]
+ ],
+ "SECTORS_BY": {
+  "elec": [
+   [
+    "Oil & Gas",
+    "النفط والغاز"
+   ],
+   [
+    "Petrochemicals",
+    "البتروكيماويات"
+   ],
+   [
+    "Power & Utilities",
+    "الطاقة والمرافق"
+   ],
+   [
+    "Manufacturing",
+    "التصنيع"
+   ],
+   [
+    "Infrastructure",
+    "البنية التحتية"
+   ],
+   [
+    "Commercial",
+    "التجاري"
+   ]
+  ],
+  "mech": [
+   [
+    "Oil & Gas",
+    "النفط والغاز"
+   ],
+   [
+    "Petrochemicals",
+    "البتروكيماويات"
+   ],
+   [
+    "Power & Utilities",
+    "الطاقة والمرافق"
+   ],
+   [
+    "Manufacturing",
+    "التصنيع"
+   ],
+   [
+    "Water Treatment",
+    "معالجة المياه"
+   ],
+   [
+    "District Cooling",
+    "تبريد المناطق"
+   ]
+  ],
+  "civil": [
+   [
+    "Oil & Gas",
+    "النفط والغاز"
+   ],
+   [
+    "Petrochemicals",
+    "البتروكيماويات"
+   ],
+   [
+    "Infrastructure",
+    "البنية التحتية"
+   ],
+   [
+    "Manufacturing",
+    "التصنيع"
+   ],
+   [
+    "Government",
+    "القطاع الحكومي"
+   ],
+   [
+    "Commercial",
+    "التجاري"
+   ]
+  ],
+  "fab": [
+   [
+    "Oil & Gas",
+    "النفط والغاز"
+   ],
+   [
+    "Petrochemicals",
+    "البتروكيماويات"
+   ],
+   [
+    "Manufacturing",
+    "التصنيع"
+   ],
+   [
+    "Water Treatment",
+    "معالجة المياه"
+   ],
+   [
+    "Marine",
+    "البحري"
+   ],
+   [
+    "Construction",
+    "الإنشاءات"
+   ]
+  ],
+  "fire": [
+   [
+    "Oil & Gas",
+    "النفط والغاز"
+   ],
+   [
+    "Petrochemicals",
+    "البتروكيماويات"
+   ],
+   [
+    "Manufacturing",
+    "التصنيع"
+   ],
+   [
+    "Warehousing",
+    "المستودعات"
+   ],
+   [
+    "Commercial",
+    "التجاري"
+   ],
+   [
+    "Government",
+    "القطاع الحكومي"
+   ]
+  ],
+  "it": [
+   [
+    "Industrial Facilities",
+    "المنشآت الصناعية"
+   ],
+   [
+    "Corporate Offices",
+    "المكاتب المؤسسية"
+   ],
+   [
+    "Data Centers",
+    "مراكز البيانات"
+   ],
+   [
+    "Manufacturing",
+    "التصنيع"
+   ],
+   [
+    "Warehousing",
+    "المستودعات"
+   ],
+   [
+    "Government",
+    "القطاع الحكومي"
+   ]
+  ],
+  "auto": [
+   [
+    "Manufacturing",
+    "التصنيع"
+   ],
+   [
+    "Petrochemicals",
+    "البتروكيماويات"
+   ],
+   [
+    "Power & Utilities",
+    "الطاقة والمرافق"
+   ],
+   [
+    "Oil & Gas",
+    "النفط والغاز"
+   ],
+   [
+    "Food & Beverage",
+    "الأغذية والمشروبات"
+   ],
+   [
+    "Packaging",
+    "التعبئة والتغليف"
+   ]
+  ],
+  "d3": [
+   [
+    "Oil & Gas",
+    "النفط والغاز"
+   ],
+   [
+    "Petrochemicals",
+    "البتروكيماويات"
+   ],
+   [
+    "Power Plants",
+    "محطات الطاقة"
+   ],
+   [
+    "Manufacturing",
+    "التصنيع"
+   ],
+   [
+    "Infrastructure",
+    "البنية التحتية"
+   ],
+   [
+    "EPC Contractors",
+    "مقاولو EPC"
+   ]
+  ],
+  "erp": [
+   [
+    "Manufacturing",
+    "التصنيع"
+   ],
+   [
+    "Trading & Distribution",
+    "التجارة والتوزيع"
+   ],
+   [
+    "Retail",
+    "التجزئة"
+   ],
+   [
+    "Construction",
+    "الإنشاءات"
+   ],
+   [
+    "Logistics",
+    "الخدمات اللوجستية"
+   ],
+   [
+    "Professional Services",
+    "الخدمات المهنية"
+   ]
+  ]
+ },
+ "APPROACH_TECH": [
+  [
+   "Discovery & Assessment",
+   "الاستكشاف والتقييم",
+   "Requirements capture and assessment of existing site and systems.",
+   "تحديد المتطلبات وتقييم الموقع والأنظمة القائمة."
+  ],
+  [
+   "Solution Design",
+   "تصميم الحل",
+   "Solution architecture with the right international technology partner.",
+   "تصميم الحل مع الشريك التقني الدولي المناسب."
+  ],
+  [
+   "Implementation & Integration",
+   "التنفيذ والتكامل",
+   "Deployment and integration with existing plant and IT systems.",
+   "النشر والتكامل مع أنظمة المصنع وتقنية المعلومات القائمة."
+  ],
+  [
+   "Training, Support & AMC",
+   "التدريب والدعم وعقود الصيانة",
+   "Handover, training and support with annual maintenance contracts.",
+   "التسليم والتدريب والدعم مع عقود صيانة سنوية."
+  ]
+ ],
+ "WHY_TECH": [
+  [
+   "Global Technology, Delivered Locally",
+   "تقنية عالمية بتنفيذ محلي",
+   "FAST integrates the capabilities of international partners and joint ventures into a single, locally-delivered technology platform.",
+   "تدمج فاست قدرات الشركاء الدوليين والمشاريع المشتركة في منصة تقنية واحدة تُنفَّذ محلياً.",
+   "var(--c-it)"
+  ],
+  [
+   "Multiple International Partners",
+   "شركاء دوليون متعددون",
+   "Multiple international partners bring proven technology and specialist know-how to local projects.",
+   "شركاء دوليون متعددون يجلبون تقنيات مثبتة وخبرة متخصصة للمشاريع المحلية.",
+   "var(--c-civil)"
+  ],
+  [
+   "One Accountable Partner",
+   "شريك واحد مسؤول",
+   "Five disciplines in-house remove interface risk and keep one partner accountable from design to commissioning.",
+   "خمسة تخصصات داخلية تزيل مخاطر التداخل وتُبقي شريكاً واحداً مسؤولاً من التصميم حتى التشغيل.",
+   "var(--c-elec)"
+  ],
+  [
+   "Backed by Conventional O&M",
+   "مدعومة بالتشغيل والصيانة التقليدية",
+   "Global innovation reaches the Kingdom's plants faster, backed by our conventional O&M and engineering.",
+   "تصل الابتكارات العالمية إلى منشآت المملكة بسرعة أكبر، مدعومةً بخدمات التشغيل والصيانة والهندسة التقليدية لدينا.",
+   "var(--c-mech)"
+  ]
+ ],
+ "APPROACH": [
+  [
+   "Assessment",
+   "التقييم",
+   "Site survey, requirements capture and scope definition.",
+   "معاينة الموقع وتحديد المتطلبات ونطاق العمل."
+  ],
+  [
+   "Engineering & Design",
+   "الهندسة والتصميم",
+   "Engineering, drawings and method statements for approval.",
+   "الهندسة والرسومات وبيانات طريقة التنفيذ للاعتماد."
+  ],
+  [
+   "Execution",
+   "التنفيذ",
+   "Execution under documented permit-to-work, toolbox talks and ITP-driven inspection.",
+   "التنفيذ وفق تصاريح عمل موثّقة واجتماعات سلامة وتفتيش وفق خطط الفحص والاختبار."
+  ],
+  [
+   "Testing, Commissioning & Handover",
+   "الاختبار والتشغيل والتسليم",
+   "Testing, commissioning and documented handover.",
+   "الاختبار والتشغيل والتسليم الموثّق."
+  ]
+ ],
+ "WHY_TILES": [
+  [
+   "Single-Source Delivery",
+   "تنفيذ من مصدر واحد",
+   "Five disciplines in-house remove interface risk and keep one partner accountable from design to commissioning.",
+   "خمسة تخصصات داخلية تزيل مخاطر التداخل وتُبقي شريكاً واحداً مسؤولاً من التصميم حتى التشغيل.",
+   "var(--c-elec)"
+  ],
+  [
+   "HSE & Quality",
+   "الصحة والسلامة والجودة",
+   "Every project runs under documented permit-to-work, risk assessment, toolbox talks and ITP-driven inspection - aligned with KSA petrochemical site standards.",
+   "كل مشروع يُنفّذ وفق تصاريح عمل موثّقة وتقييم مخاطر واجتماعات سلامة وتفتيش وفق خطط التفتيش - منسجمة مع معايير المواقع البتروكيماوية في المملكة.",
+   "var(--c-fire)"
+  ],
+  [
+   "Certified & Approved",
+   "معتمدة ومؤهّلة",
+   "ISO 9001, 14001, 45001 and CCC certified, and a registered vendor with Saudi Aramco and Saudi Energy (SEC) - prequalification made simple.",
+   "معتمدة آيزو 9001 و14001 و45001 وCCC ومورّد مسجّل لدى أرامكو والسعودية للطاقة (SEC) - تأهيل مسبق ميسّر.",
+   "var(--c-mech)"
+  ],
+  [
+   "In-Kingdom AMC Support",
+   "دعم عقود الصيانة داخل المملكة",
+   "Annual maintenance contracts and long-term support across Saudi Arabia.",
+   "عقود صيانة سنوية ودعم طويل الأمد في جميع أنحاء السعودية.",
+   "var(--c-civil)"
+  ]
+ ],
+ "MEGA_ICONS": {
+  "elec": "<path d=\"M13 2L3 14h7l-1 8 10-12h-7z\"/>",
+  "mech": "<circle cx=\"12\" cy=\"12\" r=\"3.2\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2\"/>",
+  "civil": "<path d=\"M3 21h18M5 21V5l7-3 7 3v16M9 9h.01M15 9h.01M9 13h.01M15 13h.01\"/>",
+  "fab": "<path d=\"M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4 9-4V7M12 11v10\"/>",
+  "fire": "<path d=\"M12 2c1 4 5 5 5 9a5 5 0 11-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5-1-8z\"/>",
+  "it": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"12\" rx=\"1.5\"/><path d=\"M8 20h8M12 16v4\"/>",
+  "auto": "<rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4\"/>",
+  "d3": "<path d=\"M12 2l8 4.5v9L12 20l-8-4.5v-9L12 2z\"/><path d=\"M12 11L4 6.5M12 11l8-4.5M12 11v9\"/>",
+  "erp": "<path d=\"M3 3v18h18\"/><path d=\"M8 17V9M13 17V5M18 17v-6\"/>"
+ },
+ "PARTNERS": [
+  {
+   "f": "/assets/logos/partners/meta-smart-factory.png",
+   "m": "M",
+   "c": "var(--c-mech)",
+   "url": "https://metasmartfactory.com/",
+   "x": 490,
+   "y": 121,
+   "en": [
+    "Meta Smart Factory",
+    "Spain",
+    "Industry 4.0 & smart manufacturing - MES, APS, SCP, OEE and IIoT integration."
+   ],
+   "ar": [
+    "ميتا سمارت فاكتوري",
+    "إسبانيا",
+    "الصناعة 4.0 والتصنيع الذكي - MES وAPS وSCP وOEE وتكامل إنترنت الأشياء."
+   ]
+  },
+  {
+   "f": "/assets/logos/partners/beasy.png",
+   "m": "B",
+   "c": "var(--c-fire)",
+   "url": "https://www.beasy.com/",
+   "x": 495,
+   "y": 86,
+   "en": [
+    "BEASY",
+    "United Kingdom",
+    "Corrosion engineering & CP digital twin - physics-based predictive analytics."
+   ],
+   "ar": [
+    "بيزي",
+    "المملكة المتحدة",
+    "هندسة التآكل والتوأم الرقمي للحماية الكاثودية - تحليلات تنبّؤية فيزيائية."
+   ]
+  },
+  {
+   "f": "/assets/logos/partners/greenovative.png",
+   "m": "G",
+   "c": "var(--c-civil)",
+   "url": "https://greenovative.com/",
+   "x": 722,
+   "y": 159,
+   "en": [
+    "Greenovative",
+    "India",
+    "AI-driven energy optimization, sustainability tracking and Net-Zero monitoring."
+   ],
+   "ar": [
+    "غرينوفيتيف",
+    "الهند",
+    "تحسين الطاقة بالذكاء الاصطناعي وتتبّع الاستدامة ومراقبة الحياد الكربوني."
+   ]
+  },
+  {
+   "f": "/assets/logos/partners/automassist.png",
+   "m": "A",
+   "c": "var(--c-it)",
+   "url": "https://www.automassist.ai/",
+   "x": 507,
+   "y": 101,
+   "en": [
+    "AutomAssist",
+    "France",
+    "AI operations platform connecting plant documents, PLC signals and ERP records."
+   ],
+   "ar": [
+    "أوتوم أسيست",
+    "فرنسا",
+    "منصة عمليات بالذكاء الاصطناعي تربط وثائق المصنع وإشارات PLC وسجلات ERP."
+   ]
+  },
+  {
+   "f": "/assets/logos/partners/greenoil-standard.png",
+   "m": "G",
+   "c": "var(--c-mech)",
+   "url": "https://greenoilstandard.com/",
+   "x": 529,
+   "y": 77,
+   "en": [
+    "GreenOil Standard",
+    "Denmark",
+    "High-performance marine and industrial oil filtration systems."
+   ],
+   "ar": [
+    "غرين أويل ستاندرد",
+    "الدنمارك",
+    "أنظمة ترشيح زيوت بحرية وصناعية عالية الأداء."
+   ]
+  },
+  {
+   "f": "/assets/logos/partners/advance-cooling-towers.png",
+   "m": "A",
+   "c": "var(--c-fab)",
+   "url": "https://advancecoolingtower.com/",
+   "x": 712,
+   "y": 196,
+   "en": [
+    "Advance Cooling Towers",
+    "India",
+    "CTI-certified cooling tower design and engineered systems."
+   ],
+   "ar": [
+    "أدفانس كولينج تاورز",
+    "الهند",
+    "تصميم أبراج تبريد معتمدة من CTI وأنظمة هندسية."
+   ]
+  },
+  {
+   "f": "/assets/logos/partners/ecosystem-informatics.png",
+   "m": "E",
+   "c": "var(--c-civil)",
+   "url": "https://www.ecosinfo.ai/",
+   "x": 281,
+   "y": 110,
+   "en": [
+    "Ecosystem Informatics",
+    "Canada",
+    "AI-enabled air monitoring and data-intelligence platforms."
+   ],
+   "ar": [
+    "إيكوسيستم إنفورماتيكس",
+    "كندا",
+    "منصات مراقبة الهواء وذكاء البيانات بالذكاء الاصطناعي."
+   ]
+  },
+  {
+   "f": "/assets/logos/partners/manwinwin.png",
+   "m": "M",
+   "c": "var(--c-it)",
+   "url": "https://www.manwinwin.com/",
+   "x": 470,
+   "y": 127,
+   "en": [
+    "ManWinWin Software",
+    "Portugal",
+    "CMMS maintenance-management software - asset registers, preventive maintenance, work orders and reliability KPIs."
+   ],
+   "ar": [
+    "مان وين وين",
+    "البرتغال",
+    "برنامج إدارة الصيانة المحوسبة (CMMS) - سجلات الأصول والصيانة الوقائية وأوامر العمل ومؤشرات الموثوقية."
+   ]
+  },
+  {
+   "f": "/assets/logos/partners/vision-lasertechnik.png",
+   "m": "V",
+   "c": "var(--c-fab)",
+   "url": "https://www.vision-lasertechnik.de/",
+   "x": 525,
+   "y": 91,
+   "en": [
+    "Vision Lasertechnik",
+    "Germany",
+    "Industrial laser technology - laser welding, marking and robotic automation, Industry 4.0 ready."
+   ],
+   "ar": [
+    "فيجن ليزرتكنيك",
+    "ألمانيا",
+    "تقنيات ليزر صناعية - لحام ووسم بالليزر وأتمتة روبوتية، جاهزة للصناعة 4.0."
+   ]
+  },
+  {
+   "f": "/assets/logos/partners/vasista-engineering.png",
+   "m": "V",
+   "c": "var(--c-civil)",
+   "url": "https://vasistaengineering.com/",
+   "x": 726,
+   "y": 176,
+   "en": [
+    "Vasista Engineering Solutions",
+    "India",
+    "Specialists in 3D scanning, BIM, digital twins and asset digitization."
+   ],
+   "ar": [
+    "فاسيستا إنجنيرنغ سولوشنز",
+    "الهند",
+    "متخصصون في المسح ثلاثي الأبعاد ونمذجة معلومات البناء والتوائم الرقمية ورقمنة الأصول."
+   ]
+  },
+  {
+   "f": "/assets/logos/partners/godrej-infotech.png",
+   "m": "G",
+   "c": "var(--c-it)",
+   "url": "https://www.godrejinfotech.com/",
+   "x": 735,
+   "y": 185,
+   "en": [
+    "Godrej Infotech",
+    "India",
+    "Enterprise IT services - ERP implementation, software development and digital transformation."
+   ],
+   "ar": [
+    "جودريج إنفوتك",
+    "الهند",
+    "خدمات تقنية معلومات للمؤسسات - تطبيق أنظمة ERP وتطوير البرمجيات والتحوّل الرقمي."
+   ]
+  },
+  {
+   "f": "/assets/logos/partners/meta-2i.png",
+   "m": "M",
+   "c": "var(--c-it)",
+   "url": "https://meta2i.com/",
+   "x": 512,
+   "y": 113,
+   "en": [
+    "Meta 2i",
+    "France",
+    "MES software editor and integrator - shop-floor data capture, ERP integration and production performance."
+   ],
+   "ar": [
+    "ميتا 2i",
+    "فرنسا",
+    "مطوّر ومتكامل لبرمجيات أنظمة تنفيذ التصنيع (MES) - التقاط بيانات الإنتاج والتكامل مع أنظمة ERP وقياس أداء التصنيع."
+   ]
+  },
+  {
+   "f": "/assets/logos/partners/pct-group.png",
+   "m": "P",
+   "c": "var(--c-fab)",
+   "url": "https://www.pctgroupme.com/",
+   "x": 643,
+   "y": 172,
+   "en": [
+    "PCT Group Ltd",
+    "United Arab Emirates",
+    "Ex-rated hoists, cranes and winches, plus welding, cutting and power tool solutions since 1972. FAST is the authorized representative and partner for Saudi Arabia and Bahrain."
+   ],
+   "ar": [
+    "مجموعة PCT",
+    "الإمارات العربية المتحدة",
+    "مرافع ورافعات وونشات مقاومة للانفجار (Ex)، إضافة إلى حلول اللحام والقطع والأدوات الكهربائية منذ عام 1972. فاست هي الممثل المعتمد والشريك لمجموعة PCT في السعودية والبحرين."
+   ]
+  }
+ ],
+ "SECTORS": [
+  {
+   "icon": "oil",
+   "c": "var(--c-mech)",
+   "en": [
+    "Oil & Gas",
+    "Upstream & downstream facilities"
+   ],
+   "ar": [
+    "النفط والغاز",
+    "منشآت التنقيب والتكرير"
+   ]
+  },
+  {
+   "icon": "chem",
+   "c": "var(--c-civil)",
+   "en": [
+    "Petrochemicals",
+    "Process plants & complexes"
+   ],
+   "ar": [
+    "البتروكيماويات",
+    "المصانع والمجمّعات"
+   ]
+  },
+  {
+   "icon": "power",
+   "c": "var(--c-elec)",
+   "en": [
+    "Power & Utilities",
+    "Generation & distribution"
+   ],
+   "ar": [
+    "الطاقة والمرافق",
+    "التوليد والتوزيع"
+   ]
+  },
+  {
+   "icon": "infra",
+   "c": "var(--c-it)",
+   "en": [
+    "Infrastructure",
+    "Industrial & public works"
+   ],
+   "ar": [
+    "البنية التحتية",
+    "الأعمال الصناعية والعامة"
+   ]
+  },
+  {
+   "icon": "factory",
+   "c": "var(--c-fab)",
+   "en": [
+    "Manufacturing",
+    "Factories & production lines"
+   ],
+   "ar": [
+    "التصنيع",
+    "المصانع وخطوط الإنتاج"
+   ]
+  },
+  {
+   "icon": "ship",
+   "c": "var(--c-mech)",
+   "en": [
+    "Marine",
+    "Ports & coastal facilities"
+   ],
+   "ar": [
+    "البحرية",
+    "الموانئ والمنشآت الساحلية"
+   ]
+  },
+  {
+   "icon": "gov",
+   "c": "var(--c-fire)",
+   "en": [
+    "Government",
+    "Public-sector projects"
+   ],
+   "ar": [
+    "القطاع الحكومي",
+    "مشاريع القطاع العام"
+   ]
+  },
+  {
+   "icon": "store",
+   "c": "var(--c-civil)",
+   "en": [
+    "Commercial",
+    "Buildings & estates"
+   ],
+   "ar": [
+    "التجاري",
+    "المباني والمجمّعات"
+   ]
+  }
+ ],
+ "FLAGS": {
+  "United Arab Emirates": "<rect width=\"3\" height=\"2\" fill=\"#fff\"/><rect width=\"3\" height=\".667\" fill=\"#00732F\"/><rect y=\"1.333\" width=\"3\" height=\".667\" fill=\"#000\"/><rect width=\".8\" height=\"2\" fill=\"#FF0000\"/>",
+  "France": "<rect width=\"3\" height=\"2\" fill=\"#fff\"/><rect width=\"1\" height=\"2\" fill=\"#002395\"/><rect x=\"2\" width=\"1\" height=\"2\" fill=\"#ED2939\"/>",
+  "Germany": "<rect width=\"3\" height=\"2\" fill=\"#000\"/><rect y=\".667\" width=\"3\" height=\".666\" fill=\"#D00\"/><rect y=\"1.333\" width=\"3\" height=\".667\" fill=\"#FFCE00\"/>",
+  "India": "<rect width=\"3\" height=\"2\" fill=\"#fff\"/><rect width=\"3\" height=\".667\" fill=\"#F93\"/><rect y=\"1.333\" width=\"3\" height=\".667\" fill=\"#138808\"/><circle cx=\"1.5\" cy=\"1\" r=\".27\" fill=\"none\" stroke=\"#008\" stroke-width=\".055\"/><circle cx=\"1.5\" cy=\"1\" r=\".055\" fill=\"#008\"/>",
+  "Portugal": "<rect width=\"3\" height=\"2\" fill=\"#F00\"/><rect width=\"1.2\" height=\"2\" fill=\"#060\"/><circle cx=\"1.2\" cy=\"1\" r=\".37\" fill=\"#FF0\" stroke=\"#fff\" stroke-width=\".05\"/><circle cx=\"1.2\" cy=\"1\" r=\".18\" fill=\"#F00\" stroke=\"#fff\" stroke-width=\".05\"/>",
+  "Spain": "<rect width=\"3\" height=\"2\" fill=\"#AA151B\"/><rect y=\".5\" width=\"3\" height=\"1\" fill=\"#F1BF00\"/>",
+  "Denmark": "<rect width=\"3\" height=\"2\" fill=\"#C60C30\"/><rect y=\".8\" width=\"3\" height=\".4\" fill=\"#fff\"/><rect x=\".85\" width=\".4\" height=\"2\" fill=\"#fff\"/>",
+  "Canada": "<rect width=\"3\" height=\"2\" fill=\"#fff\"/><rect width=\".75\" height=\"2\" fill=\"#FF0000\"/><rect x=\"2.25\" width=\".75\" height=\"2\" fill=\"#FF0000\"/><path fill=\"#FF0000\" d=\"M1.5.42l.13.3.32-.07-.09.32.26.13-.26.2.07.2-.33-.05-.03.35h-.14l-.03-.35-.33.05.07-.2-.26-.2.26-.13-.09-.32.32.07z\"/>",
+  "Türkiye": "<rect width=\"3\" height=\"2\" fill=\"#E30A17\"/><circle cx=\"1.15\" cy=\"1\" r=\".45\" fill=\"#fff\"/><circle cx=\"1.29\" cy=\"1\" r=\".36\" fill=\"#E30A17\"/><path fill=\"#fff\" d=\"M1.79 1l.36-.12-.22.3v-.37l.22.3z\"/>",
+  "United Kingdom": "<rect width=\"3\" height=\"2\" fill=\"#012169\"/><path d=\"M0 0l3 2M3 0L0 2\" stroke=\"#fff\" stroke-width=\".4\"/><path d=\"M0 0l3 2M3 0L0 2\" stroke=\"#C8102E\" stroke-width=\".24\"/><path d=\"M1.5 0v2M0 1h3\" stroke=\"#fff\" stroke-width=\".66\"/><path d=\"M1.5 0v2M0 1h3\" stroke=\"#C8102E\" stroke-width=\".4\"/>"
+ },
+ "ETYPES": [
+  {
+   "en": "Sales / RFQ",
+   "ar": "مبيعات / عرض سعر"
+  },
+  {
+   "en": "Careers",
+   "ar": "وظائف"
+  },
+  {
+   "en": "Vendor / Supplier",
+   "ar": "مورّد"
+  },
+  {
+   "en": "Partnership",
+   "ar": "شراكة"
+  }
+ ]
+}

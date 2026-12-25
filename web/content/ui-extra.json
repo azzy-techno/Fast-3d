@@ -1,0 +1,219 @@
+{
+ "Take it apart": [
+  "افتحه من الداخل",
+  "Abra o equipamento",
+  "Blick ins Innere",
+  "Ouvrez l'équipement",
+  "Ábralo"
+ ],
+ "Keep scrolling and it opens up. Drag to turn it, or point at a number.": [
+  "واصل التمرير ليُفتح أمامك. اسحب لتدويره أو أشِر إلى رقم.",
+  "Continue a deslizar e ele abre-se. Arraste para rodar ou aponte para um número.",
+  "Scrollen Sie weiter, dann öffnet es sich. Ziehen zum Drehen, oder zeigen Sie auf eine Nummer.",
+  "Continuez à défiler et il s'ouvre. Faites glisser pour le tourner ou pointez un numéro.",
+  "Siga desplazándose y se abrirá. Arrastre para girarlo o señale un número."
+ ],
+ "Solid": [
+  "مجسّم",
+  "Sólido",
+  "Modell",
+  "Solide",
+  "Sólido"
+ ],
+ "X-ray": [
+  "أشعة سينية",
+  "Raio X",
+  "Röntgen",
+  "Rayons X",
+  "Rayos X"
+ ],
+ "Drawing": [
+  "رسم هندسي",
+  "Desenho",
+  "Zeichnung",
+  "Dessin",
+  "Plano"
+ ],
+ "Open up": [
+  "افتح",
+  "Abrir",
+  "Öffnen",
+  "Ouvrir",
+  "Abrir"
+ ],
+ "How to view the model": [
+  "طريقة عرض النموذج",
+  "Como ver o modelo",
+  "Darstellung des Modells",
+  "Affichage du modèle",
+  "Cómo ver el modelo"
+ ],
+ "Drag to turn. Move over it to see inside.": [
+  "اسحب للتدوير. حرّك المؤشر فوقه لترى ما بداخله.",
+  "Arraste para rodar. Passe por cima para ver o interior.",
+  "Ziehen zum Drehen. Darüberfahren, um hineinzusehen.",
+  "Faites glisser pour tourner. Survolez pour voir à l'intérieur.",
+  "Arrastre para girar. Pase por encima para ver el interior."
+ ],
+ "Drag to turn": [
+  "اسحب للتدوير",
+  "Arraste para rodar",
+  "Ziehen zum Drehen",
+  "Faites glisser pour tourner",
+  "Arrastre para girar"
+ ],
+ "Balhamer Business Gate, Dammam": [
+  "بوابة بالحمر للأعمال، الدمام",
+  "Balhamer Business Gate, Dammam",
+  "Balhamer Business Gate, Dammam",
+  "Balhamer Business Gate, Dammam",
+  "Balhamer Business Gate, Dammam"
+ ],
+ "Our head office": [
+  "مقرنا الرئيسي",
+  "A nossa sede",
+  "Unser Hauptsitz",
+  "Notre siège",
+  "Nuestra sede"
+ ],
+ "Our head office. Point at a level to see a service.": [
+  "مقرنا الرئيسي. أشِر إلى مستوى لترى إحدى خدماتنا.",
+  "A nossa sede. Aponte para um nível para ver um serviço.",
+  "Unser Hauptsitz. Zeigen Sie auf eine Ebene, um eine Leistung zu sehen.",
+  "Notre siège. Pointez un niveau pour voir un service.",
+  "Nuestra sede. Señale un nivel para ver un servicio."
+ ],
+ "Point at a floor to see who works there": [
+  "أشِر إلى طابق لتعرف التخصص الذي فيه",
+  "Aponte para um piso para ver a disciplina",
+  "Zeigen Sie auf eine Etage",
+  "Pointez un étage pour voir sa discipline",
+  "Señale una planta para ver su disciplina"
+ ],
+ "Search": [
+  "بحث",
+  "Pesquisar",
+  "Suchen",
+  "Rechercher",
+  "Buscar"
+ ],
+ "Search services, documents, articles": [
+  "ابحث في الخدمات والمستندات والمقالات",
+  "Pesquisar serviços, documentos, artigos",
+  "Leistungen, Dokumente, Artikel suchen",
+  "Rechercher services, documents, articles",
+  "Buscar servicios, documentos, artículos"
+ ],
+ "Nothing found. Try a shorter word, or ask us directly.": [
+  "لا توجد نتائج. جرّب كلمة أقصر أو اسألنا مباشرة.",
+  "Nada encontrado. Tente uma palavra mais curta ou fale connosco.",
+  "Nichts gefunden. Versuchen Sie ein kürzeres Wort oder fragen Sie uns direkt.",
+  "Aucun résultat. Essayez un mot plus court ou contactez-nous.",
+  "Sin resultados. Pruebe una palabra más corta o pregúntenos."
+ ],
+ "Pages": [
+  "الصفحات",
+  "Páginas",
+  "Seiten",
+  "Pages",
+  "Páginas"
+ ],
+ "Quick actions": [
+  "إجراءات سريعة",
+  "Ações rápidas",
+  "Schnellaktionen",
+  "Actions rapides",
+  "Acciones rápidas"
+ ],
+ "Switch light and dark": [
+  "التبديل بين الفاتح والداكن",
+  "Alternar claro e escuro",
+  "Hell und Dunkel wechseln",
+  "Basculer clair et sombre",
+  "Cambiar entre claro y oscuro"
+ ],
+ "Call us": [
+  "اتصل بنا",
+  "Ligar",
+  "Anrufen",
+  "Appelez-nous",
+  "Llámenos"
+ ],
+ "Add to my enquiry": [
+  "أضف إلى استفساري",
+  "Adicionar ao meu pedido",
+  "Zu meiner Anfrage hinzufügen",
+  "Ajouter à ma demande",
+  "Añadir a mi consulta"
+ ],
+ "Tap what you need and send it as one enquiry.": [
+  "اختر ما تحتاجه وأرسله في استفسار واحد.",
+  "Toque no que precisa e envie num só pedido.",
+  "Tippen Sie an, was Sie brauchen, und senden Sie eine Anfrage.",
+  "Touchez ce dont vous avez besoin et envoyez une seule demande.",
+  "Toque lo que necesita y envíelo en una sola consulta."
+ ],
+ "My enquiry": [
+  "استفساري",
+  "O meu pedido",
+  "Meine Anfrage",
+  "Ma demande",
+  "Mi consulta"
+ ],
+ "Clear": [
+  "مسح",
+  "Limpar",
+  "Leeren",
+  "Effacer",
+  "Borrar"
+ ],
+ "Remove": [
+  "إزالة",
+  "Remover",
+  "Entfernen",
+  "Retirer",
+  "Quitar"
+ ],
+ "Scope of interest:": [
+  "نطاق الأعمال المطلوب:",
+  "Âmbito de interesse:",
+  "Gewünschter Umfang:",
+  "Périmètre souhaité :",
+  "Alcance de interés:"
+ ],
+ "Your list from the service pages is in the message. Edit it as you like.": [
+  "قائمتك من صفحات الخدمات موجودة في الرسالة. عدّلها كما تشاء.",
+  "A sua lista das páginas de serviços está na mensagem. Edite como quiser.",
+  "Ihre Liste von den Leistungsseiten steht in der Nachricht. Sie können sie ändern.",
+  "Votre liste issue des pages de services figure dans le message. Modifiez-la à votre guise.",
+  "Su lista de las páginas de servicios está en el mensaje. Edítela como quiera."
+ ],
+ "Call": [
+  "اتصال",
+  "Ligar",
+  "Anrufen",
+  "Appeler",
+  "Llamar"
+ ],
+ "Quote": [
+  "عرض سعر",
+  "Orçamento",
+  "Angebot",
+  "Devis",
+  "Presupuesto"
+ ],
+ "WhatsApp": [
+  "واتساب",
+  "WhatsApp",
+  "WhatsApp",
+  "WhatsApp",
+  "WhatsApp"
+ ],
+ "Quick links": [
+  "روابط سريعة",
+  "Ligações rápidas",
+  "Schnellzugriff",
+  "Accès rapide",
+  "Accesos rápidos"
+ ]
+}

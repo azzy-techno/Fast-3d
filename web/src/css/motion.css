@@ -1,0 +1,260 @@
+/* Motion layer: everything here is an enhancement. With no script, with reduced motion, or if the
+   script fails (.no-anim), the content is simply shown. */
+
+/* ---- section rule: the line draws itself, the sheet code decodes */
+.js .rule .rule-line {
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+[dir="rtl"].js .rule .rule-line {
+  transform-origin: 100% 50%;
+}
+.js .rule.in .rule-line {
+  transform: none;
+  transition: transform 1.3s var(--ease) 0.15s;
+}
+
+/* ---- cover text rises on its own as soon as the page paints; it never waits for a script */
+.js .hero [data-r] {
+  opacity: 1;
+  translate: none;
+  animation: rise 0.85s var(--ease) both;
+}
+.js .hero .hero-in > :nth-child(3) { animation-delay: 60ms; }
+.js .hero .hero-in > :nth-child(4) { animation-delay: 120ms; }
+.js .hero .hero-in > :nth-child(5) { animation-delay: 190ms; }
+.js .hero .hero-in > :nth-child(6) { animation-delay: 260ms; }
+@keyframes rise {
+  from {
+    opacity: 0.01;
+    translate: 0 26px;
+  }
+}
+
+/* ---- photos open like a shutter, then drift inside their frame as the page scrolls */
+.js .photo .photo-in {
+  clip-path: inset(0 100% 0 0 round var(--r));
+  transition: clip-path 1.25s var(--ease-io);
+}
+[dir="rtl"].js .photo .photo-in {
+  clip-path: inset(0 0 0 100% round var(--r));
+}
+.js .photo.in .photo-in {
+  clip-path: inset(0 0 0 0 round var(--r));
+}
+.js .photo img {
+  scale: 1.13;
+}
+.js .photo:hover img {
+  scale: 1.18;
+}
+
+/* ---- cards tip up into place */
+.js :is(.tiles, .scards, .ins-g, .group-g, .docs-g, .sect-g, .rels, .dps, .plat-g, .roles, .vm-g, .steps, .blist, .plist, .bars, .codes, .nums-g) {
+  perspective: 1500px;
+}
+.js :is(.tile, .scard, .ins, .gco, .doc, .sect, .relc, .dp, .plat-c, .vm-c, .bar3d)[data-r],
+.js :is(.roles, .steps, .blist, .plist, .codes, .nums-g) > [data-r] {
+  rotate: x -18deg;
+  scale: 0.94;
+  transform-origin: 50% 100%;
+}
+.js :is(.tile, .scard, .ins, .gco, .doc, .sect, .relc, .dp, .plat-c, .vm-c, .bar3d)[data-r].in,
+.js :is(.roles, .steps, .blist, .plist, .codes, .nums-g) > [data-r].in {
+  rotate: x 0deg;
+  scale: 1;
+  transition: opacity 0.9s var(--ease), translate 0.9s var(--ease), rotate 1s var(--ease), scale 1s var(--ease);
+  transition-delay: var(--d, 0ms);
+}
+
+/* ---- buttons: a light sweep on hover */
+.btn {
+  overflow: hidden;
+}
+.btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(105deg, transparent 36%, rgba(255, 255, 255, 0.38) 50%, transparent 64%);
+  translate: -130% 0;
+  transition: translate 0.75s var(--ease);
+  pointer-events: none;
+}
+.btn:hover::after {
+  translate: 130% 0;
+}
+
+/* ---- headline gradient slowly travels */
+.grad {
+  background-image: linear-gradient(100deg, var(--g1), var(--g2), var(--g1), var(--g2));
+  background-size: 300% 100%;
+  animation: grad-run 9s linear infinite;
+}
+@keyframes grad-run {
+  to {
+    background-position: -150% 0;
+  }
+}
+
+/* ---- the drawing grid lights up around the pointer */
+.hero-grid::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(var(--cy-t) 1px, transparent 1px), linear-gradient(90deg, var(--cy-t) 1px, transparent 1px);
+  background-size: 72px 72px;
+  opacity: 0.6;
+  mask-image: radial-gradient(260px circle at var(--sx, -999px) var(--sy, -999px), #000, transparent);
+  -webkit-mask-image: radial-gradient(260px circle at var(--sx, -999px) var(--sy, -999px), #000, transparent);
+}
+
+/* ---- marquees are driven by script (speed follows the scroll) */
+.js-marq .marq-t {
+  animation: none;
+  will-change: transform;
+}
+.marq--big {
+  padding-block: clamp(26px, 4vw, 60px);
+  background: var(--paper);
+  border-block: 1px solid var(--line);
+}
+.bigw {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(18px, 2.4vw, 40px);
+  padding-inline-end: clamp(18px, 2.4vw, 40px);
+  font-family: var(--fd);
+  font-weight: 800;
+  font-stretch: 118%;
+  font-size: clamp(2.6rem, 7.4vw, 7.5rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--ink-3);
+  transition: color 0.4s, -webkit-text-stroke-color 0.4s;
+}
+.bigw:nth-child(3n + 1) {
+  color: var(--ink);
+  -webkit-text-stroke: 0;
+}
+.bigw::after {
+  content: "";
+  width: 0.34em;
+  height: 0.34em;
+  border-radius: 50%;
+  background: var(--ac);
+  flex: none;
+}
+html[lang="ar"] .bigw {
+  color: var(--ink);
+  -webkit-text-stroke: 0;
+  opacity: 0.9;
+  line-height: 1.5;
+}
+html[lang="ar"] .bigw:nth-child(even) {
+  opacity: 0.35;
+}
+
+/* ---- directory: the icon of the floor in view turns over */
+.floor-tag i {
+  transition: transform 0.9s var(--ease);
+}
+.floor.on .floor-tag i {
+  transform: perspective(240px) rotateY(360deg);
+}
+
+/* ---- approach: each step lights as the line reaches it */
+.steps li.lit {
+  border-color: var(--ac);
+  box-shadow: 0 0 0 1px var(--ac), 0 26px 50px -30px var(--ac);
+}
+.steps li.lit::before {
+  background: var(--ac);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--ac) 25%, transparent);
+}
+.steps li::before {
+  transition: background 0.4s, box-shadow 0.4s;
+}
+
+/* ---- live credentials: statuses check in one after another */
+.js .live:not(.in) .live-s {
+  opacity: 0;
+  translate: 10px 0;
+}
+.js .live.in .live-s {
+  transition: opacity 0.5s var(--ease), translate 0.5s var(--ease);
+  transition-delay: calc(var(--i, 0) * 130ms + 450ms);
+}
+
+/* ---- footer wordmark: letters rise, and answer the pointer */
+.ftr-word i {
+  font-style: normal;
+  display: inline-block;
+  transition: translate 0.5s var(--ease), -webkit-text-stroke-color 0.3s, color 0.3s;
+}
+.js .ftr-word:not(.in) i {
+  translate: 0 70%;
+  opacity: 0;
+}
+.js .ftr-word.in i {
+  transition: translate 0.9s var(--ease), opacity 0.9s var(--ease), -webkit-text-stroke-color 0.3s, color 0.3s;
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+.ftr-word i:hover {
+  translate: 0 -7%;
+  transition-delay: 0s;
+  -webkit-text-stroke-color: var(--cy-t);
+}
+
+/* ---- fallbacks */
+.no-anim .rule .rule-line {
+  transform: none !important;
+}
+.no-anim .photo .photo-in {
+  clip-path: none !important;
+}
+.no-anim .live-s,
+.no-anim .ftr-word i,
+.no-anim [data-r] {
+  opacity: 1 !important;
+  translate: none !important;
+  rotate: none !important;
+  scale: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .hero [data-r] {
+    animation: none;
+  }
+  .js .rule .rule-line {
+    transform: none;
+  }
+  .js .photo .photo-in {
+    clip-path: none;
+  }
+  .js .photo img {
+    scale: 1;
+  }
+  .js [data-r] {
+    rotate: none !important;
+    scale: none !important;
+  }
+  .js .live:not(.in) .live-s,
+  .js .ftr-word:not(.in) i {
+    opacity: 1;
+    translate: none;
+  }
+  .grad {
+    animation: none;
+  }
+  .btn::after {
+    display: none;
+  }
+}
+
+/* 3D entrances are projected wider than their box for a moment; keep that from widening the page */
+.sheet,
+.ftr {
+  overflow-x: clip;
+}

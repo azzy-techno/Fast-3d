@@ -1,0 +1,298 @@
+{
+ "index.html": {
+  "en": {
+   "title": "FAST Operations and Maintenance — Industrial Contractor KSA",
+   "desc": "Industrial operations & maintenance contractor serving Saudi Arabia from Dammam - five in-house disciplines from electrical to steel fabrication. ISO certified, Aramco-approved vendor.",
+   "keywords": "cooling tower, cooling tower retrofit, cooling tower maintenance, MES, Manufacturing Execution System, EMS, Energy Management System, SCADA, IIoT, digital twin, predictive maintenance, Industry 4.0, smart manufacturing, industrial automation, operations and maintenance, O&M contractor Saudi Arabia, plant maintenance, shutdown and turnaround, electrical contractor, mechanical contractor, civil works, steel fabrication, fire protection systems, HVAC, industrial engineering Dammam, Saudi Aramco approved vendor, joint venture Saudi Arabia, technology partnership, visionary engineering company, Vision 2030, IoT, Industrial IoT, digital twin solutions, industrial asset management, predictive maintenance solutions, operational efficiency, energy efficiency, dynamic engineering partner, FAST O&M"
+  },
+  "ar": {
+   "title": "فاست للتشغيل والصيانة — مقاول صناعي في السعودية",
+   "desc": "مقاول تشغيل وصيانة صناعي في الدمام، السعودية - خمسة تخصصات داخلية من الكهرباء إلى تصنيع الفولاذ. معتمدون آيزو ومورّد معتمد لدى أرامكو السعودية.",
+   "keywords": "cooling tower, cooling tower retrofit, cooling tower maintenance, MES, Manufacturing Execution System, EMS, Energy Management System, SCADA, IIoT, digital twin, predictive maintenance, Industry 4.0, smart manufacturing, industrial automation, operations and maintenance, O&M contractor Saudi Arabia, plant maintenance, shutdown and turnaround, electrical contractor, mechanical contractor, civil works, steel fabrication, fire protection systems, HVAC, industrial engineering Dammam, Saudi Aramco approved vendor, joint venture Saudi Arabia, technology partnership, visionary engineering company, Vision 2030, IoT, Industrial IoT, digital twin solutions, industrial asset management, predictive maintenance solutions, operational efficiency, energy efficiency, dynamic engineering partner, FAST O&M"
+  }
+ },
+ "services.html": {
+  "en": {
+   "title": "Services — Industrial Contracting & Technology | FAST O&M",
+   "desc": "Industrial contracting in Saudi Arabia - electrical, mechanical, civil, steel fabrication and fire protection, plus IT, automation and digital solutions.",
+   "keywords": "industrial contracting services Saudi Arabia, general contracting Saudi Arabia, technology digital solutions KSA, electrical contractor Saudi Arabia, mechanical contractor, steel fabrication, fire protection, industrial automation, FAST O&M"
+  },
+  "ar": {
+   "title": "المقاولات الصناعية والحلول التقنية | فاست للتشغيل والصيانة",
+   "desc": "مقاولات صناعية في السعودية - كهرباء وميكانيكا وأعمال مدنية وتصنيع فولاذ وحماية من الحريق، مع حلول تقنية المعلومات والأتمتة والحلول الرقمية.",
+   "keywords": "industrial contracting services Saudi Arabia, general contracting Saudi Arabia, technology digital solutions KSA, electrical contractor Saudi Arabia, mechanical contractor, steel fabrication, fire protection, industrial automation, FAST O&M"
+  }
+ },
+ "partners.html": {
+  "en": {
+   "title": "Partners — CMMS, Industry 4.0 & ERP Technology | FAST O&M",
+   "desc": "Thirteen international technology partners - ManWinWin CMMS, Industry 4.0 MES, AI operations and ERP integration - delivered locally in Saudi Arabia.",
+   "keywords": "ManWinWin CMMS Saudi Arabia, technology partners KSA, Industry 4.0 MES, CMMS maintenance software, AI operations platform, ERP integration, joint venture Saudi Arabia, technology partnership, FAST O&M"
+  },
+  "ar": {
+   "title": "الشركاء التقنيون — CMMS والصناعة 4.0 وERP | فاست",
+   "desc": "ثلاثة عشر شريكاً تقنياً دولياً - ManWinWin CMMS وأنظمة MES للصناعة 4.0 والعمليات بالذكاء الاصطناعي وتكامل ERP - تُنفَّذ محلياً في السعودية.",
+   "keywords": "ManWinWin CMMS Saudi Arabia, technology partners KSA, Industry 4.0 MES, CMMS maintenance software, AI operations platform, ERP integration, joint venture Saudi Arabia, technology partnership, FAST O&M"
+  }
+ },
+ "branches.html": {
+  "en": {
+   "title": "Our Branches — Saudi Arabia, UAE, Bahrain & India | FAST O&M",
+   "desc": "FAST Group branches - head office in Dammam, Saudi Arabia with branch offices in Sharjah (UAE), Bahrain and Delhi NCR (India), serving industrial clients across the Gulf and South Asia.",
+   "keywords": "FAST O&M branches, FAST Arabia locations, industrial contractor Dammam, FAST Sharjah UAE, FAST Bahrain, FAST Delhi India, Gulf industrial contractor offices"
+  },
+  "ar": {
+   "title": "فروعنا — السعودية والإمارات والبحرين والهند | فاست",
+   "desc": "فروع مجموعة فاست - المقر الرئيسي في الدمام بالمملكة العربية السعودية، وفروع في الشارقة (الإمارات) والبحرين ودلهي إن سي آر (الهند) لخدمة العملاء الصناعيين في الخليج وجنوب آسيا.",
+   "keywords": "FAST O&M branches, FAST Arabia locations, industrial contractor Dammam, FAST Sharjah UAE, FAST Bahrain, FAST Delhi India, Gulf industrial contractor offices"
+  }
+ },
+ "careers.html": {
+  "en": {
+   "title": "Careers — Engineering Jobs in Saudi Arabia | FAST O&M",
+   "desc": "Careers at FAST Operations and Maintenance - hiring engineers, supervisors and skilled trades for industrial projects across Saudi Arabia, based in Dammam.",
+   "keywords": "industrial jobs Dammam, careers FAST O&M, electrical engineer jobs Dammam, mechanical site supervisor Eastern Province, QA QC inspector jobs Saudi Arabia"
+  },
+  "ar": {
+   "title": "الوظائف — فرص هندسية في السعودية | فاست",
+   "desc": "وظائف فاست في الدمام - نوظّف مهندسين ومشرفين وحرفيين مهرة. وظائف صناعية في المنطقة الشرقية، السعودية.",
+   "keywords": "industrial jobs Dammam, careers FAST O&M, electrical engineer jobs Dammam, mechanical site supervisor Eastern Province, QA QC inspector jobs Saudi Arabia"
+  }
+ },
+ "contact.html": {
+  "en": {
+   "title": "Contact — Dammam, Eastern Province | FAST O&M",
+   "desc": "Contact FAST O&M in Dammam, Saudi Arabia - RFQs, prequalification and partnerships. Call +966 13 831 1137 or email info@fast-arabia.com or sales2@fast-arabia.com.",
+   "keywords": "contact FAST O&M, industrial contractor Dammam contact, RFQ Saudi Arabia, prequalification request, Balhamer Business Gate Dammam, info@fast-arabia.com, sales2@fast-arabia.com"
+  },
+  "ar": {
+   "title": "اتصل بفاست للتشغيل والصيانة — الدمام، المنطقة الشرقية",
+   "desc": "تواصل مع فاست في الدمام، السعودية - طلبات عروض الأسعار والتأهيل المسبق والشراكات. هاتف 1137 831 13 966+ أو info@fast-arabia.com أو sales2@fast-arabia.com.",
+   "keywords": "contact FAST O&M, industrial contractor Dammam contact, RFQ Saudi Arabia, prequalification request, Balhamer Business Gate Dammam, info@fast-arabia.com, sales2@fast-arabia.com"
+  }
+ },
+ "downloads.html": {
+  "en": {
+   "title": "Documents — Certificates & Company Profile | FAST O&M",
+   "desc": "Download FAST O&M credentials - company profile, ISO 9001/14001/45001 certificates, Aramco vendor approval, LCGPA Local Content certificate and Civil Defense license.",
+   "keywords": "FAST O&M company profile download, ISO 9001 certificate, ISO 14001, ISO 45001, Saudi Aramco vendor approval, LCGPA Local Content certificate, industrial contractor Dammam credentials"
+  },
+  "ar": {
+   "title": "المستندات — الشهادات والملف التعريفي | فاست",
+   "desc": "حمّل وثائق فاست - الملف التعريفي للشركة وشهادات آيزو 9001/14001/45001 واعتماد مورّد أرامكو وشهادة المحتوى المحلي وترخيص الدفاع المدني.",
+   "keywords": "FAST O&M company profile download, ISO 9001 certificate, ISO 14001, ISO 45001, Saudi Aramco vendor approval, LCGPA Local Content certificate, industrial contractor Dammam credentials"
+  }
+ },
+ "insights.html": {
+  "en": {
+   "title": "Insights — Industrial Perspectives & Guidance | FAST O&M",
+   "desc": "Engineering notes, practical guides and industry perspectives from FAST O&M - cooling tower retrofit, Aramco vendor prequalification, MES & Industry 4.0 and more.",
+   "keywords": "FAST O&M insights, industrial engineering Saudi Arabia, cooling tower retrofit, Aramco vendor prequalification, MES Industry 4.0, smart manufacturing KSA, FAST O&M blog"
+  },
+  "ar": {
+   "title": "رؤى ووجهات نظر صناعية | فاست للتشغيل والصيانة",
+   "desc": "ملاحظات هندسية وأدلة عملية ووجهات نظر صناعية من فاست - إعادة تأهيل أبراج التبريد، والتأهيل المسبق كمورّد لأرامكو، وأنظمة MES والصناعة 4.0 وغيرها.",
+   "keywords": "FAST O&M insights, industrial engineering Saudi Arabia, cooling tower retrofit, Aramco vendor prequalification, MES Industry 4.0, smart manufacturing KSA, FAST O&M blog"
+  }
+ },
+ "404.html": {
+  "en": {
+   "title": "Page Not Found | FAST O&M",
+   "desc": "The page you are looking for does not exist or has moved.",
+   "keywords": "FAST O&M"
+  },
+  "ar": null
+ },
+ "services/3d-digital.html": {
+  "en": {
+   "title": "3D & Digital Solutions — Laser Scanning, BIM & Digital Twin | FAST O&M",
+   "desc": "3D laser scanning, drone surveying, BIM and digital-twin models of industrial plants in Saudi Arabia - accurate as-built data for design, retrofit and asset management.",
+   "keywords": "3D laser scanning Saudi Arabia, BIM modeling KSA, digital twin Saudi Arabia, point cloud processing, drone surveying, as-built drawings, FAST O&M"
+  },
+  "ar": {
+   "title": "الحلول ثلاثية الأبعاد والرقمية — المسح بالليزر والتوأم الرقمي | فاست",
+   "desc": "المسح ثلاثي الأبعاد بالليزر والمسح بالطائرات المسيّرة ونمذجة BIM ونماذج التوأم الرقمي للمنشآت الصناعية في السعودية - بيانات دقيقة عن الوضع القائم للتصميم والتحديث وإدارة الأصول.",
+   "keywords": "3D laser scanning Saudi Arabia, BIM modeling KSA, digital twin Saudi Arabia, point cloud processing, drone surveying, as-built drawings, FAST O&M"
+  }
+ },
+ "services/civil.html": {
+  "en": {
+   "title": "Civil & Structural Contracting KSA | FAST O&M",
+   "desc": "Civil contractor in Saudi Arabia - foundations, structural concrete, roadworks and building construction for industrial and infrastructure projects.",
+   "keywords": "civil contractor Saudi Arabia, civil contracting KSA, structural concrete works Saudi Arabia, foundations earthworks, roadworks asphalt Saudi Arabia, precast concrete installation, waterproofing coatings, FAST O&M"
+  },
+  "ar": {
+   "title": "المقاولات المدنية والإنشائية في السعودية | فاست",
+   "desc": "مقاول مدني في السعودية - أساسات وخرسانة إنشائية وطرق وأسفلت وإنشاء مبانٍ للمشاريع الصناعية والبنية التحتية.",
+   "keywords": "civil contractor Saudi Arabia, civil contracting KSA, structural concrete works Saudi Arabia, foundations earthworks, roadworks asphalt Saudi Arabia, precast concrete installation, waterproofing coatings, FAST O&M"
+  }
+ },
+ "services/electrical.html": {
+  "en": {
+   "title": "Electrical Contracting Saudi Arabia | FAST O&M",
+   "desc": "Electrical contractor in Saudi Arabia - design, installation, testing and commissioning of RMU, transformers, LV/MV cabling, lighting and smart meters.",
+   "keywords": "electrical contractor Saudi Arabia, electrical contracting Saudi Arabia, RMU installation, transformer installation, LV MV cable termination, industrial lighting, smart meter installation, power distribution panels, FAST O&M"
+  },
+  "ar": {
+   "title": "المقاولات الكهربائية في السعودية | فاست",
+   "desc": "مقاول كهربائي في السعودية - تصميم وتركيب واختبار وتشغيل وحدات RMU والمحوّلات وكابلات الجهد المنخفض والمتوسط والإنارة والعدّادات الذكية.",
+   "keywords": "electrical contractor Saudi Arabia, electrical contracting Saudi Arabia, RMU installation, transformer installation, LV MV cable termination, industrial lighting, smart meter installation, power distribution panels, FAST O&M"
+  }
+ },
+ "services/erp-solutions.html": {
+  "en": {
+   "title": "ERP Solutions — Dynamics 365, Infor LN | FAST O&M",
+   "desc": "ERP implementation in Saudi Arabia - Microsoft Dynamics 365, Infor CloudSuite/LN, Oracle and LS Central with RPA, BI and managed services.",
+   "keywords": "ERP implementation Saudi Arabia, Microsoft Dynamics 365 KSA, Infor LN implementation, Infor CloudSuite, Oracle ERP, LS Central, digital transformation Saudi Arabia, RPA, managed services, FAST O&M"
+  },
+  "ar": {
+   "title": "حلول تخطيط موارد المؤسسات ERP | فاست",
+   "desc": "تطبيق أنظمة ERP في السعودية - Microsoft Dynamics 365 وInfor CloudSuite/LN وOracle وLS Central مع الأتمتة وذكاء الأعمال والخدمات المدارة.",
+   "keywords": "ERP implementation Saudi Arabia, Microsoft Dynamics 365 KSA, Infor LN implementation, Infor CloudSuite, Oracle ERP, LS Central, digital transformation Saudi Arabia, RPA, managed services, FAST O&M"
+  }
+ },
+ "services/fabrication.html": {
+  "en": {
+   "title": "Industrial Steel Fabrication Yard | FAST O&M",
+   "desc": "Steel fabrication from our in-house yard near Dammam - skids, tanks, structural steel, stainless panels, sandblasting, painting and site erection.",
+   "keywords": "steel fabrication Saudi Arabia, fabrication yard Dammam, skid fabrication, tank fabrication, structural steel fabrication KSA, stainless steel control panels, sandblasting painting, site erection, FAST O&M"
+  },
+  "ar": {
+   "title": "ساحة تصنيع الفولاذ الصناعي | فاست",
+   "desc": "تصنيع فولاذ من ساحتنا الداخلية قرب الدمام - قواعد وخزانات وهياكل فولاذية ولوحات ستانلس ستيل وسفع رملي ودهان وتركيب في الموقع.",
+   "keywords": "steel fabrication Saudi Arabia, fabrication yard Dammam, skid fabrication, tank fabrication, structural steel fabrication KSA, stainless steel control panels, sandblasting painting, site erection, FAST O&M"
+  }
+ },
+ "services/fire-protection.html": {
+  "en": {
+   "title": "Fire Protection & Suppression Systems | FAST O&M",
+   "desc": "Fire protection contractor in Saudi Arabia - fire alarms, suppression, fire pumps, hydrants, clean agent systems and annual maintenance contracts.",
+   "keywords": "fire protection contractor Saudi Arabia, fire suppression systems KSA, fire alarm installation Saudi Arabia, fire pump installation testing, hydrant hose reel systems, clean agent systems, annual maintenance contracts, FAST O&M"
+  },
+  "ar": {
+   "title": "أنظمة الحماية من الحريق والإطفاء | فاست",
+   "desc": "مقاول حماية من الحريق في السعودية - أنظمة الإنذار والإطفاء ومضخّات الحريق والحنفيات وأنظمة الغاز النظيف وعقود الصيانة السنوية.",
+   "keywords": "fire protection contractor Saudi Arabia, fire suppression systems KSA, fire alarm installation Saudi Arabia, fire pump installation testing, hydrant hose reel systems, clean agent systems, annual maintenance contracts, FAST O&M"
+  }
+ },
+ "services/industrial-automation.html": {
+  "en": {
+   "title": "Industrial Automation & Smart Manufacturing | FAST O&M",
+   "desc": "MES, EMS, SCADA, predictive maintenance and Industry 4.0 for Saudi Arabia's industrial base - delivered locally with international technology partners.",
+   "keywords": "industrial automation Saudi Arabia, smart manufacturing KSA, MES Manufacturing Execution System, EMS Energy Management, SCADA integration, predictive maintenance, IIoT, Industry 4.0 Dammam, FAST O&M"
+  },
+  "ar": {
+   "title": "الأتمتة الصناعية والتصنيع الذكي | فاست",
+   "desc": "أنظمة MES وEMS وSCADA والصيانة التنبّؤية وقدرات الصناعة 4.0 للقاعدة الصناعية السعودية - تُنفَّذ محلياً مع شركاء تقنيين دوليين.",
+   "keywords": "industrial automation Saudi Arabia, smart manufacturing KSA, MES Manufacturing Execution System, EMS Energy Management, SCADA integration, predictive maintenance, IIoT, Industry 4.0 Dammam, FAST O&M"
+  }
+ },
+ "services/it-services.html": {
+  "en": {
+   "title": "IT, CCTV, Networks & Software Solutions | FAST O&M",
+   "desc": "CCTV, access control, structured cabling and server rooms, plus software and web development - IT and low-current solutions in Saudi Arabia by FAST O&M.",
+   "keywords": "CCTV installation Saudi Arabia, low-current systems Saudi Arabia, structured cabling networks, access control installation, server room setup, IT services Saudi Arabia, software development, web development, digital transformation, cybersecurity, FAST O&M"
+  },
+  "ar": {
+   "title": "تقنية المعلومات والتيار الخفيف وحلول البرمجيات | فاست",
+   "desc": "كاميرات المراقبة والتحكم بالدخول والكابلات المهيكلة وغرف الخوادم، مع تطوير البرمجيات والمواقع - حلول تقنية المعلومات والتيار الخفيف في السعودية من فاست.",
+   "keywords": "CCTV installation Saudi Arabia, low-current systems Saudi Arabia, structured cabling networks, access control installation, server room setup, IT services Saudi Arabia, software development, web development, digital transformation, cybersecurity, FAST O&M"
+  }
+ },
+ "services/mechanical.html": {
+  "en": {
+   "title": "Mechanical Contracting & Cooling Tower Retrofit | FAST O&M",
+   "desc": "Cooling tower design, supply and retrofit, HVAC, hot tapping and piping installations. Mechanical contractor for industrial facilities across Saudi Arabia.",
+   "keywords": "cooling tower retrofit Saudi Arabia, mechanical contractor Saudi Arabia, HVAC services Saudi Arabia, cooling tower design, hot tapping works, piping installations, air compressor solutions, FAST O&M"
+  },
+  "ar": {
+   "title": "المقاولات الميكانيكية وإعادة تأهيل أبراج التبريد | فاست",
+   "desc": "تصميم وتوريد وإعادة تأهيل أبراج التبريد، والتكييف، والربط الساخن، وتركيب الأنابيب. مقاول ميكانيكي للمنشآت الصناعية في السعودية.",
+   "keywords": "cooling tower retrofit Saudi Arabia, mechanical contractor Saudi Arabia, HVAC services Saudi Arabia, cooling tower design, hot tapping works, piping installations, air compressor solutions, FAST O&M"
+  }
+ },
+ "insights/aramco-vendor-prequalification-explained.html": {
+  "en": {
+   "title": "What Aramco Vendor Prequalification Actually Requires | FAST O&M Insights",
+   "desc": "A plain-English overview of what industrial contractors generally need to become a prequalified Saudi Aramco vendor — registration, certifications, HSE, financials and Local Content. General guidance; verify current requirements with Aramco.",
+   "keywords": "Aramco vendor prequalification, Saudi Aramco supplier registration, become Aramco vendor, ISO certification Aramco, Local Content iktva, in-Kingdom contractor prequalification, FAST O&M"
+  },
+  "ar": {
+   "title": "ما الذي يتطلّبه التأهيل المسبق كمورّد لأرامكو فعلياً | رؤى فاست",
+   "desc": "نظرة مبسّطة على ما يحتاجه المقاولون الصناعيون عموماً ليصبحوا موردين مؤهّلين لدى أرامكو السعودية — التسجيل والشهادات والصحة والسلامة والوضع المالي والمحتوى المحلي. إرشادات عامة؛ يُرجى التحقق من المتطلبات الحالية مع أرامكو.",
+   "keywords": "Aramco vendor prequalification, Saudi Aramco supplier registration, become Aramco vendor, ISO certification Aramco, Local Content iktva, in-Kingdom contractor prequalification, FAST O&M"
+  }
+ },
+ "insights/concrete-repair-industrial-plants-gulf-coast.html": {
+  "en": {
+   "title": "Concrete Repair for Industrial Plants on the Gulf Coast | FAST O&M Insights",
+   "desc": "Why industrial concrete deteriorates in the Eastern Province — chloride attack, sulphates and carbonation — how to diagnose it before breaking out, and why patch repairs so often trigger the next failure.",
+   "keywords": "concrete repair Saudi Arabia, chloride induced corrosion, rebar corrosion repair, sulphate attack concrete, half-cell potential survey, incipient anode, hot weather concreting KSA, structural repair Dammam, FAST O&M"
+  },
+  "ar": {
+   "title": "إصلاح الخرسانة في المنشآت الصناعية على ساحل الخليج | رؤى فاست",
+   "desc": "لماذا تتدهور الخرسانة الصناعية في المنطقة الشرقية — هجوم الكلوريدات والكبريتات والكربنة — وكيف تُشخَّص قبل التكسير، ولماذا يُطلق الترقيع الجزئي العطب التالي كثيراً.",
+   "keywords": "concrete repair Saudi Arabia, chloride induced corrosion, rebar corrosion repair, sulphate attack concrete, half-cell potential survey, incipient anode, hot weather concreting KSA, structural repair Dammam, FAST O&M"
+  }
+ },
+ "insights/cooling-tower-retrofit-repair-vs-replace.html": {
+  "en": {
+   "title": "Cooling Tower Retrofit: Repair vs. Replace | FAST O&M Insights",
+   "desc": "A practical framework for deciding whether to repair, retrofit or replace an industrial cooling tower — performance, structural life, downtime and lifecycle cost in the Saudi climate.",
+   "keywords": "cooling tower retrofit Saudi Arabia, cooling tower repair vs replace, cooling tower fill replacement, drift eliminators, cooling tower approach, cooling tower refurbishment KSA, FAST O&M"
+  },
+  "ar": {
+   "title": "إعادة تأهيل أبراج التبريد: إصلاح أم استبدال؟ | رؤى فاست",
+   "desc": "إطار عملي لتحديد ما إذا كان يجب إصلاح برج التبريد الصناعي أو إعادة تأهيله أو استبداله — الأداء والعمر الإنشائي ووقت التوقف وتكلفة دورة الحياة في المناخ السعودي.",
+   "keywords": "cooling tower retrofit Saudi Arabia, cooling tower repair vs replace, cooling tower fill replacement, drift eliminators, cooling tower approach, cooling tower refurbishment KSA, FAST O&M"
+  }
+ },
+ "insights/electrical-preventive-maintenance-industrial-plants.html": {
+  "en": {
+   "title": "Electrical Preventive Maintenance for Industrial Plants | FAST O&M Insights",
+   "desc": "A practical electrical preventive maintenance programme for industrial facilities — thermography, insulation and contact resistance testing, protection relay verification, and why trending beats one-off inspection.",
+   "keywords": "electrical preventive maintenance Saudi Arabia, switchgear maintenance, thermography survey, insulation resistance test, protection relay testing, partial discharge MV, predictive maintenance electrical, FAST O&M"
+  },
+  "ar": {
+   "title": "الصيانة الوقائية الكهربائية للمنشآت الصناعية | رؤى فاست",
+   "desc": "برنامج عملي للصيانة الوقائية الكهربائية في المنشآت الصناعية — التصوير الحراري واختبارات مقاومة العزل والتلامس والتحقّق من مرحّلات الحماية، ولماذا تتفوّق متابعة الاتّجاه على الفحص لمرة واحدة.",
+   "keywords": "electrical preventive maintenance Saudi Arabia, switchgear maintenance, thermography survey, insulation resistance test, protection relay testing, partial discharge MV, predictive maintenance electrical, FAST O&M"
+  }
+ },
+ "insights/industrial-fire-protection-what-plants-need.html": {
+  "en": {
+   "title": "Industrial Fire Protection: Designing for the Hazard | FAST O&M Insights",
+   "desc": "How industrial fire protection systems are actually specified — hazard-led design, detection and suppression selection, fire water supply, Civil Defence approval and the testing regime that keeps a system real.",
+   "keywords": "industrial fire protection Saudi Arabia, fire suppression system design, NFPA fire protection KSA, deluge system, foam system, fire pump NFPA 20, Civil Defence approval, fire alarm commissioning, FAST O&M"
+  },
+  "ar": {
+   "title": "الحماية من الحريق في المنشآت الصناعية: التصميم وفق الخطر | رؤى فاست",
+   "desc": "كيف تُحدَّد أنظمة الحماية من الحريق الصناعية فعلياً — تصميم قائم على الخطر، واختيار الكشف والإطفاء، وإمداد مياه الحريق، واعتماد الدفاع المدني، وبرنامج الاختبار الذي يُبقي النظام فعّالاً.",
+   "keywords": "industrial fire protection Saudi Arabia, fire suppression system design, NFPA fire protection KSA, deluge system, foam system, fire pump NFPA 20, Civil Defence approval, fire alarm commissioning, FAST O&M"
+  }
+ },
+ "insights/mes-industry-4-0-for-saudi-plants.html": {
+  "en": {
+   "title": "MES & Industry 4.0 for Saudi Plants | FAST O&M Insights",
+   "desc": "What a Manufacturing Execution System really does, how it closes the gap between ERP and the shop floor, and why Industry 4.0 matters for Saudi industrial plants pursuing Vision 2030.",
+   "keywords": "MES Saudi Arabia, Manufacturing Execution System, Industry 4.0 KSA, smart manufacturing Saudi Arabia, OEE tracking, predictive maintenance, IIoT, digital twin, Vision 2030 industry, FAST O&M"
+  },
+  "ar": {
+   "title": "أنظمة MES والصناعة 4.0 للمصانع السعودية | رؤى فاست",
+   "desc": "ما الذي يفعله نظام تنفيذ التصنيع فعلياً، وكيف يسدّ الفجوة بين نظام ERP وأرض المصنع، ولماذا تهمّ الصناعة 4.0 للمصانع الصناعية السعودية في ظل رؤية 2030.",
+   "keywords": "MES Saudi Arabia, Manufacturing Execution System, Industry 4.0 KSA, smart manufacturing Saudi Arabia, OEE tracking, predictive maintenance, IIoT, digital twin, Vision 2030 industry, FAST O&M"
+  }
+ },
+ "insights/steel-fabrication-quality-what-to-check.html": {
+  "en": {
+   "title": "Steel Fabrication Quality: What Actually to Check | FAST O&M Insights",
+   "desc": "Why two fabrication quotes for the same tonnage deliver very different outcomes — traceability, welding qualification, NDT selection, dimensional control, coating and the ITP that ties them together.",
+   "keywords": "steel fabrication Saudi Arabia, welding procedure specification WPS PQR, welder qualification, NDT weld inspection, structural steel coating, inspection test plan ITP, fabrication yard KSA, FAST O&M"
+  },
+  "ar": {
+   "title": "جودة تصنيع الفولاذ: ما الذي يجب فحصه فعلاً | رؤى فاست",
+   "desc": "لماذا يقدّم عرضا تصنيع لنفس الأطنان نتيجتين مختلفتين تماماً — التتبّع وتأهيل اللحام واختيار الفحص غير الإتلافي وضبط الأبعاد والطلاء وخطة الفحص التي تربطها معاً.",
+   "keywords": "steel fabrication Saudi Arabia, welding procedure specification WPS PQR, welder qualification, NDT weld inspection, structural steel coating, inspection test plan ITP, fabrication yard KSA, FAST O&M"
+  }
+ }
+}
