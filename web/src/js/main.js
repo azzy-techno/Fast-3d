@@ -40,7 +40,8 @@ const track = (name, params) => {
 // ------------------------------------------------------------ smooth scroll
 let lenis = null;
 if (!RM && FINE) {
-  lenis = new Lenis({ lerp: 0.12, wheelMultiplier: 1 });
+  // a notch of the wheel moves the page a little less and settles a little softer than the browser would
+  lenis = new Lenis({ lerp: 0.095, wheelMultiplier: 0.75 });
   lenis.on("scroll", ScrollTrigger.update);
   gsap.ticker.add((t) => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);

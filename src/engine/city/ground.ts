@@ -117,7 +117,7 @@ const VS = /* glsl */ `varying vec3 vW; void main() { vec4 w = modelMatrix * vec
 const FS = /* glsl */ `
 varying vec3 vW; uniform sampler2D tPark, tPlot, tAsphalt, tPaving;
 ${SHORE_GLSL}
-float ln( float d, float w, float aa ) { return clamp( ( w - abs( d ) ) / aa + 0.5, 0.0, 1.0 ); }
+float ln( float d, float w, float aa ) { return fBox( d, w, aa ); }
 void main() {
   vec2 p = vW.xz;
   float sh = shore( p.x ) - p.y; if ( sh < -1.0 ) discard;
@@ -126,7 +126,7 @@ void main() {
   vec2 g = vec2( p.x - ${X0.toFixed(1)}, ${Z0.toFixed(1)} - p.y ); vec2 id = floor( g / 96.0 + 0.5 ), a = g - id * 96.0; vec2 ad = abs( a );
   bool city = p.y < 230.0 && sh > 16.0; float boul = step( abs( id.y ), 0.1 );
   float rx = 5.6, ry = mix( 5.6, 8.4, boul );                                   // half carriageway width: north-south, east-west
-  float n1 = fNoise( p * 0.9 ), n2 = fNoise( p * 0.11 ), n3 = fNoise( p * 5.0 );
+  float n1 = mix( 0.5, fNoise( p * 0.9 ), clamp( 1.6 - aa * 1.2, 0.0, 1.0 ) ), n2 = fNoise( p * 0.11 ), n3 = mix( 0.5, fNoise( p * 5.0 ), clamp( 1.5 - aa * 7.0, 0.0, 1.0 ) );
   vec2 blk = floor( ( g ) / 96.0 ); float bh = fHash( blk + 17.0 );
   vec3 asph = texture2D( tAsphalt, p / 3.0 ).rgb, pave = texture2D( tPaving, p / 2.4 ).rgb;
   asph = mix( vec3( 0.75 ), asph, nearK ); pave = mix( vec3( 0.72 ), pave, nearK );
@@ -139,9 +139,9 @@ void main() {
     c *= 0.93 + 0.14 * smoothstep( 0.25, 0.9, abs( fract( acrA / ( half0 * 0.5 ) ) - 0.5 ) * 2.0 );    // tyre-polished tracks
     if ( ! cross ) {
       float wear = 0.55 + 0.45 * smoothstep( 0.2, 0.7, n1 ); vec3 white = vec3( 0.62, 0.61, 0.57 ), yel = vec3( 0.62, 0.4, 0.06 );
-      float zeb = step( 1.0, stopD ) * step( stopD, 4.2 ) * step( 0.5, fract( acrA / 1.1 ) );
+      float zeb = fBox( stopD - 2.6, 1.6, aa ) * fBand( acrA / 1.1, 0.5, 1.0, aa / 1.1 );
       float stopL = ln( stopD - 5.4, 0.22, aa ) * step( acr * sign( along ) * ( ew ? -1.0 : 1.0 ), 0.0 );
-      float dash = ln( acrA - half0 * 0.5, 0.07, aa ) * step( fract( along / 8.0 ), 0.4 ) * step( 7.0, stopD ), edge = ln( acrA - half0 + 0.35, 0.06, aa );
+      float dash = ln( acrA - half0 * 0.5, 0.07, aa ) * fBand( along / 8.0, 0.0, 0.4, aa / 8.0 ) * step( 7.0, stopD ), edge = ln( acrA - half0 + 0.35, 0.06, aa );
       c = mix( c, white, clamp( zeb + stopL + dash + edge, 0.0, 1.0 ) * wear * 0.85 );
       if ( boul * float( ew ) < 0.5 ) c = mix( c, yel, ( ln( acrA - 0.16, 0.055, aa ) ) * step( 6.0, stopD ) * wear );
     }
@@ -159,7 +159,7 @@ void main() {
     else { c = vec3( 0.3, 0.28, 0.25 ) * pave * ( 0.85 + 0.3 * n2 ); float lawn = step( 0.55, fHash( floor( lp / 13.0 ) + blk ) ) * smoothstep( 6.3, 5.8, max( abs( mod( lp.x, 13.0 ) - 6.5 ), abs( mod( lp.y, 13.0 ) - 6.5 ) ) ); c = mix( c, vec3( 0.075, 0.11, 0.035 ) * ( 0.7 + 0.6 * n3 ), lawn ); }
   }
   if ( ! city && p.y > 120.0 ) { // corniche: promenade, then the beach
-    c = sh > 7.0 ? vec3( 0.46, 0.41, 0.34 ) * pave * ( 0.92 + 0.16 * step( 0.5, fract( ( p.x + sin( p.y * 1.4 ) * 0.7 ) / 3.0 ) ) ) : mix( vec3( 0.16, 0.125, 0.085 ), vec3( 0.6, 0.48, 0.33 ), smoothstep( 0.0, 4.5, sh ) ) * ( 0.9 + 0.2 * n1 ); gloss = sh < 2.0 ? 0.5 : 0.0; }
+    c = sh > 7.0 ? vec3( 0.46, 0.41, 0.34 ) * pave * ( 0.92 + 0.16 * fBand( ( p.x + sin( p.y * 1.4 ) * 0.7 ) / 3.0, 0.5, 1.0, aa / 3.0 ) ) : mix( vec3( 0.16, 0.125, 0.085 ), vec3( 0.6, 0.48, 0.33 ), smoothstep( 0.0, 4.5, sh ) ) * ( 0.9 + 0.2 * n1 ); gloss = sh < 2.0 ? 0.5 : 0.0; }
   vec3 n = vec3( 0.0, 1.0, 0.0 ), q = vW + vec3( 0.0, uDrop, 0.0 );
   float ao = fCityAO( vec3( q.x, 0.0, q.z ), n ), sun = fSun( vW, n );
   vec3 col = fLit( c, n, vec3( q.x, 30.0, q.z ), ao, sun );

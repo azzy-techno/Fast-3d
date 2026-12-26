@@ -11,7 +11,8 @@ export type Shot = {
   station: number;
 };
 
-const inOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+// starts and lands without a jolt, and spreads the way evenly between: no rush in the middle
+const inOut = (t: number) => t * t * t * (t * (6 * t - 15) + 10);
 const easeIn = (t: number) => t * t * (1.6 - 0.6 * t);
 const easeOut = (t: number) => 1 - easeIn(1 - t);
 
@@ -24,6 +25,8 @@ export class Rail {
   readonly length: number;
   private posCurve: CatmullRomCurve3 | null = null;
   private tgtCurve: CatmullRomCurve3 | null = null;
+  /** Seconds each leg takes at full pace, by how far it goes and how far the head turns. */
+  private seconds: number[] = [0];
   private aims: { yaw: number; pitch: number; dist: number }[] = [];
 
   /**
@@ -43,6 +46,8 @@ export class Rail {
       const prev = keys[i - 1];
       const dist = prev.pos.distanceTo(k.pos) + prev.target.distanceTo(k.target) * 0.35;
       const travel = MathUtils.clamp(280 + dist * 40, 440, 1080);
+      const turn = prev.target.clone().sub(prev.pos).angleTo(k.target.clone().sub(k.pos));
+      this.seconds.push(MathUtils.clamp(1.1 + dist * 0.09 + turn * 0.55, 1.6, 4.8));
       x += prev.hold / 2 + travel + k.hold / 2;
       this.centers.push(x);
     });
@@ -101,6 +106,22 @@ export class Rail {
       target.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(d).add(pos);
     } else this.tgtCurve.getPoint(u, target);
     return MathUtils.lerp(a.fov, b.fov, s);
+  }
+
+  /**
+   * The fastest the camera may travel at a scroll position, in px per second. However hard the wheel is
+   * spun, a move takes the time it needs to be followed by eye.
+   */
+  pace(px: number): number {
+    const { keys, centers } = this;
+    let i = 0;
+    while (i < keys.length - 2 && px > centers[i + 1]) i++;
+    if (keys.length < 2) return 1000;
+    const start = centers[i] + keys[i].hold / 2;
+    const end = centers[i + 1] - keys[i + 1].hold / 2;
+    // at rest a walk-through stands still, so nothing is seen of it; a gallery circles its machine
+    if (px < start || px > end) return this.aims.length ? 400 : 900;
+    return (end - start) / this.seconds[i + 1];
   }
 
   nearest(px: number): number {

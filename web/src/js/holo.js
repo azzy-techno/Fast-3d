@@ -30,9 +30,9 @@ vec3 mirrored(vec3 d, float n) {
   float y = d.y;
   vec3 c = mix(mix(vec3(.74, .88, 1.), vec3(.08, .29, .76), smoothstep(0., .62, y)), mix(vec3(.05, .13, .3), vec3(.008, .025, .08), smoothstep(0., .5, y)), n);
   float w = sin(d.x * 4.3 + d.z * 2.1 + y * 9.) * sin(d.z * 5.7 - d.x * 2.6 + y * 14.) + sin(d.x * 9. - d.z * 6. + y * 22.) * .4;
-  c = mix(c, vec3(1.), smoothstep(.35, 1.2, w) * smoothstep(.04, .3, y) * .75 * (1. - n));
+  c = mix(c, vec3(1.), smoothstep(.2, 1.3, w) * smoothstep(.04, .3, y) * .75 * (1. - n));
   float a = atan(d.z, d.x) * 9., b = pane(vec2(floor(a), 3.)), roof = .015 + .1 * b * b;
-  c = mix(c, mix(vec3(.30, .47, .70) * (.85 + .3 * b), vec3(.02, .04, .09), n), smoothstep(roof + .008, roof - .008, y));
+  c = mix(c, mix(vec3(.30, .47, .70) * (.85 + .3 * b), vec3(.02, .04, .09), n), smoothstep(roof + .03, roof - .03, y));
   return mix(c, mix(vec3(.34, .40, .46), vec3(.015, .03, .06), n), smoothstep(-.01, -.12, y));
 }`;
 // OPAQUE would pin the alpha to 1; the same program has to serve closed and open floors
@@ -41,7 +41,7 @@ const GLASS_OUT = /* glsl */ `
 {
   vec2 pn = vec2(vPan.x * 64., (1. - vPan.y) * 6. + uFloor * 6.), id = floor(pn), q = fract(pn), w = fwidth(pn);
   float h = pane(id), h2 = pane(id + 17.3);
-  vec3 N = normalize(inverseTransformDirection(normal, viewMatrix) + (vec3(h, h2, fract(h * 7.)) - .5) * .022);
+  vec3 N = normalize(inverseTransformDirection(normal, viewMatrix) + (vec3(h, h2, fract(h * 7.)) - .5) * .009);
   vec3 V = normalize(vW - cameraPosition), R = reflect(V, N);
   float f = pow(1. - clamp(dot(-V, N), 0., 1.), 3.);
   vec3 s = mirrored(normalize(R + vec3(0., .46, 0.)), uNight);
@@ -49,7 +49,7 @@ const GLASS_OUT = /* glsl */ `
   vec3 c = s * mix(tint, vec3(.8, .92, 1.), f * .7) * (.82 + .5 * f) + mix(vec3(0., .03, .13), vec3(0., .03, .06), uLobby) * (1. - uNight * .7);
   c *= .95 + .1 * h2;
   c *= mix(.74 + .52 * max(dot(normalize(N.xz), normalize(vec2(.9, .44))), 0.), 1., uNight);
-  c += vec3(1., .95, .85) * pow(max(dot(normalize(R + vec3(0., .3, 0.)), normalize(vec3(.75, .42, .5))), 0.), 260.) * (1.1 - uNight);
+  c += vec3(1., .95, .85) * pow(max(dot(normalize(R + vec3(0., .3, 0.)), normalize(vec3(.75, .42, .5))), 0.), 90.) * (.6 - uNight * .5);
   vec2 e = min(q, 1. - q), on = 1. - smoothstep(w * .4, w * 1.3 + .012, e);
   float line = max(on.x * (1. - smoothstep(.3, .7, w.x)), on.y * (1. - smoothstep(.3, .7, w.y)) * .8);
   c *= 1. - line * mix(.24, .5, uNight);

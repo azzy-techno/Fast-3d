@@ -10,7 +10,7 @@ import { BLOCK, groundMaterial, paintPark, paintPlot, seaMaterial, shore, X0, Z0
 import { beamGeometry, beamMaterial, benchGeometry, birdGeometry, birdMaterial, boatGeometry, carGeometry, lampGeometry, leafDepth, leafMaterial, leafTexture, movingDepth, palmGeometry, parkedMaterial, paths, personGeometry, propMaterial, shrubGeometry, streakGeometry, streakMaterial, treeGeometry } from "./props";
 import { PropBuilder } from "./build";
 
-export type CityDetail = { shadow: number; cube: number; ao: number; life: number; trees: number; cover: boolean };
+export type CityDetail = { shadow: number; cube: number; ao: number; life: number; trees: number };
 
 const STONE = [0xd8c6a6, 0xcbb48e, 0xe4dac8, 0xb79e7f, 0xc6b7a4, 0xe8e2d6, 0xa88d6f, 0xd2bfa0, 0xdcd3c4];
 const GLASS = [0x9fc0d2, 0x86a9ba, 0xb4c3ca, 0x7da0b4, 0xc2ae8c, 0x9db7b0];
@@ -58,6 +58,8 @@ export class City {
   constructor(
     private r: WebGLRenderer,
     private detail: CityDetail,
+    /** The canvas smooths its own edges: leaves may fade at theirs. */
+    private smooth: boolean,
   ) {}
 
   get shadow() {
@@ -222,7 +224,7 @@ export class City {
   }
 
   private green() {
-    const rnd = rng(5), D = this.detail, tex = leafTexture(), mat = leafMaterial(tex, D.cover), depth = leafDepth(tex);
+    const rnd = rng(5), D = this.detail, tex = leafTexture(), mat = leafMaterial(tex, this.smooth), depth = leafDepth(tex);
     const palms: Item[][] = [[], []], trees: Item[][] = [[], []], shrubs: Item[] = [], lamps: Item[] = [], benches: Item[] = [];
     const plotPalms: Item[] = [], plotShrubs: Item[] = [];
     const put = (l: Item[][], x: number, z: number, s = 1) => {

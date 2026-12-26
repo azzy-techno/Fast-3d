@@ -10,7 +10,9 @@ const PRESETS = {
       const pts = [[rnd(0, w), rnd(0, h)]];
       for (let i = 0; i < 5; i++) {
         const [x, y] = pts[pts.length - 1];
-        pts.push(i % 2 ? [x, y + rnd(-h / 3, h / 3)] : [x + rnd(w / 8, w / 3), y]);
+        // a trace that would leave the picture turns back into it
+        const to = y + rnd(-h / 3, h / 3);
+        pts.push(i % 2 ? [x, to < 0 || to > h ? 2 * y - to : to] : [x + rnd(w / 8, w / 3), y]);
       }
       return { pts, t: Math.random(), v: rnd(0.12, 0.3) };
     });
@@ -26,11 +28,22 @@ const PRESETS = {
           const seg = l.t * (l.pts.length - 1), i = Math.floor(seg), f = seg - i;
           const [x0, y0] = l.pts[i], [x1, y1] = l.pts[i + 1];
           const x = x0 + (x1 - x0) * f, y = y0 + (y1 - y0) * f;
-          const g = c.createRadialGradient(x, y, 0, x, y, 26);
-          g.addColorStop(0, col(0.9));
-          g.addColorStop(1, col(0));
-          c.fillStyle = g;
-          c.fillRect(x - 26, y - 26, 52, 52);
+          // a short charge on the trace with a small bright head
+          const d = Math.hypot(x1 - x0, y1 - y0) || 1, k = Math.min(1, 70 / (d * f || 1)), bx = x + (x0 - x) * k, by = y + (y0 - y) * k;
+          const g = c.createLinearGradient(bx, by, x, y);
+          g.addColorStop(0, col(0));
+          g.addColorStop(1, col(0.95));
+          c.strokeStyle = g;
+          c.lineWidth = 2;
+          c.beginPath();
+          c.moveTo(bx, by);
+          c.lineTo(x, y);
+          c.stroke();
+          c.lineWidth = 1;
+          c.fillStyle = col(1);
+          c.beginPath();
+          c.arc(x, y, 2.4, 0, TAU);
+          c.fill();
         }
       },
     };
@@ -233,7 +246,10 @@ export function ambient(canvas, kind) {
   const ctx = canvas.getContext("2d");
   const hex = getComputedStyle(canvas).getPropertyValue("--ac").trim() || "#35c8f5";
   const n = parseInt(hex.slice(1), 16);
-  const rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(",");
+  const ink = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  // on the light theme the same colour is drawn as ink: deeper, towards navy
+  const dark = ink.join(","), light = ink.map((v, i) => Math.round(v * 0.62 + [7, 16, 34][i] * 0.38)).join(",");
+  let rgb = dark;
   const col = (a) => `rgba(${rgb},${Math.max(0, Math.min(1, a)).toFixed(3)})`;
   let prog, w, h, raf = 0, last = 0, visible = false;
   const size = () => {
@@ -251,6 +267,7 @@ export function ambient(canvas, kind) {
     const dt = Math.max(0.001, Math.min(0.05, (t - last) / 1000 || 0.016));
     last = t;
     ctx.clearRect(0, 0, w, h);
+    rgb = document.documentElement.dataset.theme === "dark" ? dark : light;
     prog.draw(ctx, dt, col);
   };
   size();

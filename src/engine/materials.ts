@@ -216,8 +216,10 @@ void main() {
   vec3 fn = abs( n.x ) > abs( n.z ) ? vec3( sign( n.x ), 0.0, 0.0 ) : vec3( 0.0, 0.0, sign( n.z ) ), T = vec3( -fn.z, 0.0, fn.x );
   vec3 rd = vec3( dot( v, T ), v.y, max( -dot( v, fn ), 0.04 ) ); float x = dot( q, T ) + 40.0, y = q.y - 8.6; float fl = floor( y / 6.4 ); vec2 id = vec2( floor( x / 8.0 ), fl + dot( fn, vec3( 3.0, 0.0, 7.0 ) ) );
   float sun = fSun( vW, fn ), ao = fCityAO( q, fn ); vec3 r = reflect( v, n ); float c = clamp( -dot( v, n ), 0.0, 1.0 ), F = 0.2 + 0.8 * pow( 1.0 - c, 5.0 );
-  vec3 room = fRoom( vec2( x - floor( x / 8.0 ) * 8.0, y - fl * 6.4 ), rd, vec3( 8.0, 6.0, 9.0 ), id, 0.75 + 0.35 * uLamp );
-  vec3 env = fCube( r, 0.6 ) * mix( 0.8, 1.0, ao ); float g = max( dot( r, uSunDir ), 0.0 ); env += uSunCol * ( 30.0 * smoothstep( 0.9993, 0.9999, g ) + 1.1 * pow( g, 260.0 ) ) * sun;
+  vec3 px = fwidth( vW ); float e = max( px.x, max( px.y, px.z ) ), afar = smoothstep( 0.05, 0.26, e ); vec3 room = fRoom( vec2( x - floor( x / 8.0 ) * 8.0, y - fl * 6.4 ), rd, vec3( 8.0, 6.0, 9.0 ), id, 0.75 + 0.35 * uLamp, e );
+  // from afar a curtain wall reads as one sheet of sky, with only a hint of the rooms behind it
+  room = mix( room, vec3( 0.62, 0.6, 0.56 ) * ( 0.5 + 0.35 * dot( room, vec3( 0.33 ) ) ), 0.72 * afar ); F = mix( F, 1.0, 0.16 * afar );
+  vec3 env = fCube( r, 0.6 ) * mix( 0.8, 1.0, ao ); float g = max( dot( r, uSunDir ), 0.0 ); env += uSunCol * ( 9.0 * smoothstep( 0.9985, 0.9999, g ) + 1.1 * pow( g, 200.0 ) ) * sun;
   vec3 tint = vec3( 0.5, 0.68, 0.8 ); vec3 col = room * tint * ( 1.0 - F ) * mix( 0.75, 1.5, uLamp ) + env * mix( tint * 1.25, vec3( 1.0 ), 0.55 ) * F * 1.25 + tint * 0.03 * ( fSky( fn ) * ao + uSunCol * max( dot( fn, uSunDir ), 0.0 ) * sun ) * 0.3183;
   fOut( col, vW, 1.0 );
   ${TAIL}
@@ -231,7 +233,7 @@ const clearGlass = () => {
   const m = cityMaterial({
     vs: GVS,
     fs: /* glsl */ `varying vec3 vW, vN; void main() { vec3 n = normalize( vN ), v = normalize( vW - cameraPosition ); if ( dot( n, v ) > 0.0 ) n = -n; bool inside = cameraPosition.z < -0.3 && abs( cameraPosition.x ) < 20.0 && cameraPosition.y + uDrop < 59.0 && cameraPosition.z > -26.0; vec3 r = reflect( v, n ); float F = 0.045 + 0.955 * pow( 1.0 - clamp( -dot( v, n ), 0.0, 1.0 ), 5.0 );
-  vec3 e; if ( inside ) e = mix( vec3( 0.34, 0.31, 0.28 ), vec3( 1.2, 1.1, 0.95 ), smoothstep( 0.35, 0.8, r.y ) ); else { e = fCube( r, 0.8 ); float g = max( dot( r, uSunDir ), 0.0 ); e += uSunCol * 26.0 * smoothstep( 0.9993, 0.9999, g ) * fSun( vW, n ); }
+  vec3 e; if ( inside ) e = mix( vec3( 0.34, 0.31, 0.28 ), vec3( 1.2, 1.1, 0.95 ), smoothstep( 0.35, 0.8, r.y ) ); else { e = fCube( r, 0.8 ); float g = max( dot( r, uSunDir ), 0.0 ); e += uSunCol * 9.0 * smoothstep( 0.9985, 0.9999, g ) * fSun( vW, n ); }
   gl_FragColor = vec4( e * F, F + ( inside ? 0.04 : 0.13 ) ); ${TAIL} }`,
     transparent: true,
     depthWrite: false,

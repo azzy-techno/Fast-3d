@@ -2,8 +2,8 @@ import { MathUtils } from "three";
 
 /**
  * Virtual scroll: wheel, touch and keyboard all move one target position, and the camera follows it
- * through a critically damped spring. Nothing here depends on page scroll, so the pace is the same on
- * every device and a frantic wheel cannot fling the visitor past an exhibit.
+ * through a critically damped spring with a speed limit. Nothing here depends on page scroll, so the pace
+ * is the same on every device: one push leads to the next stop, however hard it was, and never past it.
  */
 export class ScrollInput {
   target = 0;
@@ -15,6 +15,10 @@ export class ScrollInput {
   /** Fired when the visitor keeps pushing past either end of the rail. */
   onOverscroll: (dir: 1 | -1) => void = () => {};
   enabled = true;
+  /** How far one push may lead from here: the next stop in that direction. */
+  reach: (x: number, dir: 1 | -1) => number = (x, dir) => x + dir * 900;
+  /** The fastest the camera may travel at a position, in px per second. */
+  pace: (x: number, target: number) => number = () => 900;
   /** Called on every deliberate wheel, touch or key press, before it is acted on. */
   onUser: (sure: boolean) => void = () => {};
   /** While true the visitor's input is reported but does not move them (an opening shot is playing). */
@@ -29,7 +33,8 @@ export class ScrollInput {
   private touchV = 0;
   private lastTouchT = 0;
   private fling = 0;
-  private stiffness = 6.2;
+  private stiffness = 5.6;
+  private limit = 0;
   private dispose: (() => void)[] = [];
 
   constructor(el: HTMLElement) {
@@ -39,7 +44,7 @@ export class ScrollInput {
       if (e.deltaMode === 1) d *= 32;
       else if (e.deltaMode === 2) d *= innerHeight;
       this.onUser(false);
-      this.push(MathUtils.clamp(d, -260, 260));
+      this.push(MathUtils.clamp(d, -160, 160));
     };
     const ts = (e: TouchEvent) => {
       if (!this.enabled || this.blocked(e.target) || e.touches.length !== 1) return;
@@ -57,14 +62,14 @@ export class ScrollInput {
       const dt = Math.max(1, now - this.lastTouchT);
       this.lastTouchT = now;
       if (Math.abs(dy) > 1) this.onUser(false);
-      this.touchV = MathUtils.lerp(this.touchV, (dy * 2.4) / dt, 0.5);
-      this.push(dy * 2.4);
+      this.touchV = MathUtils.lerp(this.touchV, (dy * 1.8) / dt, 0.5);
+      this.push(dy * 1.8);
       if (e.cancelable) e.preventDefault();
     };
     const te = () => {
       if (this.touchY === null) return;
       this.touchY = null;
-      if (performance.now() - this.lastTouchT < 80) this.fling = MathUtils.clamp(this.touchV, -2.2, 2.2);
+      if (performance.now() - this.lastTouchT < 80) this.fling = MathUtils.clamp(this.touchV, -1.5, 1.5);
     };
     const key = (e: KeyboardEvent) => {
       if (!this.enabled || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -117,9 +122,13 @@ export class ScrollInput {
     if (this.hold) return;
     this.rest = 0;
     if (Math.abs(d) > 1) this.heading = d > 0 ? 1 : -1;
+    // a push the other way turns round from here, instead of finishing the move first
+    if (Math.abs(d) > 4 && (this.target - this.x) * d < 0) this.target = this.x;
     const before = this.target;
-    // Never let the target run far ahead of the camera: scrolling stays readable.
-    this.target = MathUtils.clamp(this.target + d, Math.max(0, this.x - 1500), Math.min(this.max, this.x + 1500));
+    const to = this.target + d;
+    // one stop at a time: what lies beyond waits until the camera has got there
+    const bound = d > 0 ? Math.min(to, Math.max(this.target, this.reach(this.x, 1))) : Math.max(to, Math.min(this.target, this.reach(this.x, -1)));
+    this.target = MathUtils.clamp(bound, 0, this.max);
     if (this.target === before && Math.abs(d) > 0) {
       const atEnd = this.target >= this.max - 1 && d > 0;
       const atStart = this.target <= 1 && d < 0;
@@ -139,6 +148,7 @@ export class ScrollInput {
     this.max = Math.max(1, max);
     this.x = this.target = MathUtils.clamp(at, 0, this.max);
     this.v = 0;
+    this.limit = 0;
     this.over = 0;
     this.fling = 0;
   }
@@ -166,13 +176,14 @@ export class ScrollInput {
       this.fling *= Math.exp(-dt * 3.2);
       if (Math.abs(this.fling) < 0.02) this.fling = 0;
     }
-    const far = Math.abs(this.target - this.x) > 1600;
-    const w = far ? this.stiffness * 0.75 : this.stiffness;
+    const w = this.stiffness;
+    const want = this.pace(this.x, this.target);
+    this.limit = this.limit ? MathUtils.damp(this.limit, want, 9, dt) : want;
     let remaining = Math.min(dt, 0.1);
     while (remaining > 0) {
       const h = Math.min(remaining, 1 / 120);
       const a = w * w * (this.target - this.x) - 2 * w * this.v;
-      this.v += a * h;
+      this.v = MathUtils.clamp(this.v + a * h, -this.limit, this.limit);
       this.x += this.v * h;
       remaining -= h;
     }

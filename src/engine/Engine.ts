@@ -75,7 +75,8 @@ export class Engine {
   private prLocked = false;
   private steady = 0;
   private savedPr = 0;
-  private trimmed = false;
+  /** What each zone has had to give up so far: 1 contact shadows, 2 canvas pixels too. */
+  private trims = { out: 0, in: 0 };
   /** Set when the device cannot hold frame rate: scenes drop optional background life. */
   lean = false;
   private wanted: SceneId = "arrival";
@@ -98,7 +99,7 @@ export class Engine {
     const coarse = matchMedia("(pointer: coarse)").matches;
     const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
     this.lowTier = coarse || mem <= 4;
-    this.renderer = new WebGLRenderer({ canvas, antialias: this.lowTier && devicePixelRatio < 2, powerPreference: "high-performance", alpha: false, stencil: false });
+    this.renderer = new WebGLRenderer({ canvas, antialias: this.lowTier, powerPreference: "high-performance", alpha: false, stencil: false });
     this.renderer.outputColorSpace = SRGBColorSpace;
     this.renderer.toneMapping = CustomToneMapping;
     this.renderer.toneMappingExposure = 1.0;
@@ -110,7 +111,7 @@ export class Engine {
     if (this.level.moving) this.moving = new SunMap(this.level.moving, this.level.moving).clear(this.renderer);
     this.near = new SunMap(this.level.near, this.level.near);
     useShadows(this.renderer, null, null, null);
-    this.city = new City(this.renderer, this.level.city);
+    this.city = new City(this.renderer, this.level.city, !this.post && !!this.renderer.getContext().getContextAttributes()?.antialias);
     this.backdrop = new Backdrop(this.level.view);
     this.prMax = Math.min(devicePixelRatio || 1, this.level.prMax);
     this.prMin = this.level.prMin;
@@ -118,6 +119,17 @@ export class Engine {
     this.pr = this.startPr();
     this.input = new ScrollInput(stage);
     this.input.onStep = (d) => this.step(d);
+    this.input.reach = (x, dir) => {
+      const rail = this.current?.rail;
+      return rail ? rail.centers[rail.nextStop(x + dir * 90, dir)] : x;
+    };
+    this.input.pace = (x, target) => {
+      const rail = this.current?.rail;
+      if (!rail) return 900;
+      // called to a stop several legs away, the camera goes there briskly rather than touring the rest
+      const legs = Math.abs(rail.nearest(target) - rail.nearest(x));
+      return rail.pace(x) * Math.min(3, 1 + Math.max(0, legs - 1) * 0.6);
+    };
     this.input.onUser = (sure) => {
       autoplay.value = false;
       this.current?.onUser(sure);
@@ -206,10 +218,11 @@ export class Engine {
     this.current?.exit();
     const zone = this.zone;
     this.current = s;
-    if (this.zone !== zone && !this.prLocked) {
+    if (this.zone !== zone) {
       // behind closed doors, so the change is never seen
       this.pr = this.startPr();
       this.savedPr = this.pr;
+      this.prLocked = false; // what held the street back says nothing about a room
       this.trial = null;
       this.slowFor = this.fastFor = 0;
       this.ema = 16;
@@ -240,9 +253,9 @@ export class Engine {
   }
   private startPr() {
     const out = this.zone === "out";
-    const saved = Number(remember.get(`fast.pr${this.quality}.${this.zone}`));
+    const saved = Number(remember.get(`fast.px${this.quality}.${this.zone}`));
     // integrated graphics: better to begin a touch soft and smooth than sharp and stuttering
-    return MathUtils.clamp(saved || this.level.prStart * (this.quality !== 1 ? 1 : out ? 0.74 : 0.88), this.prMin, this.prMax);
+    return MathUtils.clamp(saved || this.level.prStart * (this.quality === 1 && out ? 0.72 : 1), this.prMin, this.prMax);
   }
 
   /** Sun, sky, city and shadows for the scene about to be shown. */
@@ -263,7 +276,10 @@ export class Engine {
       s.root.add(this.backdrop.mesh);
       this.city.group.visible = false;
     }
-    if (this.post) this.post.grade = s.grade;
+    if (this.post) {
+      this.post.grade = s.grade;
+      this.post.forget();
+    }
   }
 
   /**
@@ -486,9 +502,13 @@ export class Engine {
     const r = this.stage.getBoundingClientRect();
     this.w = Math.max(1, Math.round(r.width));
     this.h = Math.max(1, Math.round(r.height));
-    this.renderer.setPixelRatio(this.pr);
+    // with the camera pipeline the canvas keeps its size: only the scene behind it is drawn finer or coarser
+    const trim = this.trims[this.zone];
+    if (this.post) this.post.contact = trim < 1;
+    const shown = this.post ? Math.min(devicePixelRatio || 1, this.level.out[this.zone === "out" ? 0 : 1]) * (trim < 2 ? 1 : 0.8) : this.pr;
+    this.renderer.setPixelRatio(shown);
     this.renderer.setSize(this.w, this.h, false);
-    this.post?.setSize(this.w * this.pr, this.h * this.pr);
+    this.post?.setSize(this.w * this.pr, this.h * this.pr, this.w * shown, this.h * shown);
     this.mirror?.setSize(this.w * this.pr * this.level.mirror, this.h * this.pr * this.level.mirror);
     this.camera.aspect = this.w / this.h;
     this.camera.updateProjectionMatrix();
@@ -658,33 +678,44 @@ export class Engine {
     this.steady = this.trial || this.slowFor > 0 ? 0 : this.steady + dt;
     if (this.steady > 6 && this.savedPr !== this.pr) {
       this.savedPr = this.pr;
-      remember.set(`fast.pr${this.quality}.${this.zone}`, this.pr.toFixed(3));
+      remember.set(`fast.px${this.quality}.${this.zone}`, this.pr.toFixed(3));
     }
     if (this.trial) {
-      // judge the last resolution cut: if frame time did not improve, the device is CPU-bound, so give
-      // the pixels back and shed background life instead
+      // Judge a run of cuts only once enough pixels are gone: a display shows a frame every 16 ms or every
+      // 33, so small savings change nothing until together they fit. If frame time still did not improve,
+      // shed background life; and where pixels show (no camera pipeline to fill them in), give them back.
       this.trial.t += dt;
-      if (this.trial.t > 1.6) {
-        if (this.ema > this.trial.before * 0.95) {
-          this.pr = this.trial.pr;
-          this.prLocked = true;
-          this.lean = true;
+      if (this.ema < 19) this.trial = null;
+      else if (this.trial.t > 1.3) {
+        const next = Math.max(this.prMin, this.pr * 0.88);
+        if (this.ema > this.trial.before * 0.95 && next >= this.pr - 0.01) {
+          if (this.pr < this.trial.pr * 0.84) {
+            this.lean = true;
+            if (!this.post) {
+              this.pr = this.trial.pr;
+              this.prLocked = true;
+              this.resize();
+            }
+          }
+          this.trial = null;
+        } else if (next < this.pr - 0.01) {
+          this.pr = next;
+          this.trial.t = 0;
           this.resize();
-        }
-        this.trial = null;
+        } else this.trial = null;
         this.slowFor = 0;
       }
     } else if (this.slowFor > 1.2 && this.pr > this.prMin + 0.01 && !this.prLocked) {
-      this.trial = { before: this.ema, pr: this.pr, t: 0 };
       // far from the goal: a big step; close to it: a small one
+      this.trial = { before: this.ema, pr: this.pr, t: 0 };
       this.pr = Math.max(this.prMin, this.pr * (this.ema > 30 ? 0.76 : 0.88));
       this.slowFor = 0;
       this.resize();
-    } else if (this.slowFor > 2 && !this.trimmed && this.post) {
-      // resolution is spent: give up edge smoothing and contact shadows before anything visible
-      this.trimmed = true;
+    } else if (this.slowFor > 2 && this.trims[this.zone] < 2 && this.post) {
+      // resolution is spent: give up contact shadows first, then a little of the canvas
+      this.trims[this.zone]++;
       this.slowFor = 0;
-      this.post.setLevel({ ...this.post.level, samples: 0, ao: 0, lens: false });
+      this.resize();
     } else if (this.slowFor > 2.5 && !this.lean) {
       this.lean = true;
     } else if (this.fastFor > 5 && this.pr < this.prMax - 0.01) {

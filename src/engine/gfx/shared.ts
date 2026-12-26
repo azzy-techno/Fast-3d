@@ -91,6 +91,13 @@ vec2 fHash2( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * vec3( 0.1031, 0.1030, 0.
 float fNoise( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
   return mix( mix( fHash( i ), fHash( i + vec2( 1, 0 ) ), f.x ), mix( fHash( i + vec2( 0, 1 ) ), fHash( i + vec2( 1, 1 ) ), f.x ), f.y ); }
 
+// Edges and repeating patterns averaged over the width w that one pixel covers. Anything finer than a pixel
+// then settles to its mean, where a hard step would sparkle as soon as the camera moves.
+float fEdge( float a, float x, float w ) { return clamp( ( x - a ) / w + 0.5, 0.0, 1.0 ); }
+float fBox( float x, float h, float w ) { return clamp( ( min( x + 0.5 * w, h ) - max( x - 0.5 * w, -h ) ) / w, 0.0, 1.0 ); }
+float fSum( float x, float a, float b ) { return floor( x ) * ( b - a ) + clamp( fract( x ) - a, 0.0, b - a ); }
+float fBand( float x, float a, float b, float w ) { w = max( w, 1e-3 ); return ( fSum( x + 0.5 * w, a, b ) - fSum( x - 0.5 * w, a, b ) ) / w; }
+
 float fPcf( highp sampler2DShadow s, vec3 c, vec2 r ) {
   float v = texture( s, c ) * 2.0;
   v += texture( s, c + vec3( r.x, r.y * 0.35, 0.0 ) ) + texture( s, c + vec3( -r.x * 0.35, r.y, 0.0 ) );
@@ -142,6 +149,7 @@ vec3 fFog( vec3 c, vec3 wp ) {
   vec3 d = wp - cameraPosition; float L = length( d );
   float h = max( ( wp.y + cameraPosition.y ) * 0.5 + uDrop, 0.0 );
   float k = ( 1.0 - exp( -pow( L * uFogK.x, 1.3 ) ) ) * mix( 1.0, exp( -h * uFogK.y ), 0.7 ) * uFogK.z;
+  k = mix( k, 1.0, smoothstep( 900.0, 3300.0, L ) ); // where sea and sky meet there is no edge, only haze
   return mix( c, fAir( d / L ), clamp( k, 0.0, 1.0 ) );
 }
 #endif

@@ -91,10 +91,6 @@ html[lang="ar"] {
   --ac-ink: var(--ac);
   --on-deep-2: #a9b8d2;
 }
-/* the 3D and ambient canvases are drawn light-on-dark; in the light theme they are flipped to dark-on-light */
-html:not([data-theme="dark"]) .amb {
-  filter: invert(1) hue-rotate(180deg) contrast(1.22) saturate(1.12);
-}
 html:not([data-theme="dark"]) .amb {
   opacity: 0.5;
 }
@@ -1323,6 +1319,12 @@ html[lang="ar"] .rule {
   border-top: 1px solid color-mix(in srgb, var(--on-deep) 10%, transparent);
   color: var(--on-deep-3);
   font-size: 0.85rem;
+}
+/* the last line stays clear of the round buttons in the corner */
+@media (min-width: 761px) {
+  .ftr-bot {
+    padding-inline-end: 64px;
+  }
 }
 
 /* ------------------------------------------------------------------ floats */

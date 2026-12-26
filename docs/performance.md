@@ -40,6 +40,44 @@ Same laptop and graphics (Intel UHD), 1440 × 900, one run on its own with `requ
 - Shader checks used to stop the page until the graphics card had finished the new floor's light (279 ms on the way to
   Level 01). The engine now polls a fence between frames; the worst gap in ten rides is 85 ms.
 
+## After the calmer scroll and steadier picture (26 December 2026, evening build)
+
+Thin, bright, distant detail (window lines, gold fins, lit rooms, road paint) used to be drawn sharper than the screen
+could show, so it sparkled with every movement of the camera. Three things changed:
+
+- Patterns drawn in code are averaged over the width of a pixel instead of being switched on or off.
+- The camera pipeline gathers each picture over several frames (sub-pixel jitter, depth reprojection, colour clipping)
+  and draws the scene at a lower resolution than the canvas. This replaces multisampling and the old sharpening pass.
+- Phones, which have no camera pipeline, use the browser's own multisampling.
+
+Share of pixels that jump from frame to frame (`gfx=1`, scripted camera, live version against this one, same places):
+
+| | Before | After |
+| --- | --- | --- |
+| Tower from the side | 42 % | 14 % |
+| Close to the tower | 47 % | 19 % |
+| Waiting in front of the tower | 0.7 % | 0.4 % |
+
+What is left while flying is mostly real movement.
+
+Scrolling: one flick from the drone view to the entrance took 1.3 s at up to 519 m/s; it now takes 4.7 s at up to 49 m/s.
+One push of the wheel or finger reaches the next stop and no further.
+
+Speed, both builds on mains power one after the other, 1440 × 900, Intel UHD, `requestAnimationFrame` deltas:
+
+| Frames per second | Before | After |
+| --- | --- | --- |
+| Opening flight | 44 – 53 | 62 – 64 |
+| Hover, descent, entrance | 49 – 72 | 59 – 81 |
+| Lift rides | 83 – 87 | 86 – 89 |
+| Floors, stop to stop | 67 – 73 | 63 – 71 |
+
+On battery the same laptop runs at roughly 40 – 60 in both builds.
+
+**Pauses.** Among some twenty flights, one on battery stopped for 7.8 s and one of the older build for 1.2 s. In a third
+walk no frames arrived for 4 s. A 1.3 s stop fell on the second the charger was plugged in. Nine traced flights (six of
+this build, three of the older one) showed none, so the cause of the first three is still not known; both builds have it.
+
 ## Conditions
 
 | | |
@@ -123,8 +161,8 @@ is not 60 fps there, and I did not have a physical phone to settle what a mid-ra
   stops, so pacing is the same on a wheel, trackpad, touch screen and keyboard, and the 8,100 px
   (arrival) and 27,000 px (Electrical) scroll distances of the old build are gone.
 - **Adaptive resolution.** The engine lowers the pixel ratio when frames run long, checks whether that
-  helped, and if it did not (the device is CPU-bound) gives the pixels back and drops pedestrians
-  instead. If the device still struggles, the visitor is offered the quick overview.
+  helped, and if it did not (the device is CPU-bound) drops pedestrians instead; where no camera pipeline
+  fills the pixels in (phones) it also gives them back. If the device still struggles, the visitor is offered the quick overview.
 
 ### Tried and dropped
 
@@ -134,7 +172,7 @@ main thread stretched the first lift ride from 2.7 s to 5.4 s.
 
 ## Functional test
 
-`npm test` drives the production build through its real controls: **56 checks, all passing** on the
+`npm test` drives the production build through its real controls: **57 checks, all passing** on the
 26 December build. Parts can run side by side (`node tools/test.mjs walk`, `film`, `rides`, `roof`, `lite`, `phone`).
 It covers the opening flight and its skip button, the hands-free tour with a stand-in voice, part names, the street-to-reception walk, the lift selector, keyboard control, the About
 viewer, the services menu, contact, Arabic and right-to-left layout, ten consecutive lift rides,

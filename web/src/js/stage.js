@@ -291,7 +291,7 @@ export function makeStage(canvas, { reduced = false, reflections = true } = {}) 
       depthWrite: false,
       uniforms: { uInkColor: u.uInkColor, uR: { value: r }, uNight: u.uNight, uDraw: u.uDraw },
       vertexShader: "varying vec2 vP;void main(){vP=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-      fragmentShader: "varying vec2 vP;uniform vec3 uInkColor;uniform float uR,uNight,uDraw;void main(){float d=length(vP)/uR;float a=(1.-smoothstep(.9,2.5,d))*mix(.26,.3,uNight)*smoothstep(-.2,1.,uDraw);if(d>1.1&&d<1.3)a*=1.9;gl_FragColor=vec4(uInkColor,a);\n#include <colorspace_fragment>\n}",
+      fragmentShader: "varying vec2 vP;uniform vec3 uInkColor;uniform float uR,uNight,uDraw;void main(){float d=length(vP)/uR;float a=(1.-smoothstep(.7,2.1,d))*mix(.2,.26,uNight)*smoothstep(-.2,1.,uDraw);if(d>1.1&&d<1.3)a*=1.7;gl_FragColor=vec4(uInkColor,a);\n#include <colorspace_fragment>\n}",
     });
     const o = new THREE.LineSegments(g, m);
     o.position.y = -0.004;

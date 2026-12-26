@@ -4,6 +4,7 @@ import {
   DepthTexture,
   HalfFloatType,
   LinearFilter,
+  Matrix4,
   NearestFilter,
   PerspectiveCamera,
   RGBAFormat,
@@ -22,7 +23,7 @@ import {
 import { Pass } from "./pass";
 import { BLACK, TONE, U, WHITE } from "./shared";
 
-export type PostLevel = { samples: number; packed?: boolean; bloom: boolean; ao: number; shafts: boolean; lens: boolean; sharpen: number };
+export type PostLevel = { packed?: boolean; /** Gather from five neighbours instead of nine. */ light?: boolean; bloom: boolean; ao: number; shafts: boolean; lens: boolean };
 export type Grade = { exposure: number; lift: Color; gain: Color; saturation: number; contrast: number; vignette: number; bloom: number; shafts: number };
 export const makeGrade = (g: Partial<Grade> = {}): Grade => ({
   exposure: 1,
@@ -116,9 +117,57 @@ void main() {
   o = vec4( c / w, 1.0 );
 }`;
 
+// Every frame is drawn a fraction of a pixel aside from the last, and this pass gathers them into one steady
+// picture at the size of the canvas: each point looks up where it was a frame ago and keeps what it had
+// there, as long as that still fits what stands around it now. Thin lines and glints come out whole instead
+// of flickering, and the scene itself can be drawn with fewer pixels than are shown.
+const GATHER = /* glsl */ `
+uniform sampler2D t, tHist, tDepth, tAO; uniform vec2 uIn, uOut, uJit; uniform mat4 uRe; uniform float uKeep, uAoOn;
+vec3 enc( vec3 c ) { c = c / ( 1.0 + max( c.r, max( c.g, c.b ) ) ); return vec3( dot( c, vec3( 0.25, 0.5, 0.25 ) ), 0.5 * ( c.r - c.b ), dot( c, vec3( -0.25, 0.5, -0.25 ) ) ); }
+vec3 dec( vec3 y ) { float q = y.x - y.z; vec3 c = max( vec3( q + y.y, y.x + y.z, q - y.y ), 0.0 ); return c / max( 1.0 - max( c.r, max( c.g, c.b ) ), 0.01 ); }
+void main() {
+  vec2 q = vUv * uIn + uJit; ivec2 c0 = ivec2( floor( q ) ), hi = ivec2( uIn ) - 1, dp = c0;
+  float ratio = uOut.x / uIn.x, ks = 1.9 * ratio * ratio, ws = 0.0, near = 0.0, dz = 2.0;
+  float ao = uAoOn > 0.5 ? texture( tAO, ( vec2( c0 ) + 0.5 ) / uIn ).r : 1.0;
+  vec3 sum = vec3( 0.0 ), m1 = vec3( 0.0 ), m2 = vec3( 0.0 );
+  for ( int y = -1; y < 2; y ++ ) for ( int x = -1; x < 2; x ++ ) {
+    #ifdef LIGHT
+      if ( x * y != 0 ) continue;
+    #endif
+    ivec2 s = clamp( c0 + ivec2( x, y ), ivec2( 0 ), hi ); vec3 l = min( texelFetch( t, s, 0 ).rgb, vec3( 60.0 ) );
+    l *= mix( ao, 1.0, smoothstep( 1.2, 3.5, dot( l, vec3( 0.3, 0.6, 0.1 ) ) ) );
+    vec3 c = enc( l ); vec2 d = vec2( c0 + ivec2( x, y ) ) + 0.5 - q; float w = exp( -ks * dot( d, d ) );
+    sum += c * w; ws += w; near = max( near, w ); m1 += c; m2 += c * c;
+    #ifndef LIGHT
+      if ( ( x + y ) % 2 == 0 )
+    #endif
+    { float z = texelFetch( tDepth, s, 0 ).r; if ( z < dz ) { dz = z; dp = s; } }
+  }
+  vec3 cur = sum / max( ws, 1e-5 );
+  vec2 now = ( vec2( dp ) + 0.5 - uJit ) / uIn; vec4 was = uRe * vec4( now * 2.0 - 1.0, dz * 2.0 - 1.0, 1.0 );
+  vec2 mv = now - ( was.xy / was.w * 0.5 + 0.5 ), h = vUv - mv;
+  float have = 0.0; vec3 old = cur;
+  if ( uKeep > 0.5 && was.w > 0.0 && all( greaterThan( h, vec2( 0.0 ) ) ) && all( lessThan( h, vec2( 1.0 ) ) ) ) {
+    // Catmull-Rom in five taps: a history that is resampled every frame must not go soft
+    vec2 p = h * uOut, b = floor( p - 0.5 ) + 0.5, f = p - b, f2 = f * f;
+    vec2 w0 = f * ( f - 0.5 * ( f2 + 1.0 ) ), w3 = 0.5 * ( f2 * f - f2 ), w1 = 1.5 * f2 * f - 2.5 * f2 + 1.0, w2 = 1.0 - w0 - w1 - w3, w12 = w1 + w2;
+    vec2 a = ( b - 1.0 ) / uOut, m = ( b + w2 / w12 ) / uOut, z = ( b + 2.0 ) / uOut;
+    vec4 mid = texture( tHist, m ); vec3 r = enc( mid.rgb ) * w12.x * w12.y; float k = w12.x * w12.y;
+    r += enc( texture( tHist, vec2( m.x, a.y ) ).rgb ) * w12.x * w0.y; k += w12.x * w0.y;
+    r += enc( texture( tHist, vec2( m.x, z.y ) ).rgb ) * w12.x * w3.y; k += w12.x * w3.y;
+    r += enc( texture( tHist, vec2( a.x, m.y ) ).rgb ) * w0.x * w12.y; k += w0.x * w12.y;
+    r += enc( texture( tHist, vec2( z.x, m.y ) ).rgb ) * w3.x * w12.y; k += w3.x * w12.y;
+    old = r / k; have = mid.a;
+    float sp = length( mv * uOut ); vec3 mean = m1 / TAPS, dev = sqrt( max( m2 / TAPS - mean * mean, 0.0 ) ) * mix( 1.9, 1.15, clamp( sp * 0.5, 0.0, 1.0 ) ) + 0.002;
+    vec3 off = old - mean, u = abs( off / dev ); float over = max( u.x, max( u.y, u.z ) ); if ( over > 1.0 ) { old = mean + off / over; have = min( have, 8.0 ); }
+    have = min( have, mix( 14.0, 9.0, clamp( sp * 0.25, 0.0, 1.0 ) ) );
+  }
+  float w = max( near, 0.02 ); o = vec4( dec( ( old * have + cur * w ) / ( have + w ) ), have + w );
+}`;
+
 const FINAL = /* glsl */ `
 ${TONE}
-uniform sampler2D t, tBloom, tAO, tShaft; uniform vec2 uPx; uniform float uTime, uExposure, uSat, uCon, uVig, uBloom, uShaft, uSharp, uAoOn, uFade; uniform vec3 uLift, uGain;
+uniform sampler2D t, tBloom, tShaft; uniform float uTime, uExposure, uSat, uCon, uVig, uBloom, uShaft, uCrisp; uniform vec2 uPx; uniform vec3 uLift, uGain;
 uniform vec4 uFlare; uniform vec3 uFlareCol; uniform float uAsp;
 float hash( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
 vec3 at( vec2 uv ) { return texture( t, uv ).rgb; }
@@ -128,12 +177,11 @@ void main() {
   #ifdef LENS
     vec2 ca = c * r2 * 0.0022; col.r = at( vUv + ca ).r; col.b = at( vUv - ca ).b;
   #endif
-  if ( uSharp > 0.0 ) {
+  { // give edges back what gathering softened, never brighter or darker than what already stands beside them
     vec3 n = fastTone( at( vUv + vec2( 0, uPx.y ) ) ), s = fastTone( at( vUv - vec2( 0, uPx.y ) ) ), e = fastTone( at( vUv + vec2( uPx.x, 0 ) ) ), w = fastTone( at( vUv - vec2( uPx.x, 0 ) ) );
     vec3 m = fastTone( col ), lo = min( m, min( min( n, s ), min( e, w ) ) ), hi = max( m, max( max( n, s ), max( e, w ) ) );
-    vec3 k = clamp( m + ( m * 4.0 - n - s - e - w ) * uSharp, lo * 0.92, hi * 1.06 ) / max( m, vec3( 1e-3 ) ); col *= clamp( k, 0.6, 1.7 );
+    col *= clamp( clamp( m + ( m * 4.0 - n - s - e - w ) * uCrisp, lo, hi ) / max( m, vec3( 1e-3 ) ), 0.5, 2.0 );
   }
-  if ( uAoOn > 0.5 ) { float ao = texture( tAO, vUv ).r; float l = dot( col, vec3( 0.3, 0.6, 0.1 ) ); col *= mix( ao, 1.0, smoothstep( 1.2, 3.5, l ) ); }
   vec3 b = texture( tBloom, vUv ).rgb; col += b * uBloom;
   col += texture( tShaft, vUv ).rgb * uShaft;
   #ifdef LENS
@@ -149,15 +197,32 @@ void main() {
   float l = dot( col, vec3( 0.2126, 0.7152, 0.0722 ) ); col = max( mix( vec3( l ), col, uSat ), 0.0 );
   col = fastTone( 0.34 * pow( col / 0.34, vec3( uCon ) ) );
   col = mix( col * 12.92, 1.055 * pow( max( col, vec3( 1e-6 ) ), vec3( 1.0 / 2.4 ) ) - 0.055, step( 0.0031308, col ) );
-  float g = hash( gl_FragCoord.xy + fract( uTime ) * 911.0 ) - 0.5; col += g * ( 0.014 + 0.018 * clamp( 1.0 - l, 0.0, 1.0 ) * step( 0.5, uFade ) );
+  float g = hash( gl_FragCoord.xy + fract( uTime ) * 911.0 ) - 0.5; col += g * 0.008; // just enough to keep soft skies free of bands
   o = vec4( col, 1.0 );
 }`;
 
 const LEVELS = 6;
+/** Where in the pixel each frame samples: sixteen points that fill it evenly in any order they are cut off. */
+const halton = (i: number, b: number) => {
+  let f = 1, r = 0;
+  for (; i > 0; i = Math.floor(i / b)) (f /= b), (r += f * (i % b));
+  return r;
+};
+const JITTER = Array.from({ length: 16 }, (_, i) => [halton(i + 1, 2) - 0.5, halton(i + 1, 3) - 0.5]);
 
-/** HDR picture -> contact shadows, bloom, sun shafts, lens, film curve -> screen. */
+/** HDR picture -> contact shadows, gathering over time, bloom, sun shafts, lens, film curve -> screen. */
 export class Post {
   rt!: WebGLRenderTarget;
+  /** The gathered picture, this frame's and the last one's. */
+  private hist: WebGLRenderTarget[] = [];
+  private keep = false;
+  private n = 0;
+  private jit = new Vector2();
+  private vp = new Matrix4();
+  private vpWas = new Matrix4();
+  private eyeWas = new Vector3();
+  private gather!: Pass;
+  private gatherU = { t: { value: null }, tHist: { value: BLACK }, tDepth: { value: null }, tAO: { value: WHITE }, uIn: { value: new Vector2() }, uOut: { value: new Vector2() }, uJit: { value: this.jit }, uRe: { value: new Matrix4() }, uKeep: { value: 0 }, uAoOn: { value: 0 } };
   private mips: WebGLRenderTarget[] = [];
   private aoA: WebGLRenderTarget | null = null;
   private aoB: WebGLRenderTarget | null = null;
@@ -175,8 +240,12 @@ export class Post {
   private final!: Pass;
   private w = 0;
   private h = 0;
+  private W = 0;
+  private H = 0;
   private flare = 0;
   private sunNdc = new Vector3();
+  /** Contact shadows can be dropped on a struggling machine. */
+  contact = true;
   grade: Grade = makeGrade();
   /** Extra exposure used by transitions (arriving on a floor, stepping into the sun). */
   pulse = 1;
@@ -190,54 +259,66 @@ export class Post {
     this.build();
   }
 
-  setLevel(l: PostLevel) {
-    this.level = l;
-    const { w, h } = this;
-    this.build();
-    this.w = this.h = 0;
-    this.setSize(w, h);
+  /** The next frame has nothing to do with the last one (another scene, a cut). */
+  forget() {
+    this.keep = false;
   }
 
   private build() {
     const f = (v: unknown) => ({ value: v });
+    this.gather = new Pass(GATHER, this.gatherU, this.level.light ? { LIGHT: "", TAPS: "5.0" } : { TAPS: "9.0" });
     this.final = new Pass(
       FINAL,
-      { t: f(null), tBloom: f(BLACK), tAO: f(WHITE), tShaft: f(BLACK), uPx: f(new Vector2()), uTime: U.uTime, uExposure: f(1), uSat: f(1), uCon: f(1), uVig: f(0.3), uBloom: f(0), uShaft: f(0), uSharp: f(0), uAoOn: f(0), uFade: f(1), uLift: f(new Color()), uGain: f(new Color()), uFlare: f(new Vector4()), uFlareCol: f(new Color()), uAsp: f(1) },
+      { t: f(null), tBloom: f(BLACK), tShaft: f(BLACK), uTime: U.uTime, uExposure: f(1), uSat: f(1), uCon: f(1), uVig: f(0.3), uBloom: f(0), uShaft: f(0), uCrisp: f(0), uPx: f(new Vector2()), uLift: f(new Color()), uGain: f(new Color()), uFlare: f(new Vector4()), uFlareCol: f(new Color()), uAsp: f(1) },
       this.level.lens ? { LENS: "" } : {},
     );
     this.ao = this.level.ao ? new Pass(AO, { tDepth: this.depth, uProj: this.proj, uNF: this.nf, uPx: f(new Vector2()), uRadius: f(0.55) }, { TAPS: this.level.ao }) : null;
   }
 
-  setSize(w: number, h: number) {
-    w = Math.max(8, Math.round(w));
-    h = Math.max(8, Math.round(h));
-    if (w === this.w && h === this.h) return;
+  /** Pixels the scene is drawn with, and pixels of the canvas it is shown on. */
+  setSize(w: number, h: number, W: number, H: number) {
+    [w, h, W, H] = [w, h, W, H].map((v) => Math.max(8, Math.round(v)));
+    const scene = w !== this.w || h !== this.h;
+    const shown = W !== this.W || H !== this.H;
+    if (scene) this.sizeScene(w, h);
+    if (shown) this.sizeShown(W, H);
+  }
+
+  private sizeShown(w: number, h: number) {
+    this.W = w;
+    this.H = h;
+    this.keep = false;
+    for (const m of this.hist) m.dispose();
+    this.hist = [0, 1].map(() => new WebGLRenderTarget(w, h, { type: HalfFloatType, format: RGBAFormat, depthBuffer: false }));
+  }
+
+  private sizeScene(w: number, h: number) {
     this.w = w;
     this.h = h;
-    this.dispose();
+    this.rt?.depthTexture?.dispose();
+    this.rt?.dispose();
+    for (const m of [...this.mips, this.aoA, this.aoB, this.shA, this.shB]) m?.dispose();
     // 11-11-10 bit floats halve the memory traffic, which is what integrated graphics run out of first
     const type = this.level.packed ? UnsignedInt101111Type : HalfFloatType;
     const format = this.level.packed ? RGBFormat : RGBAFormat;
     const depthTexture = new DepthTexture(w, h, UnsignedIntType);
     depthTexture.minFilter = depthTexture.magFilter = NearestFilter;
-    this.rt = new WebGLRenderTarget(w, h, { type, format, minFilter: LinearFilter, magFilter: LinearFilter, samples: this.level.samples, depthTexture, stencilBuffer: false });
-    const mk = (d: number, o: object = {}) => new WebGLRenderTarget(Math.max(2, w >> d), Math.max(2, h >> d), { type, format, depthBuffer: false, ...o });
-    if (this.level.bloom) this.mips = Array.from({ length: LEVELS }, (_, i) => mk(i + 1));
-    if (this.level.ao) {
-      this.aoA = mk(1, { type: UnsignedByteType, format: RedFormat });
-      this.aoB = mk(1, { type: UnsignedByteType, format: RedFormat });
-    }
-    if (this.level.shafts) {
-      this.shA = mk(2);
-      this.shB = mk(2);
-    }
+    this.rt = new WebGLRenderTarget(w, h, { type, format, minFilter: LinearFilter, magFilter: LinearFilter, depthTexture, stencilBuffer: false });
+    const half = () => (this.level.ao ? new WebGLRenderTarget(Math.max(2, w >> 1), Math.max(2, h >> 1), { type: UnsignedByteType, format: RedFormat, depthBuffer: false }) : null);
+    this.aoA = half();
+    this.aoB = half();
+    const mk = (d: number) => new WebGLRenderTarget(Math.max(2, w >> d), Math.max(2, h >> d), { type, format, depthBuffer: false });
+    this.mips = this.level.bloom ? Array.from({ length: LEVELS }, (_, i) => mk(i + 1)) : [];
+    this.shA = this.level.shafts ? mk(2) : null;
+    this.shB = this.level.shafts ? mk(2) : null;
   }
 
   dispose() {
     this.rt?.depthTexture?.dispose();
     this.rt?.dispose();
-    for (const m of [...this.mips, this.aoA, this.aoB, this.shA, this.shB]) m?.dispose();
+    for (const m of [...this.hist, ...this.mips, this.aoA, this.aoB, this.shA, this.shB]) m?.dispose();
     this.mips = [];
+    this.hist = [];
     this.aoA = this.aoB = this.shA = this.shB = null;
   }
 
@@ -248,21 +329,49 @@ export class Post {
   }
 
   render(scene: Object3D, camera: PerspectiveCamera, dt: number) {
-    const { r, w, h, level: L } = this;
+    const { r, w, h, W, H, level: L } = this;
     this.begin();
+    const e = camera.projectionMatrix.elements;
+    this.vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    const [jx, jy] = JITTER[this.n++ % JITTER.length];
+    this.jit.set(jx, jy);
+    const [e8, e9] = [e[8], e[9]];
+    e[8] -= (2 * jx) / w;
+    e[9] -= (2 * jy) / h;
     r.render(scene, camera);
     this.depth.value = this.rt.depthTexture;
-    const e = camera.projectionMatrix.elements;
     this.proj.value.set(e[0], e[5], -e[8], -e[9]);
     this.nf.value.set(camera.near, camera.far);
 
-    if (this.ao && this.aoA && this.aoB) {
+    const aoB = this.contact ? this.aoB : null;
+    if (this.ao && this.aoA && aoB) {
       (this.ao.u.uPx.value as Vector2).set(1 / w, 1 / h);
       this.ao.render(r, this.aoA);
       this.aoBlur.u.t.value = this.aoA.texture;
       (this.aoBlur.u.uPx.value as Vector2).set(2 / w, 2 / h);
-      this.aoBlur.render(r, this.aoB);
+      this.aoBlur.render(r, aoB);
     }
+
+    e[8] = e8;
+    e[9] = e9;
+    // a jump of the camera leaves nothing to carry over
+    if (camera.position.distanceTo(this.eyeWas) > 9) this.keep = false;
+    this.eyeWas.copy(camera.position);
+    const g0 = this.gather.u;
+    g0.t.value = this.rt.texture;
+    g0.tHist.value = this.hist[1].texture;
+    g0.tDepth.value = this.rt.depthTexture;
+    g0.tAO.value = aoB ? aoB.texture : WHITE;
+    g0.uAoOn.value = aoB ? 1 : 0;
+    (g0.uIn.value as Vector2).set(w, h);
+    (g0.uOut.value as Vector2).set(W, H);
+    (g0.uRe.value as Matrix4).copy(this.vp).invert().premultiply(this.vpWas);
+    g0.uKeep.value = this.keep ? 1 : 0;
+    this.gather.render(r, this.hist[0]);
+    this.vpWas.copy(this.vp);
+    this.keep = true;
+    const shown = this.hist[0];
+    this.hist.reverse();
 
     // where the sun is on the picture
     const n = this.sunNdc.copy(U.uSunDir.value).multiplyScalar(2000).add(camera.position).project(camera);
@@ -276,7 +385,7 @@ export class Post {
       const sun = this.mask.u.uSun.value as Vector2;
       sun.set(sx, sy);
       this.mask.u.uAsp.value = w / h;
-      this.mask.u.t.value = this.rt.texture;
+      this.mask.u.t.value = shown.texture;
       this.mask.render(r, this.shA);
       (this.shaft.u.uSun.value as Vector2).copy(sun);
       this.shaft.u.t.value = this.shA.texture;
@@ -294,10 +403,10 @@ export class Post {
       const d = this.down.u;
       const px = d.px.value as Vector2;
       for (let i = 0; i < LEVELS; i++) {
-        const src = i ? this.mips[i - 1] : this.rt;
+        const src = i ? this.mips[i - 1] : shown;
         d.t.value = src.texture;
         d.first.value = i ? 0 : 1;
-        px.set(1 / src.width, 1 / src.height);
+        px.set(0.5 / this.mips[i].width, 0.5 / this.mips[i].height);
         this.down.render(r, this.mips[i]);
       }
       const ac = r.autoClear;
@@ -315,19 +424,18 @@ export class Post {
 
     const g = this.grade;
     const u = this.final.u;
-    u.t.value = this.rt.texture;
+    u.t.value = shown.texture;
     u.tBloom.value = L.bloom ? this.mips[0].texture : BLACK;
-    u.tAO.value = this.aoB ? this.aoB.texture : WHITE;
-    u.uAoOn.value = this.aoB ? 1 : 0;
     u.tShaft.value = shaftK > 0 ? this.shA!.texture : BLACK;
     u.uShaft.value = shaftK;
-    (u.uPx.value as Vector2).set(1 / w, 1 / h);
+    // the coarser the scene is drawn, the more there is to give back
+    u.uCrisp.value = 0.06 + 0.2 * Math.min(1, Math.max(0, W / w - 1) / 0.45);
+    (u.uPx.value as Vector2).set(1 / W, 1 / H);
     u.uExposure.value = g.exposure * this.pulse;
     u.uSat.value = g.saturation;
     u.uCon.value = g.contrast;
     u.uVig.value = g.vignette;
     u.uBloom.value = L.bloom ? g.bloom : 0;
-    u.uSharp.value = L.sharpen;
     (u.uLift.value as Color).copy(g.lift);
     (u.uGain.value as Color).copy(g.gain);
     u.uAsp.value = w / h;
@@ -339,7 +447,7 @@ export class Post {
   }
 
   warm() {
-    for (const p of [this.down, this.up, this.ao, this.aoBlur, this.mask, this.shaft, this.final]) p?.compile(this.r);
+    for (const p of [this.gather, this.down, this.up, this.ao, this.aoBlur, this.mask, this.shaft, this.final]) p?.compile(this.r);
   }
 }
 const tmp = new Vector3();
