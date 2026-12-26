@@ -40,7 +40,7 @@ Same laptop and graphics (Intel UHD), 1440 × 900, one run on its own with `requ
 - Shader checks used to stop the page until the graphics card had finished the new floor's light (279 ms on the way to
   Level 01). The engine now polls a fence between frames; the worst gap in ten rides is 85 ms.
 
-## After the calmer scroll and steadier picture (26 December 2026, evening build)
+## After the calmer scroll and steadier picture (26 December 2026, second build)
 
 Thin, bright, distant detail (window lines, gold fins, lit rooms, road paint) used to be drawn sharper than the screen
 could show, so it sparkled with every movement of the camera. Three things changed:
