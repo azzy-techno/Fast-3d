@@ -24,6 +24,7 @@ import {
   menuOpen,
   mode,
   moved,
+  night,
   noWebgl,
   ready3d,
   reducedMotion,
@@ -227,7 +228,7 @@ function Poster() {
   const pct = Math.round(loadProgress.value * 100);
   return (
     <div class={`poster ${ready3d.value ? "is-out" : ""}`}>
-      <img class="poster-img" src={asset("img/poster.webp")} alt="" />
+      <img class="poster-img" src={asset(night.peek() ? "img/poster-night.webp" : "img/poster.webp")} alt="" />
       <div class="poster-copy">
         <p class="eyebrow">FAST Operations &amp; Maintenance · {tr(company.hq)}</p>
         <h1>{t("tagline")}</h1>
@@ -424,6 +425,9 @@ function Player() {
       </button>
       <button class="sound" onClick={() => (sound.value = !sound.value)} aria-pressed={sound.value} aria-label={sound.value ? t("soundOff") : t("soundOn")} title={sound.value ? t("soundOff") : t("soundOn")}>
         <Icon name={sound.value ? "sound" : "mute"} />
+      </button>
+      <button class="sound" onClick={bridge.toggleNight} aria-pressed={night.value} aria-label={night.value ? t("nightOff") : t("nightOn")} title={night.value ? t("nightOff") : t("nightOn")}>
+        <Icon name={night.value ? "sun" : "moon"} />
       </button>
       <ol class="stops" key={scene.value}>
         {stopNames(scene.value).map((name, i, all) => (

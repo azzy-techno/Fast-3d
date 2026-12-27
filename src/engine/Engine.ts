@@ -2,7 +2,7 @@ import { CustomToneMapping, MathUtils, Object3D, PerspectiveCamera, SRGBColorSpa
 import { effect } from "@preact/signals";
 import { floors } from "../content/floors";
 import { arrivalStops, tr } from "../i18n";
-import { autoplay, finale, lang, liftFrom, liftPanel, liftPhase, liftTo, loadProgress, moved, ready3d, scene, station, struggling, anyModal, type SceneId, arrived, floorById, flying, speaking } from "../state";
+import { autoplay, finale, lang, liftFrom, liftPanel, liftPhase, liftTo, loadProgress, moved, ready3d, scene, station, struggling, anyModal, type SceneId, arrived, floorById, cut, flying, night, setNight, speaking } from "../state";
 import { onProgress, prefetch } from "./assets";
 import { Guide } from "./guide";
 import { ScrollInput } from "./input";
@@ -264,7 +264,7 @@ export class Engine {
     this.city.group.visible = true;
     this.backdrop.mesh.removeFromParent();
     this.city.attach(s.root, s.drop, s.ownPlaza);
-    s.setEnv(await this.city.relight(s.sky));
+    s.setEnv(await this.city.relight(await s.setNight(night.peek())));
     this.city.attach(s.root, s.drop, s.ownPlaza);
     s.root.updateMatrixWorld(true);
     this.near.fit(s.sunBox, s.sunReach);
@@ -451,6 +451,24 @@ export class Engine {
     // deferred to the frame loop: it starts once the visitor has stood still for a moment
     if (next) this.pendingPrewarm = next.id;
     else if (id === "roof") prefetch(["models/arrival.glb"]);
+  }
+
+  /** Turn the evening into night, or back, behind a short dip to black. */
+  async toggleNight() {
+    const s = this.current;
+    if (!s || this.travelling || cut.peek()) return;
+    setNight(!night.peek());
+    cut.value = true;
+    await wait(300);
+    if (this.current === s && !this.travelling) {
+      this.paused = true;
+      await this.light(s);
+      if (this.guide.loaded) this.guide.setLook(s.guideLook ?? s.look);
+      await this.drained();
+      this.paused = false;
+      this.last = performance.now();
+    }
+    cut.value = false;
   }
 
   goStation(i: number) {

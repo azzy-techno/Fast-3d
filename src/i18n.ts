@@ -48,6 +48,8 @@ const S = {
   scrollHint: { en: "Scroll down to continue", ar: "مرّر للأسفل للمتابعة" },
   swipeHint: { en: "Swipe up to continue", ar: "اسحب للأعلى للمتابعة" },
   skipIntro: { en: "Skip intro", ar: "تخطَّ المقدمة" },
+  nightOn: { en: "See the city at night", ar: "شاهد المدينة ليلاً" },
+  nightOff: { en: "Back to daylight", ar: "العودة إلى ضوء النهار" },
   autoOn: { en: "Play the tour with your guide", ar: "شغّل الجولة مع المرشد" },
   autoOff: { en: "Pause the tour", ar: "أوقف الجولة مؤقتاً" },
   stopOverview: { en: "Overview", ar: "نظرة عامة" },

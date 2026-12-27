@@ -488,7 +488,7 @@ export class City {
   /** Sun shadows, reflections and the environment map for a sky. Runs behind the poster or the lift doors. */
   async relight(name: SkyName): Promise<Texture> {
     applySky(name);
-    const dusk = name === "dusk";
+    const dusk = name !== "sunset";
     for (const b of this.beams) b.visible = dusk;
     for (const b of this.streaks) b.visible = !dusk;
     if (this.lit !== name) {

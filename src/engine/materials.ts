@@ -18,6 +18,10 @@ export type Look = {
   env: Texture | null;
   envIntensity: number;
   exposure: { value: number };
+  /** The same for what stands indoors, which the evening outside does not darken. */
+  inside: { value: number };
+  /** Street lamps and floodlights on baked surfaces, 0..1: daylight bakes know nothing of them. */
+  lamp: { value: number };
   sky: { value: Color };
   ground: { value: Color };
   sunDir: { value: Vector3 };
@@ -37,6 +41,8 @@ export const makeLook = (): Look => ({
   env: null,
   envIntensity: 1,
   exposure: { value: 1 },
+  inside: { value: 1 },
+  lamp: { value: 0 },
   sky: { value: new Color(0.55, 0.6, 0.7) },
   ground: { value: new Color(0.22, 0.2, 0.18) },
   sunDir: { value: new Vector3(0.4, 0.5, 0.6).normalize() },
@@ -50,7 +56,8 @@ export const makeLook = (): Look => ({
 });
 
 type Mode = "lm" | "vc" | "dyn";
-type Extra = { box?: Box; mirror?: boolean; bays?: boolean };
+type Extra = { box?: Box; mirror?: boolean; bays?: boolean; inside?: boolean };
+const DARK = { value: 0 };
 
 // Exhibits stand on stages. The one being visited is lit, its neighbours step back; and when the lift
 // doors open each machine is first a glowing drawing, turned into the real thing by a rising scan line.
@@ -69,7 +76,7 @@ const BAY_U = "uniform vec4 uBay[ 5 ];\n", BAY_FU = "uniform vec3 uAccent;\nvary
 
 const FAST = /* glsl */ `
 ${DECL}
-uniform float fastExposure; uniform vec3 fastSky, fastGround, fastSunDir, fastSunCol, fastBoxA, fastBoxB, fastBoxP;
+uniform float fastExposure, fastLamp; uniform vec3 fastSky, fastGround, fastSunDir, fastSunCol, fastBoxA, fastBoxB, fastBoxP;
 varying vec3 vFW;
 `;
 
@@ -91,6 +98,12 @@ vec3 fastN = inverseTransformDirection( geometryNormal, viewMatrix ), fastG = in
     vec3 fastBake = mix( fastGround, fastSky, fastN.y * 0.5 + 0.5 ) + fastSunCol * max( dot( fastN, fastSunDir ), 0.0 );
   #endif
   irradiance = fastBake * PI * fastExposure;
+  #if defined( FAST_LM ) || defined( FAST_VC )
+    if ( fastLamp > 0.0 ) { // pools of lamplight near the street, floodlights on the crown (building.py: the roof is 59.8 m up)
+      float fh = vFW.y + uDrop;
+      irradiance += vec3( 1.0, 0.63, 0.34 ) * fastLamp * clamp( dot( fastBake, vec3( 0.75 ) ), 0.0, 1.0 ) * ( 2.3 * exp( -max( fh, 0.0 ) / 5.5 ) + 1.9 * smoothstep( 57.0, 65.0, fh ) + 0.3 );
+    }
+  #endif
 #endif
 float fastSh = fSun( vFW, fastG );
 if ( fastSh > 0.0 ) {
@@ -130,7 +143,7 @@ export function patchBaked(m: MeshStandardMaterial, mode: Mode, look: Look, x: E
   m.fog = false;
   m.onBeforeCompile = (shader) => {
     bindShared(shader);
-    Object.assign(shader.uniforms, { fastExposure: look.exposure, fastSky: look.sky, fastGround: look.ground, fastSunDir: look.sunDir, fastSunCol: look.sunCol });
+    Object.assign(shader.uniforms, { fastExposure: x.inside ? look.inside : look.exposure, fastLamp: x.inside ? DARK : look.lamp, fastSky: look.sky, fastGround: look.ground, fastSunDir: look.sunDir, fastSunCol: look.sunCol });
     if (x.box) Object.assign(shader.uniforms, { fastBoxA: { value: x.box.min }, fastBoxB: { value: x.box.max }, fastBoxP: { value: x.box.at } });
     if (x.bays) Object.assign(shader.uniforms, { uBay: look.bays, uAccent: look.accent });
     shader.vertexShader = "varying vec3 vFW;\n" + (x.bays ? BAY_U + "varying vec2 vBay;\n" : "") + shader.vertexShader.replace("#include <project_vertex>", WORLD + (x.bays ? BAY_V : ""));
@@ -205,22 +218,27 @@ void main() {
 // ------------------------------------------------------------------------------------------- glass
 const GVS = /* glsl */ `varying vec3 vW, vN; void main() { vec4 w = modelMatrix * vec4( position, 1.0 ); vW = w.xyz; vN = normalize( mat3( modelMatrix ) * normal ); gl_Position = projectionMatrix * viewMatrix * w; }`;
 
-/** The tower's own curtain wall: galleries behind every pane, the real surroundings mirrored in it. */
+/**
+ * The tower's own curtain wall: galleries behind every pane, the real surroundings mirrored in it. The wall
+ * curves, so rooms are laid out along it: uv is metres round the building and metres above the street.
+ */
 const towerGlass = () =>
   cityMaterial({
-    vs: GVS,
-    fs: /* glsl */ `varying vec3 vW, vN; uniform float uBase;
+    vs: "varying vec2 vU;\n" + GVS.replace("{ vec4 w", "{ vU = uv; vec4 w"),
+    fs: /* glsl */ `varying vec3 vW, vN; varying vec2 vU; uniform float uBase;
 ${ROOMS}
 void main() {
   vec3 n = normalize( vN ), v = normalize( vW - cameraPosition ); if ( dot( n, v ) > 0.0 ) n = -n; vec3 q = vW + vec3( 0.0, uDrop, 0.0 );
-  vec3 fn = abs( n.x ) > abs( n.z ) ? vec3( sign( n.x ), 0.0, 0.0 ) : vec3( 0.0, 0.0, sign( n.z ) ), T = vec3( -fn.z, 0.0, fn.x );
-  vec3 rd = vec3( dot( v, T ), v.y, max( -dot( v, fn ), 0.04 ) ); float x = dot( q, T ) + 40.0, y = q.y - 8.6; float fl = floor( y / 6.4 ); vec2 id = vec2( floor( x / 8.0 ), fl + dot( fn, vec3( 3.0, 0.0, 7.0 ) ) );
+  vec3 fn = normalize( vec3( n.x, 0.0, n.z ) ), T = vec3( fn.z, 0.0, -fn.x );
+  vec3 rd = vec3( dot( v, T ), v.y, max( -dot( v, fn ), 0.04 ) ); float x = vU.x, y = q.y - 8.6; float fl = floor( y / 6.4 ); vec2 id = vec2( floor( x / 8.0 ), fl );
   float sun = fSun( vW, fn ), ao = fCityAO( q, fn ); vec3 r = reflect( v, n ); float c = clamp( -dot( v, n ), 0.0, 1.0 ), F = 0.2 + 0.8 * pow( 1.0 - c, 5.0 );
   vec3 px = fwidth( vW ); float e = max( px.x, max( px.y, px.z ) ), afar = smoothstep( 0.05, 0.26, e ); vec3 room = fRoom( vec2( x - floor( x / 8.0 ) * 8.0, y - fl * 6.4 ), rd, vec3( 8.0, 6.0, 9.0 ), id, 0.75 + 0.35 * uLamp, e );
   // from afar a curtain wall reads as one sheet of sky, with only a hint of the rooms behind it
-  room = mix( room, vec3( 0.62, 0.6, 0.56 ) * ( 0.5 + 0.35 * dot( room, vec3( 0.33 ) ) ), 0.72 * afar ); F = mix( F, 1.0, 0.16 * afar );
+  room = mix( room, vec3( 0.62, 0.6, 0.56 ) * ( 0.5 + 0.35 * dot( room, vec3( 0.33 ) ) ), 0.72 * afar * ( 1.0 - 0.7 * uNight ) ); F = mix( F, 1.0, 0.16 * afar );
+  // after dark some rooms are still at work, most in warm light, and the rest have gone home
+  room *= mix( vec3( 1.0 ), mix( vec3( 1.0, 0.7, 0.4 ), vec3( 0.8, 0.88, 1.0 ), step( 0.78, fHash( id + 8.1 ) ) ) * ( 0.045 + 0.8 * step( fHash( id * 1.7 + 3.7 ), 0.56 ) ), uNight );
   vec3 env = fCube( r, 0.6 ) * mix( 0.8, 1.0, ao ); float g = max( dot( r, uSunDir ), 0.0 ); env += uSunCol * ( 9.0 * smoothstep( 0.9985, 0.9999, g ) + 1.1 * pow( g, 200.0 ) ) * sun;
-  vec3 tint = vec3( 0.5, 0.68, 0.8 ); vec3 col = room * tint * ( 1.0 - F ) * mix( 0.75, 1.5, uLamp ) + env * mix( tint * 1.25, vec3( 1.0 ), 0.55 ) * F * 1.25 + tint * 0.03 * ( fSky( fn ) * ao + uSunCol * max( dot( fn, uSunDir ), 0.0 ) * sun ) * 0.3183;
+  vec3 tint = vec3( 0.36, 0.6, 0.94 ); vec3 col = room * mix( tint, vec3( 0.95, 0.9, 0.82 ), 0.75 * uNight ) * ( 1.0 - F ) * mix( 0.75, 1.5, uLamp ) + env * mix( tint * 1.3, vec3( 1.0 ), 0.3 ) * F * 1.3 + tint * 0.03 * ( fSky( fn ) * ao + uSunCol * max( dot( fn, uSunDir ), 0.0 ) * sun ) * 0.3183;
   fOut( col, vW, 1.0 );
   ${TAIL}
 }`,
@@ -348,7 +366,7 @@ function build(src: MeshStandardMaterial, ex: MatExtras, kind: string, bake: str
     m.metalness = 0.6;
   }
   if (env && !look.envs[envName]) m.userData.outdoor = envK * (ex.env ?? 1);
-  return patchBaked(m, mode, look, { box: look.envs[envName] ? look.boxes[envName] : undefined, mirror: floor, bays });
+  return patchBaked(m, mode, look, { box: look.envs[envName] ? look.boxes[envName] : undefined, mirror: floor, bays, inside: !!look.envs[envName] });
 }
 
 /** Material for runtime-lit dynamic objects (characters, cars). */

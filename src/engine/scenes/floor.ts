@@ -199,6 +199,14 @@ export class FloorScene extends TourScene {
     return out;
   }
 
+  /** After dark the hall is lit by its own lamps, and the city glitters behind the glass. */
+  protected onNight(on: boolean) {
+    this.look.exposure.value = this.look.inside.value = on ? 0.74 : 1;
+    this.grade.exposure = on ? 0.9 : 0.8;
+    this.grade.shafts = on ? 0 : 0.22;
+    this.grade.bloom = on ? 0.06 : 0.04;
+  }
+
   protected labelText(i: number) {
     if (i === 0) return "";
     const s = this.floor.stations[i - 1];

@@ -110,7 +110,7 @@ first, by `node tools/sky.mjs` and `node tools/surfaces.mjs` (see `docs/assets.m
 
 ```bash
 bash tools/bake.sh floor ex_electrical arrival roof cars   # any subset
-node tools/stills.mjs                                      # poster and floor pictures, photographed in the tour
+node tools/stills.mjs                                      # posters (day, night) and floor pictures, photographed in the tour
 ```
 
 Each script accepts `--preview` (quick Cycles stills of every camera stop into `../_previews`) and

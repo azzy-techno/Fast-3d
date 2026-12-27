@@ -39,7 +39,7 @@ export class RoofScene extends TourScene {
   private fareTgt: CatmullRomCurve3 | null = null;
   private fareFov: number[] = [];
   private waved = false;
-  private night = 0;
+  private dark = 0;
   private fareSeen = false;
 
   protected async build() {
@@ -120,6 +120,10 @@ export class RoofScene extends TourScene {
     }
   }
 
+  protected onNight() {
+    this.dark = -1; // let update() set the hour again
+  }
+
   protected labelText(i: number) {
     if (i === 0 || i === EDGE) return "";
     const s = this.floor.stations[i - 1];
@@ -132,9 +136,7 @@ export class RoofScene extends TourScene {
 
   enter() {
     this.explode = 0;
-    this.night = 0;
-    this.look.exposure.value = 1;
-    this.grade.exposure = 1.12;
+    this.dark = -1;
     this.flying = false;
     this.flight = 0;
     this.liftOpen = 1;
@@ -143,7 +145,6 @@ export class RoofScene extends TourScene {
   }
 
   exit() {
-    this.night = 0;
     this.flying = false;
     this.flight = 0;
     finale.value = "none";
@@ -205,12 +206,14 @@ export class RoofScene extends TourScene {
     for (const d of this.liftDoors) d.node.position.x = d.x0 + d.slide * this.liftOpen;
 
     // the evening goes on while the drone climbs: windows switch on, the streets glow, the stars come out
-    const n = MathUtils.smoothstep(this.flight, 1.5, FLIGHT * 0.92);
-    if (n !== this.night) {
-      this.night = n;
-      nightfall(n);
-      this.look.exposure.value = MathUtils.lerp(1, 0.62, n);
+    const n = Math.max(this.night ? 0.92 : 0, MathUtils.smoothstep(this.flight, 1.5, FLIGHT * 0.92));
+    if (n !== this.dark) {
+      this.dark = n;
+      nightfall(n, this.night);
+      this.look.exposure.value = MathUtils.lerp(1, this.night ? 0.26 : 0.5, n);
+      this.look.lamp.value = 0.6 * n;
       this.grade.exposure = MathUtils.lerp(1.12, 1.3, n);
+      this.grade.shafts = this.night ? 0 : 0.5;
     }
 
     // endings

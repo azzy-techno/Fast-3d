@@ -27,6 +27,9 @@ export abstract class TourScene {
   /** Lighting used for the guide in this scene (defaults to the scene look). */
   guideLook: Look | null = null;
   sky: SkyName = "sunset";
+  /** The visitor asked for the city after dark. */
+  night = false;
+  private dome: Mesh | null = null;
   /** Height of this scene's floor above the street, and whether it brings its own plaza. */
   drop = 0;
   ownPlaza = false;
@@ -145,9 +148,25 @@ export abstract class TourScene {
     this.look.env = env;
     this.look.envIntensity = opts.env ?? 1;
     applyRig(this.look, name, opts.rig ?? 1);
+    this.dome = sky;
     this.root.add(sky);
     return sky;
   }
+
+  /** Day or night outside: the dome, the light on people and cars, and how strongly daylight bakes show. */
+  async setNight(on: boolean) {
+    const name = on ? "night" : this.sky;
+    const dome = await makeSky(name);
+    this.dome?.removeFromParent();
+    this.dome = dome;
+    this.root.add(dome);
+    applyRig(this.look, name);
+    this.night = on;
+    this.onNight(on);
+    return name;
+  }
+  /** Each place has its own way of being lit after dark. */
+  protected onNight(_on: boolean): void {}
 
   /** The surroundings have been rendered: reflect them. */
   setEnv(env: Texture) {

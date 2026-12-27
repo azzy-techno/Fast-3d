@@ -58,6 +58,22 @@ export const scopeOpen = signal(false);
 /** Rooftop ending: choice card, then the farewell fly-out. */
 export const finale = signal<"none" | "choice" | "farewell">("none");
 export const sound = signal(false);
+/**
+ * The city after dark. Starts as the visitor last left it; someone who reads the website in its dark theme
+ * arrives by night. `?sky=night` and `?sky=day` decide it for one visit.
+ */
+export const night = signal<boolean>(
+  (() => {
+    const q = params.get("sky");
+    if (q) return q === "night";
+    try {
+      const kept = localStorage.getItem("fast-sky");
+      return kept ? kept === "night" : !params.has("probe") && localStorage.getItem("fast-theme") === "dark";
+    } catch {
+      return false;
+    }
+  })(),
+);
 /** Hands-free visit: the tour moves on by itself, stop by stop and floor by floor. */
 export const autoplay = signal(false);
 /** The drone shot that opens the tour is flying. */
@@ -89,4 +105,13 @@ export function setMode(m: Mode) {
   if (m === "lite") u.searchParams.set("view", "list");
   else u.searchParams.delete("view");
   history.replaceState(null, "", u);
+}
+
+export function setNight(on: boolean) {
+  night.value = on;
+  try {
+    localStorage.setItem("fast-sky", on ? "night" : "day");
+  } catch {
+    /* private mode */
+  }
 }

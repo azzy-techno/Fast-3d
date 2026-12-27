@@ -58,6 +58,16 @@ what the company builds, end above the city. They are all kept and re-made.
   for the guide to finish. Any scroll or tap hands control back.
 - **Letting go never leaves the camera between two stops**: it glides on to the one it was making for.
 
+## The real tower, and the night (27 December 2026)
+
+- **The tower is the Balhamer Business Gate.** Curved glass front, stone fins and wings, arched crown and podium,
+  modelled from the owner's photographs (`tools/blender/building.py`), with the FAST sign in its original colours. The
+  plaza flies the national flag between two FAST flags; every flag reads the right way round from both sides.
+- **Day or night.** The moon button in the player turns the whole visit to night: rooms lit at random behind the
+  glass, floodlit crown, street lamps, stars, a moon for a sun. No second set of bakes is shipped: the daylight
+  lightmaps are turned down and lamplight is added in the shader. The choice is kept, and a visitor who comes from the
+  dark website starts at night (`src/state.ts`, `src/engine/sky.ts`).
+
 ## Interface
 
 Graphite, warm white type, FAST blue for primary actions; the FAST logo always in its own colours on a white plate.

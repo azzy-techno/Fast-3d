@@ -1,6 +1,6 @@
 // End-to-end checks of the production build through its normal controls.
 //   npm run site, node tools/serve.mjs   then   node tools/test.mjs [part ...]
-// Parts can run side by side (three browsers at most): walk film rides roof lite phone. No part named: all, in turn.
+// Parts can run side by side (three browsers at most): walk film rides roof lite phone night. No part named: all, in turn.
 // Uses the installed Chrome with its real GPU. Writes artifacts/test-report.json and screenshots.
 import puppeteer from "puppeteer-core";
 import fs from "node:fs";
@@ -13,7 +13,7 @@ const SITE = new URL("..", BASE).href;
 const out = path.resolve("artifacts", "test");
 fs.mkdirSync(out, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const PARTS = ["walk", "film", "rides", "roof", "lite", "phone"];
+const PARTS = ["walk", "film", "rides", "roof", "lite", "phone", "night"];
 const parts = process.argv.slice(2).length ? process.argv.slice(2) : PARTS;
 const on = (p) => parts.includes(p);
 const results = [];
@@ -137,6 +137,43 @@ try {
     check("the logo is shown in its original colours", /fast-logo\.png/.test(logo) && !/white/.test(logo), logo.split("/").pop());
     check("no runtime errors in the film and hands-free tour", f.errors.length === 0, f.errors.join(" | "));
     await fp.close();
+  }
+
+  // ------------------------------------------------------------------ day and night
+  if (on("night")) {
+    const n = await open(BASE, { init: "if(!sessionStorage.t){sessionStorage.t=1;localStorage.setItem('fast-theme','dark')}" });
+    const np = n.page, pressed = () => np.evaluate(() => [...document.querySelectorAll(".player .sound")].pop()?.getAttribute("aria-pressed"));
+    const land = async () => {
+      await ready(np);
+      await np.waitForSelector(".opening-skip, .player", { timeout: 20000 });
+      await np.evaluate(() => document.querySelector(".opening-skip")?.click());
+      await np.waitForSelector(".player", { timeout: 20000 });
+      await sleep(1500);
+    };
+    await land();
+    check("coming from the dark website the tour opens at night", (await pressed()) === "true");
+    await shot(np, "30-night-street");
+    await np.evaluate(() => [...document.querySelectorAll(".player .sound")].pop().click());
+    await sleep(2500);
+    check("the sun button brings the day", (await pressed()) === "false" && (await np.evaluate(() => localStorage.getItem("fast-sky"))) === "day");
+    await shot(np, "31-day-street");
+    await np.evaluate(() => [...document.querySelectorAll(".player .sound")].pop().click());
+    await sleep(2500);
+    check("the moon button brings the night back", (await pressed()) === "true");
+    for (const [re, id] of [[/Mechanical/, "mechanical"], [/Cooling Towers/, "roof"]]) {
+      await np.click(".lift-call");
+      await np.waitForSelector(".lift-buttons button", { visible: true });
+      await clickText(np, ".lift-buttons button", re);
+      await idle(np, id);
+      await sleep(1800);
+      await shot(np, "32-night-" + id);
+    }
+    check("the night follows the visitor to the roof", (await pressed()) === "true" && (await np.$eval(".stage", (s) => s.dataset.scene)) === "roof");
+    await np.reload({ waitUntil: "domcontentloaded" });
+    await land();
+    check("the choice is kept for the next visit", (await pressed()) === "true");
+    check("no runtime errors by night", n.errors.length === 0, n.errors.join(" | "));
+    await np.close();
   }
 
   // ------------------------------------------------------------------ desktop, English

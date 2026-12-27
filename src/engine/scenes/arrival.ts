@@ -1,4 +1,4 @@
-import { Box3, CatmullRomCurve3, Color, DoubleSide, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, PlaneGeometry, Vector3 } from "three";
+import { Box3, CatmullRomCurve3, Color, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, PlaneGeometry, Vector3, BackSide, FrontSide, type Side } from "three";
 import { arrivalStops, tr } from "../../i18n";
 import { autoplay, cut, flying, liftPanel, liftPhase, ready3d, reducedMotion, station } from "../../state";
 import { loadTexture } from "../assets";
@@ -19,6 +19,9 @@ const STATE_IMAGES: Record<string, string> = {
   sign_cp: "brand/state/crown-prince.webp",
   sign_flag: "brand/state/flag-ksa.webp",
 };
+
+/** Length of a flag in metres: a little less than the distance between two poles. */
+const FLAG = 1.95;
 
 /**
  * The opening: a drone finds the tower from far behind it, against the sun, swings round its shoulder over
@@ -77,7 +80,7 @@ export class ArrivalScene extends TourScene {
       loadEnv(this.engine.renderer, "lobby").then((t) => (this.look.envs.lobby = t)),
     ]);
     // the engineer is always indoors in this scene: soft warm light from above, no sun
-    this.guideLook = { ...this.look, env: this.look.envs.lobby, envIntensity: 0.8, sky: { value: new Color(0.95, 0.86, 0.72) }, ground: { value: new Color(0.42, 0.38, 0.33) }, sunCol: { value: new Color(0.12, 0.1, 0.08) }, sunDir: this.look.sunDir };
+    this.guideLook = { ...this.look, exposure: this.look.inside, env: this.look.envs.lobby, envIntensity: 0.8, sky: { value: new Color(0.95, 0.86, 0.72) }, ground: { value: new Color(0.42, 0.38, 0.33) }, sunCol: { value: new Color(0.12, 0.1, 0.08) }, sunDir: this.look.sunDir };
     this.ownPlaza = true;
     this.sunBox.set(new Vector3(-34, -0.2, -16), new Vector3(34, 9, 40));
     this.sunReach = 160;
@@ -135,17 +138,28 @@ export class ArrivalScene extends TourScene {
       if (node) this.liftDoors.push({ node, x0: node.position.x, slide: Number(node.userData.slide) });
     }
 
-    // flags: replace the static plates with cloth that moves
-    inst.traverse((o) => {
-      if (!o.userData.flag) return;
+    // flags: replace the static plates with cloth that moves, the national flag between two of the company's
+    const plates: Object3D[] = [];
+    inst.traverse((o) => void (o.userData.flag && !o.parent?.userData.flag && plates.push(o)));
+    const [ksa, own] = await Promise.all([loadTexture(STATE_IMAGES.sign_flag, { mips: true, anisotropy: 8 }), logoTexture("brand/fast-logo-hd.png", 1.5, 0.16, "#ffffff")]);
+    plates.sort((a, b) => Number(a.userData.phase) - Number(b.userData.phase));
+    plates.forEach((o, i) => {
       o.visible = false;
-      const g = new PlaneGeometry(2.4, 1.5, 14, 5);
-      const mat = patchBaked(new MeshStandardMaterial({ color: 0x1f73c4, roughness: 0.8, side: DoubleSide }), "dyn", this.look);
-      const mesh = new Mesh(g, mat);
+      const g = new PlaneGeometry(FLAG, FLAG / 1.5, 14, 5);
+      for (let k = 0, a = g.attributes.uv; k < a.count; k++) a.setY(k, 1 - a.getY(k)); // pictures arrive top row first
+      const map = i === 1 ? ksa : own;
+      const cloth = (side: Side) => patchBaked(new MeshStandardMaterial({ map, roughness: 0.8, side }), "dyn", this.look);
+      const mesh = new Mesh(g, cloth(FrontSide));
+      // the writing reads the right way round on both faces, as it does on the real ones
+      const back = g.clone();
+      back.setAttribute("position", g.attributes.position);
+      const uv = back.attributes.uv;
+      for (let k = 0; k < uv.count; k++) uv.setX(k, 1 - uv.getX(k));
+      mesh.add(new Mesh(back, cloth(BackSide)));
       o.getWorldPosition(mesh.position);
-      mesh.position.x += 1.25;
+      mesh.position.x += FLAG / 2 + 0.05;
       this.root.add(mesh);
-      this.flags.push({ mesh, base: (g.attributes.position.array as Float32Array).slice(), phase: Number(o.userData.phase ?? 0) });
+      this.flags.push({ mesh, base: (g.attributes.position.array as Float32Array).slice(), phase: Number(o.userData.phase ?? 0) * 2 });
     });
 
     const first = this.marker("cam", "street")!;
@@ -189,6 +203,11 @@ export class ArrivalScene extends TourScene {
 
     this.traffic = new Traffic(this);
     void this.traffic.load().catch((e) => console.warn("[fast] traffic unavailable", e));
+  }
+
+  protected onNight(on: boolean) {
+    this.look.exposure.value = on ? 0.17 : 1;
+    this.look.lamp.value = on ? 1 : 0;
   }
 
   protected labelText(i: number) {
@@ -333,8 +352,8 @@ export class ArrivalScene extends TourScene {
       const pos = f.mesh.geometry.attributes.position;
       const arr = pos.array as Float32Array;
       for (let i = 0; i < pos.count; i++) {
-        const x = f.base[i * 3] + 1.2;
-        const k = x / 2.4;
+        const x = f.base[i * 3] + FLAG / 2;
+        const k = x / FLAG;
         arr[i * 3 + 2] = Math.sin(x * 2.4 - t * 4.2 + f.phase) * 0.13 * k + Math.sin(x * 5.1 - t * 6.3 + f.phase * 2) * 0.04 * k;
         arr[i * 3 + 1] = f.base[i * 3 + 1] - k * k * 0.12;
       }
@@ -346,8 +365,9 @@ export class ArrivalScene extends TourScene {
     const inside = MathUtils.smoothstep(-cam.z, -3.2, 2.4);
     // and stops down when the lens looks into the sun
     const glare = MathUtils.smoothstep(this.engine.camera.getWorldDirection(v0).dot(U.uSunDir.value), 0.1, 0.85);
-    this.grade.exposure = MathUtils.lerp(0.92 - 0.26 * glare, 1.12, inside);
-    this.grade.shafts = MathUtils.lerp(0.5, 0.25, inside);
+    this.grade.exposure = MathUtils.lerp(this.night ? 1.24 : 0.92 - 0.26 * glare, 1.12, inside);
+    this.grade.shafts = this.night ? 0 : MathUtils.lerp(0.5, 0.25, inside);
+    this.grade.bloom = this.night ? 0.1 : 0.06;
 
     // arriving in front of the lift calls it: the floor selector opens once per approach
     const atLift = station.value === 3 && px > this.rail.length - 30 && this.engine.input.settled;

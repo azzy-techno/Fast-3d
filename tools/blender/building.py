@@ -20,64 +20,274 @@ def floor_z(k):
     return LOBBY_TOP + (k - 1) * FLOOR_H
 
 
-FACES = [  # (origin, rz, length, name): local +X runs along the facade, local -Y points outwards
+FACES = [  # the podium: (origin, rz, length, name): local +X runs along the facade, local -Y points outwards
     ((-W / 2, 0, 0), 0, W, "front"),
     ((W / 2, 0, 0), 90, D, "right"),
     ((W / 2, D, 0), 180, W, "back"),
     ((-W / 2, D, 0), 270, D, "left"),
 ]
 
+# ----------------------------------------------------------------------------- the shaft: Balhamer Business Gate, Dammam
+# The building FAST works from, after photographs (the website's model, web/tools/blender/tower.py, has the same
+# parts): a curved prow with a flat nose over the entrance, two square wings behind it, blue mirror glass, stone
+# fins that sweep down both flanks and an arched stone crown. Its plan holds the rooftop scene of this tour.
+NOSE, HALF, LONG = 6.0, 17.5, 20.1       # half nose, half width of the prow, length of the ellipse
+YJ, WX = 18.9, 23.4                      # where prow and wings meet, half the span over the wings
+TN = math.asin(YJ / LONG)
 
-def curtain_wall(G, m, length, rnd, fins=True, detail=True, lit=0.1):
-    """Glazed shaft from LOBBY_TOP to ROOF_Z in the current local frame."""
-    n = int(round(length / MOD))
-    H = ROOF_Z - LOBBY_TOP
+
+def side(t):
+    """Right-hand flank: t = 0 at the wing, t = TN at the corner of the nose."""
+    return (HALF * math.cos(t), YJ - LONG * math.sin(t))
+
+
+def flank(t0, t1, n, sx=1):
+    p = [side(t0 + (t1 - t0) * k / n) for k in range(n + 1)]
+    return [(sx * x, y) for x, y in p]
+
+
+def _steps(a, b, d=2.1):
+    n = max(1, round(math.dist(a, b) / d))
+    return [(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n) for k in range(1, n + 1)]
+
+
+R_ = flank(TN, 0, 12)
+_WING = _steps(R_[-1], (WX, YJ)) + _steps((WX, YJ), (WX, D)) + _steps((WX, D), (-WX, D)) + _steps((-WX, D), (-WX, YJ)) + _steps((-WX, YJ), (-R_[-1][0], YJ))
+_L = [(-x, y) for x, y in reversed(R_)]
+OUTLINE = R_ + _WING + _L[1:] + _steps(_L[-1], R_[0])[:-1]        # counter-clockwise from the right nose corner, a pane apart
+PLAN = R_ + [(WX, YJ), (WX, D), (-WX, D), (-WX, YJ)] + _L         # the same outline, corners only
+PROW = _L + R_                                                    # left wing joint -> nose -> right wing joint
+
+
+def mitre(path, closed=False):
+    """Outward offset direction at every vertex of a CCW path, lengthened so that offsets stay parallel."""
+    n, out = len(path), []
+
+    def nrm(a, b):
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        q = math.hypot(dx, dy) or 1
+        return dy / q, -dx / q
+    for i in range(n):
+        a = nrm(path[i - 1], path[i]) if (i or closed) else None
+        b = nrm(path[i], path[(i + 1) % n]) if (i < n - 1 or closed) else None
+        a, b = a or b, b or a
+        k = 1 + a[0] * b[0] + a[1] * b[1]
+        out.append(((a[0] + b[0]) / k, (a[1] + b[1]) / k))
+    return out
+
+
+def off(path, d, closed=False):
+    return [(p[0] + q[0] * d, p[1] + q[1] * d) for p, q in zip(path, mitre(path, closed))]
+
+
+def ribbon(G, mat, path, o0, o1, z0, z1, closed=False, nz=1):
+    """Solid band that follows a path between offsets o0 (inner) and o1 (outer); z0 and z1 may vary along it."""
+    n = len(path)
+    lo = z0 if isinstance(z0, (list, tuple)) else [z0] * n
+    hi = z1 if isinstance(z1, (list, tuple)) else [z1] * n
+    A, B = off(path, o0, closed), off(path, o1, closed)
+    v, f, uv, q, d = [], [], [], 2 * (nz + 1), 0.0
+    along = [0.0]
+    for i in range(1, n + 1):
+        along.append(along[-1] + math.dist(path[i - 1], path[i % n]))
+    for i in range(n):
+        zs = [lo[i] + (hi[i] - lo[i]) * k / nz for k in range(nz + 1)]
+        v += [(*B[i], z) for z in zs] + [(*A[i], z) for z in reversed(zs)]
+    for i in range(n if closed else n - 1):
+        a, b = i * q, ((i + 1) % n) * q
+        for j in range(q):
+            k = (j + 1) % q
+            f.append([a + j, b + j, b + k, a + k])
+            va, vk = v[a + j][2], v[a + k][2]
+            if abs(vk - va) < 1e-6:
+                va, vk = va, va + abs(o1 - o0)
+            uv.append([(along[i] / 2.4, va / 2.4), (along[i + 1] / 2.4, va / 2.4), (along[i + 1] / 2.4, vk / 2.4), (along[i] / 2.4, vk / 2.4)])
+    if not closed:
+        f.append(list(range(q)))
+        f.append([(n - 1) * q + j for j in reversed(range(q))])
+        uv += [[(0, 0)] * q, [(0, 0)] * q]
+    G.add_raw(mat, v, f, uv)
+
+
+def sheet(G, mat, path, o, z0, z1, closed=False):
+    """One thin skin facing outwards."""
+    P = off(path, o, closed)
+    if closed:
+        P.append(P[0])
+    v = [(*p, z) for p in P for z in (z0, z1)]
+    G.add_raw(mat, v, [[i * 2, i * 2 + 2, i * 2 + 3, i * 2 + 1] for i in range(len(P) - 1)])
+
+
+# how far each fin runs from the wing towards the nose, read off the photograph (top one first)
+REACHES = [58, 58, 62, 66, 70, 75, 80, 88, 98, 110, 126, 143, 163, 186, 215, 250]
+
+
+def fin_angle(px):
+    want, best = px / 285.0, 0.0
+    f = lambda t: (HALF - side(t)[0]) * math.cos(0.47) + (YJ - side(t)[1]) * math.sin(0.47)
+    for k in range(400):
+        t = TN * k / 400
+        if f(t) / f(TN) <= want:
+            best = t
+    return best
+
+
+def _band():
+    return M("spandrel_blue", "#1b3a5f", rough=0.18, metal=0.75)
+
+
+def _stone():
+    return M("bbg_stone", "#ecd6b2", rough=0.74, tex="precast", tile=2.5)
+
+
+def shaft(G, m, seed=7, lit=0.0):
+    """The glazed tower from LOBBY_TOP to ROOF_Z (world frame). Pane coordinates are metres round the building."""
+    rnd = random.Random(seed)
+    STONE, n = _stone(), len(OUTLINE)
+    sheet(G, m["spandrel"], PLAN, -0.12, LOBBY_TOP - 0.2, ROOF_Z, closed=True)              # the dark body behind the glass
+    P = OUTLINE + [OUTLINE[0]]
+    along = [0.0]
+    for i in range(n):
+        along.append(along[-1] + math.dist(P[i], P[i + 1]))
     for k in range(1, NFLOORS + 1):
         z0 = floor_z(k)
-        G.box(m["spandrel"], (length, 0.06, 1.2), at=(length / 2, 0.0, z0 - 0.3))
+        sheet(G, _band(), PLAN, 0.03, z0 - 0.9, z0 + 0.3, closed=True)
+        sheet(G, m["darkmetal"], PLAN, 0.06, z0 + 2.86, z0 + 2.94, closed=True)
         for j in range(2):
-            # lit offices come in short runs, not confetti
-            run_at, run_len = (rnd.randrange(n), rnd.randint(2, 5)) if rnd.random() < lit * 4 else (-99, 0)
+            run_at, run_len = (rnd.randrange(n), rnd.randint(3, 6)) if rnd.random() < lit * 4 else (-99, 0)
+            za, zb = z0 + 0.33 + j * 2.6, z0 + 2.87 + j * 2.6
             for i in range(n):
-                zc = z0 + 0.3 + 1.3 + j * 2.6
-                mat = m["glass_lit"] if run_at <= i < run_at + run_len else m["glass_tower"]
+                a, b = P[i], P[i + 1]
+                L = math.dist(a, b)
+                nx, ny = (b[1] - a[1]) / L, -(b[0] - a[0]) / L
+                g = 0.03 / L
+                a_, b_ = (a[0] + (b[0] - a[0]) * g, a[1] + (b[1] - a[1]) * g), (b[0] - (b[0] - a[0]) * g, b[1] - (b[1] - a[1]) * g)
                 # each pane is tilted a hair, as real unitised panels are: the reflection breaks up per pane
-                G.plane(mat, (MOD - 0.07, 2.54), at=(i * MOD + MOD / 2, -0.03, zc),
-                            rot=(90 + rnd.uniform(-0.45, 0.45), 0, rnd.uniform(-0.5, 0.5)))
-        if detail:
-            for zt in (z0 + 0.3, z0 + 2.9, z0 + 5.5):
-                G.box(m["darkmetal"], (length, 0.1, 0.06), at=(length / 2, -0.06, zt))
-    for i in range(n + 1):
-        x = i * MOD
-        G.box(m["darkmetal"], (0.07, 0.16, H), at=(x, -0.09, LOBBY_TOP + H / 2))
-        if fins and i % 2 == 1:
-            G.box(m["fin"], (0.055, 0.6, H - 0.4), at=(x, -0.42, LOBBY_TOP + H / 2 + 0.2))
+                t1, t2 = rnd.uniform(-0.008, 0.008), rnd.uniform(-0.008, 0.008)
+                at = lambda p, o, z: (p[0] + nx * (0.03 + o), p[1] + ny * (0.03 + o), z)
+                u0, u1 = along[i] + 0.03, along[i + 1] - 0.03
+                G.add_raw(m["glass_lit"] if run_at <= i < run_at + run_len else m["glass_tower"],
+                          [at(a_, -t1 - t2, za), at(b_, t1 - t2, za), at(b_, t1 + t2, zb), at(a_, -t1 + t2, zb)],
+                          [[0, 1, 2, 3]], [[(u0, za), (u1, za), (u1, zb), (u0, zb)]])
+    H = ROOF_Z - LOBBY_TOP
+    for i in range(n):
+        x, y = OUTLINE[i]
+        d = mitre([P[i - 1] if i else OUTLINE[-1], P[i], P[i + 1]])[1]
+        with G.at((x, y, 0), rz=math.degrees(math.atan2(d[0], -d[1]))):
+            G.box(m["darkmetal"], (0.07, 0.2, H), at=(0, -0.06, LOBBY_TOP + H / 2))
+    # the stone fins: two to a storey, short at the top, sweeping out towards the nose further down
+    for i in range(NFLOORS):
+        for k in (0, 1):
+            t = fin_angle(REACHES[15 - (2 * i + k)])
+            z = floor_z(i + 1) + 0.2 + k * 3.2
+            for sx in (-1, 1):
+                p = flank(t, 0, max(3, round(12 * t / TN))) if sx > 0 else flank(0, t, max(3, round(12 * t / TN)), -1)
+                ribbon(G, STONE, p, -0.02, 0.5, z, z + 1.15)
+    # a slim line of light in both corners between prow and wing
+    for sx in (-1, 1):
+        G.box(m["led_blue"], (0.12, 0.08, H - 1.0), at=(sx * (HALF + 0.5), YJ - 0.1, LOBBY_TOP + H / 2))
 
 
-def crown(G, m, length, sign=False):
-    H = CROWN_Z - ROOF_Z
-    n = int(length / 0.8)
-    for i in range(n + 1):
-        G.box(m["fin"], (0.06, 0.45, H), at=(i * length / n, -0.25, ROOF_Z + H / 2))
-    G.box(m["darkmetal"], (length, 0.5, 0.25), at=(length / 2, -0.25, CROWN_Z + 0.1))
-    G.box(m["light_soft"], (length - 1.0, 0.05, 0.06), at=(length / 2, -0.52, ROOF_Z + 0.34))
-    G.box(m["darkmetal"], (length, 0.5, 0.3), at=(length / 2, -0.25, ROOF_Z + 0.15))
-    G.box(m["spandrel"], (length, 0.05, H - 0.5), at=(length / 2, 0.1, ROOF_Z + H / 2))
+def crest(s):
+    """Top of the crown above the roof deck; s = 0 at the wing, 1 at the nose."""
+    return 3.9 + 8.4 * s - 6.1 * s * s
+
+
+def crown(G, m, sign=False, lining=False, detail=True):
+    """The arched parapet round the roof deck (world frame)."""
+    STONE = _stone()
+    NS = 20
+    ribbon(G, STONE, PLAN, -0.5, 0.3, ROOF_Z - 0.5, ROOF_Z + 1.05, closed=True)
+    FR = flank(TN, 0, NS)
+    for sx in (-1, 1):
+        ss = [1 - k / NS for k in range(NS + 1)]
+        path = FR
+        if sx < 0:
+            ss, path = ss[::-1], [(-x, y) for x, y in reversed(FR)]
+        top = [ROOF_Z + crest(s) for s in ss]
+        ribbon(G, STONE, path, -0.55, 0.55, [z - (1.5 + 0.4 * s) for z, s in zip(top, ss)], top, nz=2)
+        for q in range(2 if detail else 1):                                 # louvres under the arch
+            ribbon(G, STONE, path, -0.3, 0.02, [z - (2.1 + 0.4 * s) - q * 0.5 for z, s in zip(top, ss)], [z - (1.94 + 0.4 * s) - q * 0.5 for z, s in zip(top, ss)])
+        ribbon(G, m["light_soft"], path, -0.62, -0.58, [z - (1.45 + 0.4 * s) for z, s in zip(top, ss)], [z - (1.39 + 0.4 * s) for z, s in zip(top, ss)])
+        for k in range(1, NS, 2):                                           # posts that carry it
+            d = mitre(path[k - 1:k + 2])[1]
+            h = top[k] - ROOF_Z - 1.05 - 1.4
+            with G.at((path[k][0], path[k][1], 0), rz=math.degrees(math.atan2(d[0], -d[1]))):
+                G.box(STONE, (0.2, 0.5, h), at=(0, 0.1, ROOF_Z + 1.05 + h / 2))
+        # square caps of the wings
+        for (cx, cy, w, d_) in ((WX - 0.1, (YJ + D) / 2, 0.4, D - YJ + 0.6), ((WX + HALF) / 2, YJ + 0.1, WX - HALF + 0.5, 0.4)):
+            G.box(STONE, (w, d_, 3.4), at=(sx * cx, cy, ROOF_Z + 1.05 + 1.5), maxseg=1.2)
+    G.box(STONE, (2 * WX, 0.4, 3.4), at=(0, D - 0.1, ROOF_Z + 1.05 + 1.5), maxseg=1.6)
+    # the plain panel over the nose, with its horns, carries the name
+    z1 = ROOF_Z + crest(1)
+    G.box(STONE, (2 * NOSE + 0.3, 0.5, crest(1) - 0.9), at=(0, -0.02, ROOF_Z + 0.9 + (crest(1) - 0.9) / 2), maxseg=1.0, bevel=0.03)
+    G.box(STONE, (2 * NOSE + 1.2, 1.1, 0.5), at=(0, -0.1, z1 + 0.1), bevel=0.04, maxseg=1.2)
+    for sx in (-1, 1):
+        G.box(STONE, (0.7, 1.3, crest(1) + 1.0), at=(sx * (NOSE + 0.15), -0.12, ROOF_Z - 0.4 + (crest(1) + 1.0) / 2), bevel=0.05, maxseg=1.0)
+    G.box(m["light_soft"], (2 * NOSE - 1.6, 0.05, 0.07), at=(0, -0.36, ROOF_Z + 1.15))
+    if lining:
+        for i in range(6):                                                  # and behind the name, where the plant looks at it
+            G.box(m["stone_wall"], (1.9, 0.08, crest(1) - 1.0), at=(-5.0 + i * 2.0, 0.3, ROOF_Z + 0.5 + crest(1) / 2), maxseg=0.8)
+        for i in range(7):
+            G.box(m["bronze"], (0.06, 0.1, crest(1) - 1.0), at=(-6.0 + i * 2.0, 0.3, ROOF_Z + 0.5 + crest(1) / 2))
+        with G.group("sign_crown_in", bake="none"):
+            G.plane(m["sign_logo"], (5.0, 1.49), at=(-3.0, 0.4, ROOF_Z + 3.7), rot=(90, 0, 180), uvfit=True)
+        # inside: stone panels with bronze joints along the wings and the back
+        for a, b in (((WX - 0.4, YJ + 0.4), (WX - 0.4, D - 0.4)), ((WX - 0.4, D - 0.4), (-WX + 0.4, D - 0.4)), ((-WX + 0.4, D - 0.4), (-WX + 0.4, YJ + 0.4))):
+            for p, q in zip([a] + _steps(a, b, 2.0), _steps(a, b, 2.0)):
+                L = math.dist(p, q)
+                with G.at(((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, 0), rz=math.degrees(math.atan2(q[1] - p[1], q[0] - p[0]))):
+                    G.box(m["stone"], (L - 0.05, 0.08, 3.9), at=(0, 0, ROOF_Z + 2.0), maxseg=0.8)
+                    G.box(m["bronze"], (0.05, 0.1, 3.9), at=(-L / 2, 0, ROOF_Z + 2.0))
     if sign:
         with G.group("sign_crown", bake="none"):
-            G.plane(m["sign_logo"], (10.4, 3.1), at=(length - 7.2, -0.62, ROOF_Z + 2.45), rot=(90, 0, 0), uvfit=True)
+            G.plane(m["sign_logo"], (9.7, 2.89), at=(0, -0.3, ROOF_Z + 1.35 + (crest(1) - 1.3) / 2), rot=(90, 0, 0), uvfit=True)
+
+
+def terraces(G, m, plants=True):
+    """The podium roof in front of the curved flanks: paving, a planted edge and the wings' own feet below."""
+    import kit
+    STONE = _stone()
+    for sx in (-1, 1):
+        G.box(m["paving"], (W / 2 - 4.6, YJ, 0.12), at=(sx * (W / 2 + 4.6) / 2, YJ / 2, LOBBY_TOP + 0.02), maxseg=1.6)
+        for (x, y, w, d) in ((12.9, 1.0, 12.6, 1.3), (19.0, 9.6, 1.3, 15.6)):
+            G.box(STONE, (w, d, 0.62), at=(sx * x, y, LOBBY_TOP + 0.35), bevel=0.03, maxseg=1.4)
+            G.box(m["soil"], (w - 0.24, d - 0.24, 0.04), at=(sx * x, y, LOBBY_TOP + 0.66))
+        if plants:
+            rg = random.Random(5 + sx)
+            v, f = [], []
+            for _ in range(620):
+                e = rg.random() < 0.45
+                x = rg.uniform(6.8, 19.0) if e else rg.uniform(18.5, 19.5)
+                y = rg.uniform(0.55, 1.45) if e else rg.uniform(2.0, 17.2)
+                a_ = rg.uniform(0, 6.283)
+                d = Vector((math.cos(a_) * 0.6, math.sin(a_) * 0.6, rg.uniform(0.5, 1.1))).normalized()
+                kit._leaf(v, f, Vector((sx * x, y, LOBBY_TOP + 0.64)), d, Vector((0, 0, 1)), rg.uniform(0.35, 0.85), rg.uniform(0.05, 0.09))
+            G.add_raw(m["leaf"], v, f)
+            for k, (x, y) in enumerate(((13.6, 1.0), (19.0, 4.6), (19.0, 10.4))):
+                with G.at((sx * x, y, LOBBY_TOP + 0.55)):
+                    kit.indoor_tree(G, m, 4.2 - 0.3 * k, seed=11 + k + (3 if sx > 0 else 0), leaves=420, pot=False)
+        # the wing down to the ground
+        cx, w = sx * (WX + W / 2) / 2, WX - W / 2
+        G.box(m["glass_dark"], (w - 0.5, D - YJ - 0.5, LOBBY_TOP), at=(cx, (YJ + D) / 2, LOBBY_TOP / 2))
+        for x in (W / 2 + 0.35, WX - 0.4):
+            for y in (YJ + 0.4, D - 0.4):
+                G.box(STONE, (0.8, 0.8, LOBBY_TOP), at=(sx * x, y, LOBBY_TOP / 2), maxseg=1.4)
+        for z, h in ((LOBBY_TOP - 0.35, 0.9), (LOBBY_TOP - 2.0, 0.7), (0.25, 0.5)):
+            G.box(STONE, (w + 0.4, D - YJ + 0.4, h), at=(cx + sx * 0.1, (YJ + D) / 2, z), maxseg=1.4, bevel=0.03)
 
 
 def podium(G, m, length, glazed, entrance=False):
     """Stone frame and lobby glazing from ground to LOBBY_TOP in the current local frame."""
+    STONE = _stone()
     piers = int(round(length / 8.0))
     for i in range(piers + 1):
         x = min(max(i * length / piers, 0.55), length - 0.55)
-        G.box(m["stone"], (1.1, 1.1, LOBBY_TOP - 0.6), at=(x, 0.1, (LOBBY_TOP - 0.6) / 2), bevel=0.03)
-    G.box(m["stone"], (length + 0.5, 1.3, 0.6), at=(length / 2, 0.05, LOBBY_TOP - 0.3), bevel=0.04)
+        G.box(STONE, (1.1, 1.1, LOBBY_TOP - 0.6), at=(x, 0.1, (LOBBY_TOP - 0.6) / 2), bevel=0.03)
+    G.box(STONE, (length + 0.5, 1.3, 0.6), at=(length / 2, 0.05, LOBBY_TOP - 0.3), bevel=0.04)
     G.box(m["darkmetal"], (length, 0.2, 0.12), at=(length / 2, -0.5, LOBBY_TOP - 0.66))
     if not glazed:
-        G.box(m["stone"], (length, 0.3, LOBBY_TOP - 0.6), at=(length / 2, 0.3, (LOBBY_TOP - 0.6) / 2))
+        G.box(STONE, (length, 0.3, LOBBY_TOP - 0.6), at=(length / 2, 0.3, (LOBBY_TOP - 0.6) / 2))
         return
     n = int(round(length / MOD))
     for i in range(n):
@@ -101,8 +311,8 @@ def entrance(G, m):
     cx = 20.0
     # stone portal
     for sx in (-1, 1):
-        G.box(m["stone"], (0.9, 1.5, 6.6), at=(cx + sx * 3.55, -0.35, 3.3), bevel=0.03)
-    G.box(m["stone"], (8.0, 1.5, 1.9), at=(cx, -0.35, 5.65), bevel=0.03)
+        G.box(_stone(), (0.9, 1.5, 6.6), at=(cx + sx * 3.55, -0.35, 3.3), bevel=0.03)
+    G.box(_stone(), (8.0, 1.5, 1.9), at=(cx, -0.35, 5.65), bevel=0.03)
     with G.group("sign_portal", bake="none"):
         G.plane(m["sign_logo"], (4.4, 1.31), at=(cx, -1.12, 5.65), rot=(90, 0, 0), uvfit=True)
     # glazing above the doors and sidelights
@@ -138,29 +348,32 @@ def entrance(G, m):
 
 def roof_silhouette(G, m):
     """Low-detail roof plant seen from the street and the skyline shots (world frame)."""
-    G.box(m["concrete"], (W - 0.6, D - 0.6, 0.3), at=(0, D / 2, ROOF_Z - 0.15))
-    for cx in (-9.0, -2.5):
-        G.box(m["stone"], (5.2, 4.2, 4.4), at=(cx, 16, ROOF_Z + 2.2), bevel=0.05)
-        G.cyl(m["steel"], 1.7, 0.9, at=(cx, 16, ROOF_Z + 4.85), seg=20)
-    G.box(m["concrete"], (7, 6, 3.4), at=(11, 17, ROOF_Z + 1.7))
+    G.extrude(m["concrete"], off(PLAN, -0.3, True), 0.3, at=(0, 0, ROOF_Z - 0.3))
+    for cx in (4.6, 11.2):
+        G.box(m["white"], (4.4, 4.4, 3.4), at=(cx, 8.6, ROOF_Z + 2.4), bevel=0.05)
+        G.cyl(m["steel"], 1.7, 0.9, at=(cx, 8.6, ROOF_Z + 4.5), seg=20)
+    G.box(m["concrete"], (10.2, 5.6, 3.6), at=(-10.2, 16.5, ROOF_Z + 1.8))
 
 
-def tower_exterior(G, m, seed=7, lobby_glazed=("front", "left", "right"), detail=True):
-    rnd = random.Random(seed)
+def podium_all(G, m, glazed=("front", "left", "right"), full=True):
+    """Ground floor and mezzanine: the reception behind stone columns, tied by two stone bands."""
+    STONE = _stone()
     for origin, rz, length, name in FACES:
         with G.at(origin, rz=rz):
-            curtain_wall(G, m, length, rnd, fins=name != "back", detail=detail, lit=0.0)
-            crown(G, m, length, sign=name == "front")
-            podium(G, m, length, glazed=name in lobby_glazed, entrance=name == "front")
-            if name == "front":
+            podium(G, m, length, glazed=name in glazed, entrance=name == "front" and full)
+            if name == "front" and full:
                 entrance(G, m)
-                # the blue light blade on the left corner
-                G.box(m["led_blue"], (0.16, 0.05, ROOF_Z - LOBBY_TOP + 4.0), at=(0.45, -0.75, (ROOF_Z + LOBBY_TOP + 4.0) / 2))
-                G.box(m["darkmetal"], (0.4, 0.1, ROOF_Z - LOBBY_TOP + 4.0), at=(0.45, -0.68, (ROOF_Z + LOBBY_TOP + 4.0) / 2))
-    # corner posts
-    for x in (-W / 2, W / 2):
-        for y in (0, D):
-            G.box(m["darkmetal"], (0.3, 0.3, ROOF_Z - LOBBY_TOP), at=(x, y, (ROOF_Z + LOBBY_TOP) / 2))
+                for x, w in ((8.0, 16.5), (32.0, 16.5)):
+                    G.box(STONE, (w, 0.5, 0.7), at=(x, -0.12, LOBBY_TOP - 2.0), bevel=0.03, maxseg=1.4)
+            elif name != "back":
+                G.box(STONE, (length, 0.5, 0.7), at=(length / 2, -0.12, LOBBY_TOP - 2.0), bevel=0.03, maxseg=1.4)
+
+
+def tower_exterior(G, m, seed=7):
+    podium_all(G, m)
+    terraces(G, m)
+    shaft(G, m, seed=seed)
+    crown(G, m, sign=True)
     roof_silhouette(G, m)
 
 

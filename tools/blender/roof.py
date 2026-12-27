@@ -33,7 +33,7 @@ def ex(v):
 
 # ----------------------------------------------------------------------------- deck, crown, penthouse
 with G.group("deck", bake="lm", lm="lm_roof"):
-    G.box(DECK, (B.W, B.D, 0.3), at=(0, B.D / 2, -0.15))
+    G.extrude(DECK, B.off(B.PLAN, -0.1, True), 0.3, at=(0, 0, -0.3))
     # penthouse: lift overrun and stair core
     G.box(m["stone_wall"], (9.6, 0.3, 3.5), at=(-10.2, 19.0, 1.75))
     lw, lh = 1.4, 2.5
@@ -46,55 +46,36 @@ with G.group("deck", bake="lm", lm="lm_roof"):
         G.box(m["stone_wall"], (0.3, 5.0, 3.5), at=(x, 16.5, 1.75))
     G.box(m["concrete"], (10.2, 5.6, 0.25), at=(-10.2, 16.5, 3.62))
     # plinths under the two cells and the pump skid
-    for cx in (CX, CX + 6.6):
+    for cx in (CX, CX + 5.7):
         G.box(m["concrete"], (S + 0.6, S + 0.6, 0.2), at=(cx, CY, 0.1))
 with G.group("crown", bake="vc"):
-    for origin, rz, length, name in B.FACES:
-        with G.at((origin[0], origin[1], -B.ROOF_Z), rz=rz):
-            H = B.CROWN_Z - B.ROOF_Z
-            n = int(length / 0.8)
-            for i in range(n + 1):
-                G.box(m["fin"], (0.06, 0.45, H), at=(i * length / n, -0.25, B.ROOF_Z + H / 2))
-            G.box(m["darkmetal"], (length, 0.5, 0.25), at=(length / 2, -0.25, B.CROWN_Z + 0.1))
-            G.box(m["darkmetal"], (length, 0.5, 1.1), at=(length / 2, -0.25, B.ROOF_Z + 0.55))
-            if name in ("back", "right"):
-                G.box(m["spandrel"], (length, 0.05, H - 1.2), at=(length / 2, 0.1, B.ROOF_Z + 1.1 + (H - 1.2) / 2))
-                # inner lining: stone panels with bronze joints, washed by the light line at its foot
-                k_ = int(length / 2.0)
-                for i in range(k_):
-                    G.box(m["stone"], (2.0 - 0.05, 0.08, 3.9), at=(1.0 + i * 2.0, 0.22, B.ROOF_Z + 2.0), maxseg=0.8)
-                    G.box(m["bronze"], (0.05, 0.05, 3.9), at=(i * 2.0, 0.22, B.ROOF_Z + 2.0))
-                G.box(m["bronze"], (length, 0.16, 0.06), at=(length / 2, 0.22, B.ROOF_Z + 3.98))
+    with G.at((0, 0, -B.ROOF_Z)):
+        B.crown(G, m, lining=True)
     B.lift_portal(G, m, B.LIFT_X, B.LOBBY_BACK, open_cabin=True, prefix="lift")
     B.lift_portal(G, m, B.LIFT_B_X, B.LOBBY_BACK, open_cabin=False, prefix="liftB")
 with G.group("tower_body", bake="vc", far=1):
     # the building below, seen in the farewell pull-back
-    rnd = random.Random(7)
-    for origin, rz, length, name in B.FACES:
-        with G.at((origin[0], origin[1], -B.ROOF_Z), rz=rz):
-            B.curtain_wall(G, m, length, rnd, fins=name != "back", detail=False, lit=0.2)
-            B.podium(G, m, length, glazed=False)
-            if name == "front":
-                # the ground floor seen from the air: lobby glazing behind the columns and a stone base course
-                G.box(m["glass_dark"], (B.W - 1.2, B.D - 1.2, B.LOBBY_TOP - 0.4), at=(B.W / 2, B.D / 2, (B.LOBBY_TOP - 0.4) / 2))
-                G.box(m["stone"], (B.W + 3.0, B.D + 3.0, 0.5), at=(B.W / 2, B.D / 2, 0.2))
-                # entrance portal with its sign, and the sign on the crown, as on arrival
-                for sx in (-1, 1):
-                    G.box(m["stone"], (0.9, 1.5, 6.6), at=(20.0 + sx * 3.55, -0.35, 3.3))
-                G.box(m["stone"], (8.0, 1.5, 1.9), at=(20.0, -0.35, 5.65))
-                with G.group("sign_portal", bake="none"):
-                    G.plane(m["sign_logo"], (4.4, 1.31), at=(20.0, -1.12, 5.65), rot=(90, 0, 0), uvfit=True)
-                with G.group("sign_crown", bake="none"):
-                    G.plane(m["sign_logo"], (10.4, 3.1), at=(length - 7.2, -0.62, B.ROOF_Z + 2.45), rot=(90, 0, 0), uvfit=True)
+    with G.at((0, 0, -B.ROOF_Z)):
+        B.shaft(G, m, lit=0.2)
+        B.podium_all(G, m, full=False)
+        B.terraces(G, m, plants=False)
+        # the ground floor seen from the air: lobby glazing behind the columns and a stone base course
+        G.box(m["glass_dark"], (B.W - 1.2, B.D - 1.2, B.LOBBY_TOP - 0.4), at=(0, B.D / 2, (B.LOBBY_TOP - 0.4) / 2))
+        G.box(m["stone"], (B.W + 3.0, B.D + 3.0, 0.5), at=(0, B.D / 2, 0.2))
+        # entrance portal with its sign, and the sign on the crown, as on arrival
+        for sx in (-1, 1):
+            G.box(B._stone(), (0.9, 1.5, 6.6), at=(sx * 3.55, -0.35, 3.3))
+        G.box(B._stone(), (8.0, 1.5, 1.9), at=(0, -0.35, 5.65))
+        with G.group("sign_portal", bake="none"):
+            G.plane(m["sign_logo"], (4.4, 1.31), at=(0, -1.12, 5.65), rot=(90, 0, 0), uvfit=True)
+        with G.group("sign_crown", bake="none"):
+            G.plane(m["sign_logo"], (9.7, 2.89), at=(0, -0.3, B.ROOF_Z + 1.35 + (B.crest(1) - 1.3) / 2), rot=(90, 0, 0), uvfit=True)
 with G.group("roof_lights", bake="none"):
     for x in (-13.5, -6.6):
         G.box(m["light_warm"], (0.3, 0.06, 0.12), at=(x, B.LOBBY_BACK - 0.05, 2.9))
         G.marker("glow", f"bulk{x}", (x, B.LOBBY_BACK - 0.2, 2.9), color="#ffd9a0", size=2.2)
     # light line at the foot of the parapet
-    for y in (0.5, B.D - 0.5):
-        G.box(m["light_soft"], (B.W - 2.0, 0.04, 0.05), at=(0, y, 0.06))
-    for x in (-B.W / 2 + 0.5, B.W / 2 - 0.5):
-        G.box(m["light_soft"], (0.04, B.D - 2.0, 0.05), at=(x, B.D / 2, 0.06))
+    B.ribbon(G, m["light_soft"], B.PLAN, -0.6, -0.54, 0.04, 0.09, closed=True)
     # red obstruction light on a mast
     G.sphere(m["led_red"], 0.09, at=(X1 - 1.2, Y1 - 1.2, 6.4), seg=10, rings=6)
     G.marker("glow", "obstruction", (X1 - 1.2, Y1 - 1.2, 6.4), color="#ff3b2b", size=3.0, blink=[1.6, 0.5, 0])
@@ -102,7 +83,7 @@ G.cyl(m["galv"], 0.05, 6.3, at=(X1 - 1.2, Y1 - 1.2, 3.15), seg=8)
 
 # a strip of roof garden along the west edge and by the penthouse
 with G.group("garden", bake="vc"):
-    for gx, gy, L_, rz_, th_, sd_ in ((-18.2, 7.5, 9.0, 90, 3.0, 3), (-1.6, 19.6, 6.4, 90, 3.4, 6)):
+    for gx, gy, L_, rz_, th_, sd_ in ((-13.9, 10.7, 6.4, 111.5, 3.0, 3), (-1.6, 19.6, 6.4, 90, 3.4, 6)):
         with G.at((gx, gy, 0), rz=rz_):
             G.box(m["stone"], (L_, 1.3, 0.6), base=True, bevel=0.03, maxseg=0.9)
             G.box(m["soil"], (L_ - 0.16, 1.14, 0.04), at=(0, 0, 0.59))
@@ -262,7 +243,7 @@ with G.at((CX, CY, 0.2)):
     G.marker("spray", "ct", (0, 0, 3.15), radius=1.9, height=2.3, attach="ct_dist")
 
 # the neighbouring cell stays assembled so the visitor always sees what the whole looks like
-with G.at((CX + 6.6, CY, 0.2)):
+with G.at((CX + 5.7, CY, 0.2)):
     with G.group("ct2", bake="vc"):
         frame()
         louvres()
@@ -309,13 +290,13 @@ G.hotspot("distribution", (CX - 1.0, CY + 1.9, 3.3 + 1.25))
 G.hotspot("fill", (CX - 1.6, CY + S / 2 - 0.2, 2.6 + 0.55))
 G.hotspot("basin", (CX - 1.1, CY + S / 2 - 0.3, 0.95))
 # the edge of the roof, the walk back to the lift, and the farewell flight
-G.shot("edge", (-11.0, 4.6, 1.72), (-40.0, -60.0, -6.0), fov=60)
-G.stand("edge", (-8.9, 3.2, 0), (-11.0, 4.6, 1.6))
+G.shot("edge", (-9.2, 5.4, 1.78), (-40.0, -60.0, -6.0), fov=60)
+G.stand("edge", (-7.4, 3.3, 0), (-9.2, 5.4, 1.6))
 G.shot("back1", (-9.0, 8.5, 1.7), (-8.2, 14.0, 1.6), fov=55)
 G.shot("back2", (B.LIFT_X + 0.3, 11.2, 1.68), (B.LIFT_X, 15.0, 1.55), fov=52)
 G.stand("lift", (B.LIFT_X + 1.7, 12.9, 0), (B.LIFT_X + 0.3, 11.2, 1.6))
 G.hotspot("lift", (B.LIFT_X, B.LOBBY_BACK - 0.1, 2.9))
-G.shot("fare1", (-15.0, 0.5, 8.5), (-20.0, -60.0, -10.0), fov=58)
+G.shot("fare1", (-10.2, 5.2, 11.5), (-20.0, -60.0, -8.0), fov=58)
 G.shot("fare2", (-52.0, -58.0, 34.0), (2.0, 10.0, -14.0), fov=50)
 G.shot("fare3", (-128.0, -180.0, 86.0), (0.0, -24.0, -40.0), fov=44)   # high enough to hold the tower, its plot and the park
 
@@ -323,13 +304,17 @@ objs = G.finish()
 
 # ----------------------------------------------------------------------------- light: dusk sky, warm floods on the plant
 set_sky("dusk")
-for pos, tgt, pw in (((-1.0, 13.5, 3.2), (CX, CY, 3.0), 300), ((CX - 5.0, CY - 4.5, 0.6), (CX, CY, 4.0), 180), ((CX + 9.5, CY + 5.0, 0.6), (CX + 6.6, CY, 3.5), 150), ((-10.0, 12.8, 3.0), (-9.0, 10.0, 0.0), 110)):
+for pos, tgt, pw in (((-1.0, 13.5, 3.2), (CX, CY, 3.0), 300), ((CX - 5.0, CY - 4.5, 0.6), (CX, CY, 4.0), 180), ((CX + 9.5, CY + 5.0, 0.6), (CX + 5.7, CY, 3.5), 150), ((-10.0, 12.8, 3.0), (-9.0, 10.0, 0.0), 110)):
     add_area(pos, 0.5, pw, color=(1.0, 0.82, 0.6), target=tgt, shape="DISK")
 add_area((B.LIFT_X, 15.3, 2.6), 1.4, 30, color=(1.0, 0.9, 0.75), rot=(0, 0, 0))
 for x in (-14.0, -4.0, 6.0, 16.0):
     add_area((x, B.D - 0.9, 0.15), (8.0, 0.1), 60, color=(1.0, 0.82, 0.6), target=(x, B.D - 0.2, 3.0))
-for y in (6.0, 13.0, 20.0):
-    add_area((B.W / 2 - 0.9, y, 0.15), (0.1, 6.0), 50, color=(1.0, 0.82, 0.6), target=(B.W / 2 - 0.2, y, 3.0))
+for sx in (-1, 1):
+    add_area((sx * (B.WX - 1.2), 22.4, 0.15), (0.1, 6.0), 50, color=(1.0, 0.82, 0.6), target=(sx * (B.WX - 0.5), 22.4, 3.0))
+# and the inside of the arch, from the planter line
+for sx in (-1, 1):
+    for x, y in ((9.0, 4.4), (13.2, 9.2), (15.4, 14.6)):
+        add_area((sx * (x - 0.6), y + 0.4, 0.3), 0.4, 34, color=(1.0, 0.8, 0.56), target=(sx * (x + 1.2), y - 0.7, 5.4), shape="DISK")
 # wash the penthouse walls so they do not read as black slabs at dusk
 add_area((-2.5, 16.5, 2.6), 1.0, 110, color=(1.0, 0.84, 0.64), target=(-5.4, 16.5, 1.6), shape="DISK")
 add_area((-10.0, 11.0, 2.8), 1.0, 130, color=(1.0, 0.84, 0.64), target=(-10.0, 14.0, 1.6), shape="DISK")
@@ -348,8 +333,11 @@ def set_explode(k):
 
 
 if arg("--preview"):
+    render_preview("roof_front", (-30, -99, 23 - B.ROOF_Z), (-1, 8, 30.5 - B.ROOF_Z), fov=47, res=(960, 540), samples=32)
+    render_preview("roof_air", (-34, -30, 24), (0, 12, 0), fov=50, res=(960, 540), samples=32)
+    render_preview("roof_arrive", (B.LIFT_X + 0.5, 13.0, 1.66), (CX, CY, 2.6), fov=58, res=(960, 540), samples=32)
     render_preview("roof_tower", (-2.6, 13.4, 1.8), (CX + 0.4, CY, 2.9), fov=58, res=(960, 540), samples=32)
-    render_preview("roof_edge", (-11.0, 4.6, 1.72), (-40.0, -60.0, -6.0), fov=60, res=(960, 540), samples=32)
+    render_preview("roof_edge", (-9.2, 5.4, 1.78), (-40.0, -60.0, -6.0), fov=60, res=(960, 540), samples=32)
     set_explode(1)
     render_preview("roof_fan", (-3.4, 15.0, 2.0), (CX, CY, 7.4), fov=62, res=(960, 540), samples=32)
     render_preview("roof_fill", (-0.6, 12.8, 1.9), (CX, CY, 3.0), fov=52, res=(960, 540), samples=32)
@@ -358,7 +346,7 @@ if arg("--still"):
     render_still("floor-roof", (-2.6, 13.4, 1.8), (CX + 0.4, CY, 2.9), fov=58, res=(1280, 880), samples=128)
 if not arg("--nobake"):
     fast = arg("--fast")
-    cull_hidden([o for o in objs if o.get("bake") == "lm"], (-B.W / 2, 0, 0), (B.W / 2, B.D, 30))
+    cull_hidden([o for o in objs if o.get("bake") == "lm"], (-B.WX, 0, 0), (B.WX, B.D, 30))
     bake_lightmap("lm_roof", size=1024 if fast else 2048, samples=48 if fast else 200)
     # bake the layers apart so the inner parts carry light, then close the tower again for export
     set_explode(1)

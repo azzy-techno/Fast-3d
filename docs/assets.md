@@ -10,10 +10,12 @@ taken from a source whose licence allows commercial web use. Nothing is loaded f
 | `public/models/arrival.glb`, `floor.glb`, `roof.glb`, `cars.glb`, `ex_*.glb` | `tools/blender/*.py` (procedural geometry, Cycles-baked lighting) |
 | `public/tex/lm_*.webp` | Lightmaps baked by the same scripts |
 | `public/tex/env_lobby.webp`, `env_floor.webp` | Panoramas of our own scenes rendered in Cycles (reflection maps) |
-| `public/img/poster.webp`, `floor-*.webp` | Photographed in the tour itself by `tools/stills.mjs` |
+| `public/img/poster.webp`, `poster-night.webp`, `floor-*.webp` | Photographed in the tour itself by `tools/stills.mjs` |
 | `public/tex/sky_sunset.webp`, `sky_dusk.webp` | `tools/sky.mjs`: simulated atmosphere and volumetric clouds; the same sky lights the bakes |
 | `public/tex/marble.webp`, `polished.webp`, `granite.webp`, `carpet.webp` | `tools/surfaces.mjs`: procedural stone, concrete and carpet |
 | The city, trees, street furniture, distant traffic and sea | Generated in the browser by `src/engine/city` |
+| `web/src/art.mjs`, `web/src/js/covers.js` | Drawings and live 3D covers of the website, all made in code. The hard hats, map, book, plane and pipe joint use no outside models |
+| `web/src/js/region.json` | `web/tools/region.mjs`, from Natural Earth (public domain) through `world-atlas` |
 | `public/audio/*.ogg`, `chime.wav` | Procedural sound designs from `tools/audio/generate-service-sounds.py` (no recordings) |
 
 ## FAST material
@@ -21,7 +23,7 @@ taken from a source whose licence allows commercial web use. Nothing is loaded f
 | Files | Source |
 | --- | --- |
 | `public/brand/fast-logo*.png`, `fast-group-logo.png` | fast-arabia.com (FAST's own marks). `fast-logo-white.png` is a white silhouette generated from the same logo's alpha channel for dark backgrounds. |
-| `public/brand/certificates/*` | FAST's ISO 9001 / 14001 / 45001, LCGPA and Salamah certificates as published on fast-arabia.com. |
+| `public/brand/certificates/*`, `web/public/assets/certs/*` (same pictures, resized) | FAST's ISO 9001 / 14001 / 45001, LCGPA and Salamah certificates as published on fast-arabia.com. |
 | `public/brand/registrations/*.png`, `public/brand/partners/*.png` | Organisation and partner logos exactly as printed in the FAST O&M company profile (pp. 5, 25–26) and on fast-arabia.com. They remain the property of their owners and are shown only to state FAST's registrations and partnerships; each was checked by eye against the profile. |
 | `public/photos/*.webp` | FAST photographs from fast-arabia.com service galleries (resized). `fire-3` and the three `digital-*` images are flagged in `src/content/floors.ts` as the least certain picks. |
 | Copy in `src/content` | FAST O&M Company Profile 2026 (`FAST_OM_2026_SA.pdf`) and fast-arabia.com, including its Arabic pages. Page references are in the file headers. |
