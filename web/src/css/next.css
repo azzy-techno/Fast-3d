@@ -1239,6 +1239,68 @@ html[data-theme="dark"] .stage::before {
   }
 }
 
+/* ---------------------------------------- live 3D covers (partners, branches, careers ...) */
+.cv {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.cv .holo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+.cv .holo:active {
+  cursor: grabbing;
+}
+.hero--cover .hero-in {
+  pointer-events: none;
+}
+.hero--cover .hero-in > :is(.btns, .crumbs) > * {
+  pointer-events: auto;
+}
+.hero--cover .hero-in > * {
+  max-width: min(100%, 600px);
+}
+.hero--cover .hero-bg::after {
+  background: linear-gradient(180deg, transparent 62%, var(--deep) 100%), radial-gradient(44% 56% at 73% 52%, color-mix(in srgb, var(--cy) 34%, transparent), transparent 74%) !important;
+}
+[dir="rtl"] .hero--cover .hero-bg::after {
+  transform: scaleX(-1);
+}
+.cv-labels {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  direction: ltr;
+}
+.cv-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 7px 12px;
+  border-radius: 99px;
+  font-size: 0.8rem;
+  font-weight: 640;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--on-deep);
+  background: color-mix(in srgb, var(--deep-2) 86%, transparent);
+  border: 1px solid color-mix(in srgb, var(--on-deep) 12%, transparent);
+  opacity: 0;
+  transition: opacity 0.5s, background 0.3s, color 0.3s;
+}
+.cv-label.on {
+  opacity: 1;
+}
+.cv-label.hot {
+  background: #1f45b8;
+  color: #fff;
+}
+
 /* ------------------------------------------------------------- responsive */
 @media (max-width: 1420px) {
   .search-b kbd {
@@ -1260,6 +1322,22 @@ html[data-theme="dark"] .stage::before {
   }
   .hero--hub .hero-bg::after {
     background: radial-gradient(80% 32% at 50% 28%, color-mix(in srgb, var(--cy) 40%, transparent), transparent 74%) !important;
+  }
+  .hero--cover {
+    align-items: flex-end !important;
+  }
+  .hero--cover .hero-in {
+    padding-top: 52svh;
+  }
+  .hero--cover .crumbs {
+    display: none;
+  }
+  .hero--cover .hero-bg::after {
+    background: radial-gradient(80% 32% at 50% 28%, color-mix(in srgb, var(--cy) 36%, transparent), transparent 74%) !important;
+  }
+  .cv-label {
+    font-size: 0.7rem;
+    padding: 5px 9px;
   }
   .ring3d {
     inset: 60px 0 auto;

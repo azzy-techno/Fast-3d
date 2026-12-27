@@ -1,5 +1,6 @@
 // Shared state, data and markup helpers for every page template.
 import fs from "node:fs";
+import { skyline } from "./art.mjs";
 
 const json = (p) => JSON.parse(fs.readFileSync(new URL("../content/" + p, import.meta.url), "utf8"));
 export const D = json("legacy.json");
@@ -211,4 +212,5 @@ export const ctaBand = () => `
       <a class="cta-tel" href="tel:+966138311137">${ICON.phone}<span dir="ltr">${PHONE}</span></a>
     </div>
   </div>
+  ${skyline()}
 </section>`;

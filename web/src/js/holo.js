@@ -1,4 +1,4 @@
-// Entry point for every 3D canvas: the FAST Tower, the equipment viewer and the globe.
+// Entry point for every 3D canvas: the FAST Tower, the equipment viewer, the globe and the page covers.
 import { THREE, TAU, FAR, clamp, lerp, damp, smooth, makeStage, loadModel, animator, pause } from "./stage.js";
 import { equipment } from "./equipment.js";
 import LAND from "./land.json";
@@ -439,7 +439,7 @@ function globe(st) {
 export async function mount(canvas, { reduced = false } = {}) {
   const kind = canvas.dataset.holo;
   const st = makeStage(canvas, { reduced, reflections: kind !== "globe" });
-  const tick = await (kind === "tower" ? tower(st) : kind === "globe" ? globe(st) : equipment(st));
+  const tick = await (kind === "cover" ? (await import("./covers.js")).cover(st, tip) : kind === "tower" ? tower(st) : kind === "globe" ? globe(st) : equipment(st));
   await pause();
   st.resize();
   tick(0, 0.016);

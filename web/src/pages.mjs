@@ -1,13 +1,13 @@
 // Partners, branches, careers, contact, documents, insights and the 404 page.
 import { S, SITE, D, INSIGHTS, SVCS, ICON, PHONE, WA, MAPS, partnerPoints, OFFICES, model3d, esc, x, a, u, tr, pair, tour, isAr, btn, btn3d, rule, photo, ctaBand } from "./lib.mjs";
-import { shell, crumbs, hero } from "./layout.mjs";
+import { shell, crumbs, hero, cover3d } from "./layout.mjs";
 import { metaOf } from "./services.mjs";
 import { insCard, fmtDate, accentOf } from "./home.mjs";
 
 const page = (file, url, o) => {
   const m = metaOf(file);
   const c = crumbs([["Home", "/"], [o.crumb]]);
-  return shell({ url, page: o.page, cls: o.cls, title: m.title, desc: m.desc, keywords: m.keywords, body: hero({ ...o.hero, crumbHtml: c.html }) + o.body, ld: [c.ld, ...(o.ld || [])], og: o.hero.bg, preload: o.hero.bg, noindex: o.noindex });
+  return shell({ url, page: o.page, cls: o.cls, title: m.title, desc: m.desc, keywords: m.keywords, body: hero({ ...o.hero, crumbHtml: c.html }) + o.body, ld: [c.ld, ...(o.ld || [])], og: o.og, noindex: o.noindex });
 };
 
 // ---------------------------------------------------------------- partners
@@ -36,10 +36,10 @@ const partnersPage = () =>
       title: "Our Partners",
       lead: "Global expertise, delivered locally - thirteen international technology partners, from ManWinWin CMMS maintenance software to Industry 4.0 MES and AI operations platforms, integrated into a Saudi-delivered platform.",
       actions: btn("/contact?type=partnership", "Partner with FAST", { kind: "light" }) + btn3d("about", "Meet us in 3D"),
-      bg: "/assets/img/page-partners-hero.webp",
       code: "FAST-OM / NETWORK",
-      media: `<canvas class="amb" data-ambient="packets" aria-hidden="true"></canvas>`,
+      ...cover3d("partners", D.PARTNERS.map((p) => ({ raw: p.en[0] }))),
     },
+    og: "/assets/img/page-partners-hero.webp",
     body: `
 <section class="sheet sheet--ink pmap" id="partners">
   <div class="wrap">
@@ -97,10 +97,10 @@ const branchesPage = () =>
       title: "Global Presence",
       lead: "Headquartered in Dammam, Saudi Arabia - with branch offices in Sharjah (UAE), Bahrain and Delhi NCR (India) supporting industrial clients across the Gulf and South Asia.",
       actions: btn("/contact", "Contact a Branch", { kind: "light" }) + btn3d("", "Visit the head office in 3D"),
-      bg: "/assets/img/page-branches-hero.webp",
       code: "FAST-OM / OFFICES",
-      media: `<canvas class="amb" data-ambient="flow" aria-hidden="true"></canvas>`,
+      ...cover3d("branches", BRANCHES.map((b) => b[2])),
     },
+    og: "/assets/img/page-branches-hero.webp",
     body: `
 <section class="sheet sheet--ink pmap" id="branches">
   <div class="wrap">
@@ -142,10 +142,10 @@ const careersPage = () =>
       title: "Join FAST",
       lead: "We are always hiring engineers, supervisors and skilled trades - industrial jobs in Dammam and across the Eastern Province, Saudi Arabia.",
       actions: btn("/contact?type=careers", "Apply Now", { kind: "light" }) + btn3d("", "See where you would work"),
-      bg: "/assets/img/page-careers-hero.webp",
       code: "FAST-OM / PEOPLE",
-      media: `<canvas class="amb" data-ambient="dust" aria-hidden="true"></canvas>`,
+      ...cover3d("careers", [...SVCS.map((s) => [s.en.name, s.ar.name]), "Join FAST"], { colors: SVCS.map((s) => s.color).join(","), logo: "/assets/brand/fast-om-logo.png" }),
     },
+    og: "/assets/img/page-careers-hero.webp",
     body: `
 <section class="sheet careers" id="careers">
   <div class="wrap">
@@ -179,10 +179,10 @@ const contactPage = () =>
       title: "Contact Us",
       lead: "Reach our Business Development team for enquiries, RFQs and partnership proposals - from our head office in Dammam, Eastern Province.",
       actions: `<a class="btn btn-light" href="${WA}" target="_blank" rel="noopener" data-mag><span class="btn-l" ${x("Chat with us on WhatsApp")}</span><span class="btn-i">${ICON.wa}</span></a>` + btn("#form", "Send an enquiry", { kind: "ghost", icon: ICON.down }),
-      bg: "/assets/img/page-contact-hero.webp",
       code: "FAST-OM / CONTACT",
-      cls: "hero--short",
+      ...cover3d("contact", ["Phone", "Email", "Chat with us on WhatsApp", "Our head office"]),
     },
+    og: "/assets/img/page-contact-hero.webp",
     body: `
 <section class="sheet contact" id="contact">
   <div class="wrap">
@@ -284,10 +284,10 @@ const downloadsPage = () =>
       title: "Documents",
       lead: "The authoritative source for FAST documents - each credential as its own download.",
       actions: btn("/contact", "Request a Quote", { kind: "light" }) + btn3d("about", "See the certificates wall in 3D"),
-      bg: "/assets/img/page-downloads-hero.webp",
       code: "FAST-OM / DOCUMENTS",
-      cls: "hero--short",
+      ...cover3d("downloads", DOCS.map((f) => f[1]), { logo: "/assets/brand/fast-om-logo.png", pics: ["", "iso-9001", "iso-14001", "iso-45001", "", "lcgpa", "salamah"].map((f) => f && `assets/certs/${f}.webp`).join(",") }),
     },
+    og: "/assets/img/page-downloads-hero.webp",
     body: `
 <section class="sheet docs" id="downloads">
   <div class="wrap">
@@ -311,6 +311,8 @@ const INS_META = {
   en: { title: "Insights — Industrial Perspectives & Guidance | FAST O&M", desc: "Engineering notes, practical guides and industry perspectives from FAST O&M - cooling tower retrofit, Aramco vendor prequalification, MES & Industry 4.0 and more." },
   ar: { title: "رؤى ووجهات نظر صناعية | فاست للتشغيل والصيانة", desc: "ملاحظات هندسية وأدلة عملية ووجهات نظر صناعية من فاست - إعادة تأهيل أبراج التبريد، والتأهيل المسبق كمورّد لأرامكو، وأنظمة MES والصناعة 4.0 وغيرها." },
 };
+/** Articles in the pop-up book on the cover, each with the machine that stands up out of its pages. */
+const POPUPS = [["cooling-tower", "eq_mech"], ["mes-", "eq_auto"], ["electrical-", "eq_elec"]].map(([s, m]) => [INSIGHTS.find((i) => i.slug.startsWith(s)), m]);
 function insightsPage() {
   const c = crumbs([["Home", "/"], ["Insights"]]);
   const m = INS_META[S.lang];
@@ -321,9 +323,8 @@ ${hero({
   title: pair("Insights & industry perspectives", "رؤى ووجهات نظر صناعية"),
   lead: "Practical guides, engineering notes and industry perspectives from the FAST O&M team.",
   actions: btn("#index", "Read article", { kind: "light", icon: ICON.down }),
-  bg: "/assets/img/page-insights-hero.webp",
   code: "FAST-OM / NOTES",
-  cls: "hero--short",
+  ...cover3d("insights", POPUPS.map(([art]) => ({ raw: (art[S.lang] || art.en).title })), { slugs: POPUPS.map(([art]) => art.slug).join(","), models: POPUPS.map(([, m]) => model3d(m).slice(1)).join(","), pics: POPUPS.map(([art]) => art.bg.slice(1).replace(".webp", "-sm.webp")).join(",") }),
 })}
 <section class="sheet jrnl" id="index">
   <div class="wrap">
@@ -341,7 +342,7 @@ ${hero({
 </section>
 ${ctaBand()}`;
   const ld = [c.ld, { "@context": "https://schema.org", "@type": "Blog", name: "FAST O&M Insights", url: SITE + (isAr() ? "/ar" : "") + "/insights/", blogPost: INSIGHTS.map((art) => ({ "@type": "BlogPosting", headline: (art[S.lang] || art.en).title, url: SITE + (isAr() ? "/ar" : "") + "/insights/" + art.slug, datePublished: art.date })) }];
-  return shell({ url: "/insights/", page: "insights", title: m.title, desc: m.desc, body, ld, og: "/assets/img/page-insights-hero.webp", preload: "/assets/img/page-insights-hero.webp" });
+  return shell({ url: "/insights/", page: "insights", title: m.title, desc: m.desc, body, ld, og: "/assets/img/page-insights-hero.webp" });
 }
 
 function articlePage(art) {

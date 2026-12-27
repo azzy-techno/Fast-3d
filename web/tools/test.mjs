@@ -322,6 +322,50 @@ const GROUPS = {
     ok("English switch returns to English", (await page.go("/services/mechanical")) && (await page.until(() => document.documentElement.lang === "en")));
   },
 
+  /** The live covers of the six pages about people, places and paper, and the drawings on the home page. */
+  async covers({ ok, open }) {
+    const page = await open("/partners");
+    const live = () => page.until(() => document.querySelector(".hero .holo.is-live"), 25000);
+    const over = async (x, y) => {
+      await page.mouse.move(x - 30, y - 10);
+      await page.mouse.move(x, y, { steps: 5 });
+      return page.evaluate(() => (document.querySelector(".tip3d.on") || {}).textContent || "");
+    };
+    const bad = [];
+    for (const p of ["/partners", "/branches", "/careers", "/contact", "/downloads", "/insights/"]) {
+      if (p !== "/partners") await page.visit(p);
+      if (!(await live())) bad.push(p);
+      const s = await page.evaluate(() => { const h = document.querySelector(".hero").getBoundingClientRect(); return { tall: h.height >= Math.max(640, innerHeight) - 1, name: document.querySelector(".cv canvas").dataset.cover }; });
+      if (!s.tall || !s.name) bad.push(p + JSON.stringify(s));
+    }
+    ok("six pages have their own live 3D cover, all full height", !bad.length, bad.join(" "));
+    await page.visit("/downloads");
+    await live();
+    await sleep(2600);
+    const doc = await over(1060, 470);
+    ok("pointing at a certificate names the document", doc.length > 3, doc);
+    await page.visit("/branches");
+    await live();
+    ok("the map names the four offices", await page.until(() => document.querySelectorAll(".cv-label.on").length === 4, 9000));
+    await page.visit("/ar/branches");
+    await live();
+    ok("the map is labelled in Arabic on the Arabic page", await page.evaluate(() => [...document.querySelectorAll(".cv-label")].every((l) => /[\u0600-\u06FF]/.test(l.textContent))));
+    await page.visit("/");
+    const lit = async (sel, box) => {
+      await page.evaluate((s) => scrollTo({ top: document.querySelector(s).getBoundingClientRect().top + scrollY - innerHeight, behavior: "instant" }), box);
+      await sleep(900);
+      const a = await page.evaluate((s) => +document.querySelector(s).style.getPropertyValue("--k"), sel);
+      await page.evaluate((s) => { const r = document.querySelector(s).getBoundingClientRect(); scrollTo({ top: r.bottom + scrollY - innerHeight * 0.4, behavior: "instant" }); }, box);
+      await sleep(1500);
+      return [a, await page.evaluate((s) => +document.querySelector(s).style.getPropertyValue("--k"), sel)];
+    };
+    const vm = await lit(".vm-t", ".vm-t"), sky = await lit(".cta .sky", ".cta");
+    ok("the vision is lit by the scroll", vm[0] < 0.2 && vm[1] > 0.95, vm.join(" -> "));
+    ok("the skyline draws itself with the scroll", sky[0] < 0.2 && sky[1] > 0.95, sky.join(" -> "));
+    ok("the figures count what they show", await page.evaluate(() => document.querySelectorAll(".fx-years .p").length === 9 && document.querySelectorAll(".fx-blocks .p").length === 50 && document.querySelectorAll(".fx-people .p").length === 49 && document.querySelectorAll(".fx-nodes .p").length === 13));
+    ok("no errors on the covers", !page.errors.filter((e) => !noisy(e)).length, page.errors.join(" | "));
+  },
+
   async form({ ok, open }) {
     const page = await open("/contact");
     await page.show("#enq");

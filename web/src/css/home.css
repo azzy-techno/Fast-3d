@@ -314,8 +314,129 @@ html[lang="ar"] .floor-t {
   grid-template-columns: repeat(6, 1fr);
 }
 .nums-g > div {
-  padding: 8px clamp(12px, 1.6vw, 28px);
+  padding: 8px clamp(12px, 1.5vw, 26px);
   border-inline-start: 1px solid var(--line);
+}
+.nums-g > div:first-child {
+  border: 0;
+}
+/* every figure is drawn with as many parts as it counts */
+.fx {
+  display: block;
+  width: min(100%, 210px);
+  margin: 0 0 26px;
+  overflow: visible;
+}
+[dir="rtl"] .fx {
+  margin-inline-start: auto;
+  margin-inline-end: 0;
+}
+.fx .t {
+  stroke: var(--on-deep-3);
+  stroke-opacity: 0.55;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.fx .p {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.fx-blocks .p {
+  transform-origin: center bottom;
+}
+.fx .ln {
+  stroke-dasharray: 1;
+}
+.fx-nodes .ln {
+  stroke: var(--on-deep-3);
+  stroke-opacity: 0.5;
+  stroke-width: 1.6;
+}
+.fx .ring {
+  stroke: var(--g1);
+  stroke-width: 1.6;
+}
+.fx .hand {
+  stroke: var(--on-deep);
+  stroke-width: 4;
+  stroke-linecap: round;
+  transform-origin: 100px 80px;
+}
+.fx .spin {
+  transform-origin: 100px 74px;
+}
+.fx .ck {
+  stroke-dasharray: 1;
+}
+.js .nums-g > div:not(.in) .fx .p {
+  opacity: 0;
+  transform: scale(0.2);
+}
+.js .nums-g > div:not(.in) .fx-blocks .p {
+  transform: translateY(-60px);
+}
+.js .nums-g > div:not(.in) .fx :is(.ln, .ck) {
+  stroke-dashoffset: 1;
+}
+.fx .p {
+  transition: opacity 0.4s calc(var(--i) * 42ms + 200ms), transform 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) calc(var(--i) * 42ms + 200ms);
+}
+.fx :is(.ln, .ck) {
+  transition: stroke-dashoffset 0.8s var(--ease-io) calc(var(--i, 12) * 50ms + 200ms);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nums-g > .in .hand {
+    animation: fxTurn 9s steps(9) infinite;
+  }
+  .nums-g > .in .spin {
+    animation: fxTurn 40s linear infinite;
+  }
+  .nums-g > .in .hoist {
+    animation: fxHoist 7s ease-in-out infinite;
+  }
+  .nums-g > .in .ring {
+    transform-origin: 100px 80px;
+    animation: fxRing 2.6s ease-out infinite;
+  }
+  .nums-g > .in :is(.fx-people, .fx-blocks, .fx-years, .fx-nodes) .p {
+    animation: fxWave 4.5s ease-in-out calc(var(--i) * 70ms + 2.4s) infinite;
+  }
+}
+@keyframes fxTurn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes fxHoist {
+  0%,
+  100% {
+    transform: translateX(-34px);
+  }
+  50% {
+    transform: translateX(34px);
+  }
+}
+@keyframes fxRing {
+  from {
+    transform: scale(0.8);
+    opacity: 1;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+@keyframes fxWave {
+  0%,
+  22%,
+  100% {
+    filter: none;
+    scale: 1;
+  }
+  9% {
+    filter: brightness(1.45);
+    scale: 1.16;
+  }
 }
 .nums-g .num {
   font-size: clamp(2.2rem, 4.6vw, 4.4rem);
@@ -325,8 +446,9 @@ html[lang="ar"] .floor-t {
   color: transparent;
 }
 .nums-g .num-s {
-  font-size: clamp(1.4rem, 2.5vw, 2.4rem);
-  padding-block: 0.36em;
+  font-size: clamp(1.3rem, 2.05vw, 2.1rem);
+  white-space: nowrap;
+  padding-block: 0.56em;
 }
 .nums-g dd {
   color: var(--on-deep-2);
@@ -338,39 +460,53 @@ html[lang="ar"] .floor-t {
 /* --------------------------------------------------------- vision, mission */
 .vm-g {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(16px, 2.4vw, 34px);
+  gap: clamp(48px, 7vw, 110px);
 }
 .vm-c {
-  padding: clamp(26px, 3.4vw, 54px);
-  border-radius: calc(var(--r) * 1.4);
-  background: var(--card);
-  border: 1px solid var(--line);
-  min-height: 340px;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr);
+  gap: clamp(20px, 3vw, 48px);
+  align-items: start;
 }
-.vm-c--b {
-  background: var(--deep-2);
-  color: var(--on-deep);
-  border-color: transparent;
-  --ink-2: var(--on-deep-2);
+.vm-h {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-top: 0.4em;
 }
 .vm-n {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
+  flex: none;
   border-radius: 50%;
   display: grid;
   place-items: center;
   background: var(--grad);
   color: #fff;
-  font-size: 0.8rem;
-  margin-bottom: auto;
+  font-size: 0.82rem;
 }
-.vm-c p {
-  color: var(--ink-2);
-  font-size: 1.06rem;
+/* the sentence is read by the scroll: one long line of light that runs through all of its lines */
+.vm-t {
+  --k: 1;
+  font-family: var(--fd);
+  font-weight: 620;
+  font-size: clamp(1.3rem, 2.35vw, 2.3rem);
+  line-height: 1.34;
+  letter-spacing: -0.012em;
+  text-wrap: pretty;
+}
+.vm-t span {
+  color: transparent;
+  background: linear-gradient(90deg, var(--ink) calc(var(--k) * 106% - 6%), color-mix(in srgb, var(--ink) 20%, transparent) calc(var(--k) * 106%));
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+[dir="rtl"] .vm-t {
+  letter-spacing: 0;
+  line-height: 1.7;
+}
+[dir="rtl"] .vm-t span {
+  background-image: linear-gradient(270deg, var(--ink) calc(var(--k) * 106% - 6%), color-mix(in srgb, var(--ink) 20%, transparent) calc(var(--k) * 106%));
 }
 
 /* --------------------------------------------------------------------- why */
@@ -702,6 +838,142 @@ a.gco:hover {
   --ink-3: var(--on-deep-3);
   box-shadow: 0 34px 60px -34px rgba(10, 18, 32, 0.6);
 }
+/* the business of each company, in a small moving drawing */
+.co {
+  width: 100%;
+  max-width: 260px;
+  margin: 0 auto 14px;
+  overflow: hidden;
+  color: var(--ink);
+}
+[dir="rtl"] .co {
+  transform: scaleX(-1);
+}
+a.gco:hover .co,
+.gco--me .co {
+  color: var(--on-deep);
+}
+.co :is(.s, .route) {
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.co .w {
+  stroke-width: 6;
+  stroke-opacity: 0.22;
+}
+.co .f {
+  fill: color-mix(in srgb, var(--g1) 14%, var(--card));
+}
+.co .a {
+  fill: var(--g1);
+}
+.co .b {
+  fill: var(--g2);
+}
+.co .road,
+.co .flow,
+.co .route {
+  stroke-dasharray: 10 8;
+}
+.co .road {
+  stroke: currentColor;
+  stroke-opacity: 0.4;
+  stroke-width: 2;
+}
+.co .flow {
+  stroke: var(--g1);
+  stroke-width: 3;
+}
+.co .route {
+  stroke-dasharray: 2 6;
+  stroke-opacity: 0.5;
+}
+.co .jet {
+  offset-path: path("M22 60C70 4 160 2 218 40");
+  offset-distance: 58%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .co .whl {
+    animation: fxTurn 2.4s linear infinite;
+  }
+  .co .whl.fast {
+    animation-duration: 1.6s;
+  }
+  .co :is(.road, .flow) {
+    animation: coRoad 0.7s linear infinite;
+  }
+  .co .bob {
+    animation: coBob 0.5s ease-in-out infinite alternate;
+  }
+  .co .ship {
+    transform-origin: 120px 100px;
+    animation: coShip 4s ease-in-out infinite alternate;
+  }
+  .co .sea {
+    animation: coSea 3s linear infinite;
+  }
+  .co .jet {
+    animation: coJet 7s linear infinite;
+  }
+  .co .man {
+    animation: coBob 1.2s ease-in-out calc(var(--i) * 0.25s) infinite alternate;
+  }
+  .co .stm {
+    animation: coSteam 3s linear infinite;
+  }
+}
+@keyframes coRoad {
+  to {
+    stroke-dashoffset: 18;
+  }
+}
+@keyframes coBob {
+  to {
+    transform: translateY(-1.6px);
+  }
+}
+@keyframes coShip {
+  from {
+    transform: rotate(-1.3deg) translateY(1px);
+  }
+  to {
+    transform: rotate(1.3deg) translateY(-2px);
+  }
+}
+@keyframes coSea {
+  to {
+    transform: translateX(40px);
+  }
+}
+@keyframes coJet {
+  from {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  12%,
+  88% {
+    opacity: 1;
+  }
+  to {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+@keyframes coSteam {
+  0% {
+    transform: translateY(7px);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-6px);
+    opacity: 0;
+  }
+}
 .gco-k {
   color: var(--ac-ink);
 }
@@ -789,6 +1061,101 @@ html[lang="ar"] .cta-h {
   color: var(--on-deep);
 }
 
+/* the skyline draws itself with the scroll (--k), then its lights come on */
+.cta {
+  padding-bottom: max(262px, 22vw);
+}
+.sky {
+  --k: 1;
+  position: absolute;
+  z-index: -1;
+  bottom: 0;
+  left: 50%;
+  width: max(100%, 1080px);
+  transform: translateX(-50%);
+  pointer-events: none;
+  direction: ltr;
+}
+.sky svg {
+  display: block;
+  width: 100%;
+}
+.sky svg > path,
+.sky .hook path {
+  stroke: var(--g2);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - clamp(0, (var(--k) - var(--s, 0)) * 2.8, 1));
+}
+html[data-theme="dark"] .sky svg > path,
+html[data-theme="dark"] .sky .hook path {
+  stroke: var(--g1);
+}
+.sky .th {
+  stroke-width: 1.1 !important;
+  stroke-opacity: 0.6;
+}
+.sky .tw {
+  stroke-width: 3 !important;
+}
+.sky .puff {
+  stroke-dasharray: none !important;
+  stroke-opacity: calc(clamp(0, (var(--k) - 0.75) * 5, 1) * 0.6);
+}
+.sky .win {
+  fill: #ffb83d;
+  opacity: calc(clamp(0, (var(--k) - 0.62 - var(--i) * 0.03) * 12, 1) * 0.85);
+}
+.sky .wv path {
+  stroke: var(--g1);
+  stroke-width: 1.6;
+  opacity: 0.6;
+}
+.sky .pl path {
+  fill: var(--deep-2);
+  stroke: var(--g2);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+html[data-theme="dark"] .sky .pl path {
+  stroke: var(--g1);
+}
+.sky .pl {
+  offset-path: path("M-60 180C220 -40 420 40 620 70S1000 -30 1220 30S1500 130 1680 20");
+  offset-distance: calc(var(--k) * 46%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sky .wv {
+    animation: coSea 4s linear infinite;
+  }
+  .sky .hook {
+    animation: skyHook 8s ease-in-out infinite alternate;
+  }
+  .sky .puff {
+    animation: skyPuff 5s linear infinite;
+  }
+}
+@keyframes skyHook {
+  to {
+    transform: translateX(120px);
+  }
+}
+@keyframes skyPuff {
+  0% {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-14px);
+    opacity: 0;
+  }
+}
+
 /* -------------------------------------------------------------- responsive */
 @media (max-width: 1000px) {
   .stage {
@@ -816,7 +1183,7 @@ html[lang="ar"] .cta-h {
   .about-g,
   .why-g,
   .ptn-g,
-  .vm-g,
+  .vm-c,
   .why-h,
   .cust-h,
   .group-h,

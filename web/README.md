@@ -12,7 +12,7 @@ root, the tour in `/3d/` (`npm run site` in the folder above; see its README).
 npm install
 npm run build      # dist/   (empties dist/ first; "node build.mjs" alone only writes over it)
 npm run serve      # http://localhost:4180 - resolves clean URLs like the live host
-npm test           # needs the preview running; 15 groups, three browsers at a time, about a minute
+npm test           # needs the preview running; 16 groups, three browsers at a time, about a minute
 npm run perf       # smoothness and load timing; run it alone ("node tools/perf.mjs phone" for a slow phone)
 ```
 
@@ -32,6 +32,8 @@ npm run perf       # smoothness and load timing; run it alone ("node tools/perf.
 | `src/css/` | `base` (tokens, header, footer), `home`, `pages`, `motion`, `next` (3D viewer, transitions, search, enquiry list). |
 | `src/js/main.js`, `ux.js` | Page behaviour; search, enquiry list, turntable cards, the ring, page transitions. |
 | `src/js/stage.js` | The 3D engine: baked light, X-ray lens, build sweep, particles, day and night, adaptive resolution. |
+| `src/art.mjs` | Drawings made at build time: the figures behind the numbers, the group companies, the skyline that ends every page. |
+| `src/js/covers.js` | Live 3D covers of partners, branches, careers, contact, documents and insights. |
 | `src/js/equipment.js`, `holo.js` | The equipment viewer; the head-office tower and the globe. |
 | `src/js/deck.js`, `src/css/phone.css` | Phones and small tablets (up to 1000 px): the services as a card deck under the pinned tower, the bottom bar, side-swipe rows. Also the desktop closing scene after the last service. |
 | `src/js/gallery.js` | Shader-drawn photo rail (desktop). |
@@ -76,5 +78,5 @@ Without `BASE_PATH` the pages expect to sit at the root of a domain.
 
 Photos, logos and documents are the ones already published on fast-arabia.com. The machines, the tower and the
 card pictures were made for this project. Fonts: Archivo, JetBrains Mono, Noto Kufi Arabic, IBM Plex Sans Arabic
-(SIL Open Font License, via Fontsource). Libraries: three.js, GSAP, Lenis, meshoptimizer. The globe's land dots come
-from Natural Earth (public domain) through `world-atlas`.
+(SIL Open Font License, via Fontsource). Libraries: three.js, GSAP, Lenis, meshoptimizer. The globe's land dots and
+the relief map on the branches cover come from Natural Earth (public domain) through `world-atlas`.

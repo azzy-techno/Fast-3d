@@ -124,7 +124,7 @@ html:not([data-theme="dark"]) .hdr.open::before {
   box-shadow: 0 10px 30px -22px rgba(13, 27, 56, 0.5);
 }
 /* cards sit on the page with a soft shadow in the light theme (none in the dark one) */
-:is(.tile, .scard, .ins, .gco, .doc, .sect, .vm-c, .v2030, .role, .relc, .dp, .plat-c, .pcard, .bcard, .live, .steps li, .bar-f, .ptn-chips button) {
+:is(.tile, .scard, .ins, .gco, .doc, .sect, .v2030, .role, .relc, .dp, .plat-c, .pcard, .bcard, .live, .steps li, .bar-f, .ptn-chips button) {
   box-shadow: var(--shadow);
 }
 

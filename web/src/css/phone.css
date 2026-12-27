@@ -434,7 +434,7 @@
   display: none;
 }
 @media (max-width: 720px) {
-  :is(.tiles, .ins-g, .group-g, .vm-g, .live-l, .ptn-chips)[data-swipe] {
+  :is(.tiles, .ins-g, .group-g, .live-l, .ptn-chips)[data-swipe] {
     display: grid;
     grid-template-columns: none;
     grid-auto-flow: column;
@@ -468,9 +468,6 @@
     margin-block: 16px 0;
     padding-block: 6px 14px;
     scroll-snap-type: none;
-  }
-  .vm-c {
-    min-height: 0;
   }
   .ptn-g > *,
   .why-g > * {
@@ -552,7 +549,7 @@
 /* cards grow as they pass the middle of the row */
 @media (max-width: 720px) and (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view(inline)) {
-    .js :is(.tiles, .ins-g, .group-g, .vm-g)[data-swipe] > * {
+    .js :is(.tiles, .ins-g, .group-g)[data-swipe] > * {
       animation: row-grow linear both;
       animation-timeline: view(inline);
     }

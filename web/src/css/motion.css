@@ -50,16 +50,16 @@
 }
 
 /* ---- cards tip up into place */
-.js :is(.tiles, .scards, .ins-g, .group-g, .docs-g, .sect-g, .rels, .dps, .plat-g, .roles, .vm-g, .steps, .blist, .plist, .bars, .codes, .nums-g) {
+.js :is(.tiles, .scards, .ins-g, .group-g, .docs-g, .sect-g, .rels, .dps, .plat-g, .roles, .steps, .blist, .plist, .bars, .codes, .nums-g) {
   perspective: 1500px;
 }
-.js :is(.tile, .scard, .ins, .gco, .doc, .sect, .relc, .dp, .plat-c, .vm-c, .bar3d)[data-r],
+.js :is(.tile, .scard, .ins, .gco, .doc, .sect, .relc, .dp, .plat-c, .bar3d)[data-r],
 .js :is(.roles, .steps, .blist, .plist, .codes, .nums-g) > [data-r] {
   rotate: x -18deg;
   scale: 0.94;
   transform-origin: 50% 100%;
 }
-.js :is(.tile, .scard, .ins, .gco, .doc, .sect, .relc, .dp, .plat-c, .vm-c, .bar3d)[data-r].in,
+.js :is(.tile, .scard, .ins, .gco, .doc, .sect, .relc, .dp, .plat-c, .bar3d)[data-r].in,
 .js :is(.roles, .steps, .blist, .plist, .codes, .nums-g) > [data-r].in {
   rotate: x 0deg;
   scale: 1;

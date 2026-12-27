@@ -1,5 +1,6 @@
 // Home page.
 import { S, SITE, D, INSIGHTS, SVCS, ICON, GLYPH, CREDS, partnerPoints, model3d, WHY_ICON, esc, x, a, u, tr, tour, isAr, btn, btn3d, rule, photo, ctaBand } from "./lib.mjs";
+import { FIG, CO } from "./art.mjs";
 import { shell } from "./layout.mjs";
 
 const EN_M = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -66,10 +67,10 @@ const VENDOR = [
   ["55+", "Customers & approvals"],
 ];
 const GROUP = [
-  ["/", "Engineering & O&M", "FAST O&M", "Dammam, KSA · Est. 2017", "Integrated multi-discipline engineering and Operations & Maintenance - the group's engineering core.", "This website", false],
-  ["/fast-trading/", "Trading", "FAST Trading Est.", "KSA · SFDA-certified", "Trading and distribution - medical equipment, transportation and general trading for public and private sectors.", "Visit website", true],
-  ["/fast-link/", "UAE Trading", "FAST Link Gen. Trading", "Sharjah, UAE · Est. 2023", "The group's UAE arm - sourcing, technical solutions and general trading aligned with FAST O&M's capability.", "Visit website", true],
-  ["https://fast-immigration.com/", "Recruitment", "FAST Immigration", "Manpower & mobilisation", "Recruitment and manpower services supporting skilled-trade mobilisation across the group's projects.", "Visit website", true],
+  ["/", "Engineering & O&M", "FAST O&M", "Dammam, KSA · Est. 2017", "Integrated multi-discipline engineering and Operations & Maintenance - the group's engineering core.", "This website", false, "om"],
+  ["/fast-trading/", "Trading", "FAST Trading Est.", "KSA · SFDA-certified", "Trading and distribution - medical equipment, transportation and general trading for public and private sectors.", "Visit website", true, "trade"],
+  ["/fast-link/", "UAE Trading", "FAST Link Gen. Trading", "Sharjah, UAE · Est. 2023", "The group's UAE arm - sourcing, technical solutions and general trading aligned with FAST O&M's capability.", "Visit website", true, "sea"],
+  ["https://fast-immigration.com/", "Recruitment", "FAST Immigration", "Manpower & mobilisation", "Recruitment and manpower services supporting skilled-trade mobilisation across the group's projects.", "Visit website", true, "people"],
 ];
 
 export const marquee = (items, cls = "") => `<div class="marq ${cls}" aria-hidden="true"><div class="marq-t">${items}${items}</div></div>`;
@@ -164,12 +165,12 @@ ${marquee(SVCS.map((s) => `<span class="bigw" style="--ac:${s.color}" ${x(s.en.n
 <section class="nums sheet sheet--ink">
   <div class="wrap">
     <dl class="nums-g">
-      <div data-r><dt class="num" data-count="9" data-suffix="+">9+</dt><dd ${x("Years of operation")}</dd></div>
-      <div data-r><dt class="num" data-count="50" data-suffix="+">50+</dt><dd ${x("Projects delivered")}</dd></div>
-      <div data-r><dt class="num" data-count="49">49</dt><dd ${x("Engineering professionals")}</dd></div>
-      <div data-r><dt class="num" data-count="13">13</dt><dd ${x("Global tech partners")}</dd></div>
-      <div data-r><dt class="num num-s">LCGPA</dt><dd ${x("Local Content Certified")}</dd></div>
-      <div data-r><dt class="num num-s" ${x("In-House")}</dt><dd ${x("Fabrication Yard")}</dd></div>
+      <div data-r>${FIG.years()}<dt class="num" data-count="9" data-suffix="+">9+</dt><dd ${x("Years of operation")}</dd></div>
+      <div data-r>${FIG.blocks()}<dt class="num" data-count="50" data-suffix="+">50+</dt><dd ${x("Projects delivered")}</dd></div>
+      <div data-r>${FIG.people()}<dt class="num" data-count="49">49</dt><dd ${x("Engineering professionals")}</dd></div>
+      <div data-r>${FIG.nodes()}<dt class="num" data-count="13">13</dt><dd ${x("Global tech partners")}</dd></div>
+      <div data-r>${FIG.seal()}<dt class="num num-s">LCGPA</dt><dd ${x("Local Content Certified")}</dd></div>
+      <div data-r>${FIG.yard()}<dt class="num num-s" ${x("In-House")}</dt><dd ${x("Fabrication Yard")}</dd></div>
     </dl>
   </div>
 </section>
@@ -177,9 +178,9 @@ ${marquee(SVCS.map((s) => `<span class="bigw" style="--ac:${s.color}" ${x(s.en.n
 <section class="sheet vm" id="vision-mission">
   <div class="wrap">
     ${rule("03", "Vision & Mission", "FAST-OM / INTENT")}
-    <div class="vm-g" data-swipe>
-      <article class="vm-c" data-r data-tilt><span class="vm-n mono">A</span><h2 class="h3" ${x("Our Vision")}</h2><p ${x("To be a leading Saudi-based provider of integrated engineering and O&M solutions - recognised for operational excellence, strategic global collaborations, and the seamless integration of advanced technologies that enhance industrial reliability, efficiency and sustainability.")}</p></article>
-      <article class="vm-c vm-c--b" data-r data-tilt><span class="vm-n mono">B</span><h2 class="h3" ${x("Our Mission")}</h2><p ${x("To deliver high-performance, end-to-end engineering and operational solutions that support critical infrastructure and industrial assets throughout their lifecycle - upholding the highest standards of quality, safety and regulatory compliance, and building long-term partnerships founded on trust and measurable results.")}</p></article>
+    <div class="vm-g">
+      <article class="vm-c"><div class="vm-h" data-r><span class="vm-n mono">A</span><h2 class="h3" ${x("Our Vision")}</h2></div><p class="vm-t"><span ${x("To be a leading Saudi-based provider of integrated engineering and O&M solutions - recognised for operational excellence, strategic global collaborations, and the seamless integration of advanced technologies that enhance industrial reliability, efficiency and sustainability.")}</span></p></article>
+      <article class="vm-c"><div class="vm-h" data-r><span class="vm-n mono">B</span><h2 class="h3" ${x("Our Mission")}</h2></div><p class="vm-t"><span ${x("To deliver high-performance, end-to-end engineering and operational solutions that support critical infrastructure and industrial assets throughout their lifecycle - upholding the highest standards of quality, safety and regulatory compliance, and building long-term partnerships founded on trust and measurable results.")}</span></p></article>
     </div>
   </div>
 </section>
@@ -247,8 +248,8 @@ ${marquee(SVCS.map((s) => `<span class="bigw" style="--ac:${s.color}" ${x(s.en.n
       <p class="lead" data-r ${x("A diversified Saudi group operating across engineering, industrial services, trading and recruitment. Each company runs its own dedicated website - select a company to visit it.")}</p>
     </div>
     <div class="group-g" data-swipe>${GROUP.map(
-      ([href, k, n, loc, d, cta, link]) =>
-        `<${link ? `a href="${href.startsWith("http") ? href : href}"${href.startsWith("http") ? ' target="_blank" rel="noopener"' : ""}` : "div"} class="gco${link ? "" : " gco--me"}" data-r data-tilt><span class="gco-k mono" ${x(k)}</span><h3 ${x(n)}</h3><span class="gco-l mono" ${x(loc)}</span><p ${x(d)}</p><span class="gco-go mono"><span ${x(cta)}</span>${link ? ICON.ext : ""}</span></${link ? "a" : "div"}>`,
+      ([href, k, n, loc, d, cta, link, art]) =>
+        `<${link ? `a href="${href.startsWith("http") ? href : href}"${href.startsWith("http") ? ' target="_blank" rel="noopener"' : ""}` : "div"} class="gco${link ? "" : " gco--me"}" data-r data-tilt>${CO[art]}<span class="gco-k mono" ${x(k)}</span><h3 ${x(n)}</h3><span class="gco-l mono" ${x(loc)}</span><p ${x(d)}</p><span class="gco-go mono"><span ${x(cta)}</span>${link ? ICON.ext : ""}</span></${link ? "a" : "div"}>`,
     ).join("")}</div>
   </div>
 </section>

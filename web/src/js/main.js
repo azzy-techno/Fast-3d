@@ -439,6 +439,16 @@ if (!RM) {
   // photos drift inside their frames
   $$(".photo img").forEach((img) => gsap.fromTo(img, { yPercent: -5 }, { yPercent: 5, ease: "none", scrollTrigger: { trigger: img.closest(".photo"), start: "top bottom", end: "bottom top", scrub: true } }));
   // big numerals and the footer wordmark slide a little against the scroll
+  // the vision and the mission are lit word by word, and the skyline draws itself
+  const drive = (el, start, end) => {
+    el.style.setProperty("--k", 0);
+    ScrollTrigger.create({ trigger: el, start, end, scrub: 0.6, animation: gsap.fromTo(el, { "--k": 0 }, { "--k": 1, ease: "none" }) });
+  };
+  $$(".vm-t").forEach((p) => drive(p, "top 82%", "bottom 48%"));
+  $$(".cta").forEach((s) => {
+    const sky = $(".sky", s);
+    sky && ScrollTrigger.create({ trigger: s, start: "top 60%", end: "bottom 96%", scrub: 0.6, animation: gsap.fromTo(sky, { "--k": 0 }, { "--k": 1, ease: "none" }) });
+  });
   $$(".ftr-word").forEach((w) => gsap.fromTo(w, { xPercent: -3 }, { xPercent: 3, ease: "none", scrollTrigger: { trigger: w, start: "top bottom", end: "bottom top", scrub: true } }));
 
   // marquees: speed and lean follow how fast the page is being scrolled, and reverse when scrolling up

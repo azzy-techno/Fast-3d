@@ -254,6 +254,15 @@ export const crumbs = (items) => ({
  * Hero used by every inner page.
  * o: { crumb: [[en, href]], kicker, title, lead, actions (html), media (html), cls, code }
  */
+/**
+ * Live 3D cover for a page: spread into the options of hero(). `words` are the names of the things in the
+ * picture, as [English, Arabic] or English alone; they sit in the page so that every language reaches them.
+ */
+export const cover3d = (kind, words, data = {}) => ({
+  cls: "hero--cover",
+  media: `<div class="cv"><canvas class="holo" data-holo="cover" data-cover="${kind}"${Object.entries(data).map(([k, v]) => ` data-${k}="${esc(v)}"`).join("")} aria-hidden="true"></canvas><ul class="cv-names" hidden>${words.map((w) => (w.raw ? `<li>${esc(w.raw)}</li>` : `<li ${x(...[w].flat())}</li>`)).join("")}</ul></div>`,
+});
+
 export const hero = (o) => `
 <section class="hero hero--page ${o.cls || ""}">
   <div class="hero-bg" aria-hidden="true">${o.bg ? `<img src="${o.bg}" alt="" fetchpriority="high">` : ""}<div class="hero-grid"></div></div>
