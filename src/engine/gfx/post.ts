@@ -152,18 +152,25 @@ void main() {
     vec2 p = h * uOut, b = floor( p - 0.5 ) + 0.5, f = p - b, f2 = f * f;
     vec2 w0 = f * ( f - 0.5 * ( f2 + 1.0 ) ), w3 = 0.5 * ( f2 * f - f2 ), w1 = 1.5 * f2 * f - 2.5 * f2 + 1.0, w2 = 1.0 - w0 - w1 - w3, w12 = w1 + w2;
     vec2 a = ( b - 1.0 ) / uOut, m = ( b + w2 / w12 ) / uOut, z = ( b + 2.0 ) / uOut;
+    if ( dot( mv * uOut, mv * uOut ) < 1e-4 ) { vec4 same = texelFetch( tHist, ivec2( gl_FragCoord.xy ), 0 ); old = enc( same.rgb ); have = same.a; } // standing still: nothing to resample
+    else {
     vec4 mid = texture( tHist, m ); vec3 r = enc( mid.rgb ) * w12.x * w12.y; float k = w12.x * w12.y;
     r += enc( texture( tHist, vec2( m.x, a.y ) ).rgb ) * w12.x * w0.y; k += w12.x * w0.y;
     r += enc( texture( tHist, vec2( m.x, z.y ) ).rgb ) * w12.x * w3.y; k += w12.x * w3.y;
     r += enc( texture( tHist, vec2( a.x, m.y ) ).rgb ) * w0.x * w12.y; k += w0.x * w12.y;
     r += enc( texture( tHist, vec2( z.x, m.y ) ).rgb ) * w3.x * w12.y; k += w3.x * w12.y;
-    old = r / k; have = mid.a;
+    old = r / k; have = mid.a; }
     float sp = length( mv * uOut ); vec3 mean = m1 / TAPS, dev = sqrt( max( m2 / TAPS - mean * mean, 0.0 ) ) * mix( 1.9, 1.15, clamp( sp * 0.5, 0.0, 1.0 ) ) + 0.002;
     vec3 off = old - mean, u = abs( off / dev ); float over = max( u.x, max( u.y, u.z ) ); if ( over > 1.0 ) { old = mean + off / over; have = min( have, 8.0 ); }
     have = min( have, mix( 14.0, 9.0, clamp( sp * 0.25, 0.0, 1.0 ) ) );
   }
   float w = max( near, 0.02 ); o = vec4( dec( ( old * have + cur * w ) / ( have + w ) ), have + w );
 }`;
+
+/** The gathered picture at another size; it counts for less there, so the finer one soon takes over. */
+const CARRY = /* glsl */ `
+uniform sampler2D t;
+void main() { vec4 c = texture( t, vUv ); o = vec4( c.rgb, min( c.a, 3.0 ) ); }`;
 
 const FINAL = /* glsl */ `
 ${TONE}
@@ -177,7 +184,7 @@ void main() {
   #ifdef LENS
     vec2 ca = c * r2 * 0.0022; col.r = at( vUv + ca ).r; col.b = at( vUv - ca ).b;
   #endif
-  { // give edges back what gathering softened, never brighter or darker than what already stands beside them
+  if ( uCrisp > 0.0 ) { // give edges back what gathering softened, never brighter or darker than what already stands beside them
     vec3 n = fastTone( at( vUv + vec2( 0, uPx.y ) ) ), s = fastTone( at( vUv - vec2( 0, uPx.y ) ) ), e = fastTone( at( vUv + vec2( uPx.x, 0 ) ) ), w = fastTone( at( vUv - vec2( uPx.x, 0 ) ) );
     vec3 m = fastTone( col ), lo = min( m, min( min( n, s ), min( e, w ) ) ), hi = max( m, max( max( n, s ), max( e, w ) ) );
     col *= clamp( clamp( m + ( m * 4.0 - n - s - e - w ) * uCrisp, lo, hi ) / max( m, vec3( 1e-3 ) ), 0.5, 2.0 );
@@ -200,6 +207,22 @@ void main() {
   float g = hash( gl_FragCoord.xy + fract( uTime ) * 911.0 ) - 0.5; col += g * 0.008; // just enough to keep soft skies free of bands
   o = vec4( col, 1.0 );
 }`;
+
+/** Everything that has the size the scene is drawn with. */
+type SceneSet = { rt: WebGLRenderTarget; mips: WebGLRenderTarget[]; aoA: WebGLRenderTarget | null; aoB: WebGLRenderTarget | null; shA: WebGLRenderTarget | null; shB: WebGLRenderTarget | null };
+const drop = (s: SceneSet) => {
+  s.rt.depthTexture?.dispose();
+  for (const m of [s.rt, ...s.mips, s.aoA, s.aoB, s.shA, s.shB]) m?.dispose();
+};
+
+/** Takes a set that fits from the ones kept, or makes it; the one unused for longest goes when there are more than three. */
+const reuse = <T>(kept: T[], fits: (t: T) => boolean, make: () => T, discard: (t: T) => void): T => {
+  const i = kept.findIndex(fits);
+  const set = i < 0 ? make() : kept.splice(i, 1)[0];
+  kept.unshift(set);
+  while (kept.length > 3) discard(kept.pop()!);
+  return set;
+};
 
 const LEVELS = 6;
 /** Where in the pixel each frame samples: sixteen points that fill it evenly in any order they are cut off. */
@@ -237,6 +260,12 @@ export class Post {
   private aoBlur = new Pass(AO_BLUR, { t: { value: null }, tDepth: this.depth, uProj: this.proj, uNF: this.nf, uPx: { value: new Vector2() } });
   private mask = new Pass(SHAFT_MASK, { t: { value: null }, tDepth: this.depth, uSun: { value: new Vector2() }, uAsp: { value: 1 } });
   private shaft = new Pass(SHAFT, { t: { value: null }, uSun: { value: new Vector2() }, uLen: { value: 0.5 }, uDither: { value: 0 } });
+  private carry = new Pass(CARRY, { t: { value: null } });
+  /** Sizes in use, newest first. A visit goes back and forth between three: moving outdoors, moving in a room, resting. */
+  private shownSets: WebGLRenderTarget[][] = [];
+  private sceneSets: SceneSet[] = [];
+  /** Every pixel of the screen is drawn, and the camera rests: nothing was lost that would have to be given back. */
+  whole = false;
   private final!: Pass;
   private w = 0;
   private h = 0;
@@ -285,38 +314,50 @@ export class Post {
   }
 
   private sizeShown(w: number, h: number) {
+    const same = this.keep && this.hist.length > 1 && Math.abs(w / h / (this.W / this.H) - 1) < 0.01;
     this.W = w;
     this.H = h;
-    this.keep = false;
-    for (const m of this.hist) m.dispose();
-    this.hist = [0, 1].map(() => new WebGLRenderTarget(w, h, { type: HalfFloatType, format: RGBAFormat, depthBuffer: false }));
+    const next = reuse(
+      this.shownSets,
+      (m) => m[0].width === w && m[0].height === h,
+      () => [0, 1].map(() => new WebGLRenderTarget(w, h, { type: HalfFloatType, format: RGBAFormat, depthBuffer: false })),
+      (m) => m.forEach((t) => t.dispose()),
+    );
+    if (same && next !== this.hist) {
+      this.carry.u.t.value = this.hist[1].texture;
+      this.carry.render(this.r, next[1]);
+    }
+    this.hist = next;
+    this.keep = same;
   }
 
   private sizeScene(w: number, h: number) {
     this.w = w;
     this.h = h;
-    this.rt?.depthTexture?.dispose();
-    this.rt?.dispose();
-    for (const m of [...this.mips, this.aoA, this.aoB, this.shA, this.shB]) m?.dispose();
+    Object.assign(this, reuse(this.sceneSets, (m) => m.rt.width === w && m.rt.height === h, () => this.makeScene(w, h), drop));
+  }
+
+  private makeScene(w: number, h: number): SceneSet {
     // 11-11-10 bit floats halve the memory traffic, which is what integrated graphics run out of first
     const type = this.level.packed ? UnsignedInt101111Type : HalfFloatType;
     const format = this.level.packed ? RGBFormat : RGBAFormat;
     const depthTexture = new DepthTexture(w, h, UnsignedIntType);
     depthTexture.minFilter = depthTexture.magFilter = NearestFilter;
-    this.rt = new WebGLRenderTarget(w, h, { type, format, minFilter: LinearFilter, magFilter: LinearFilter, depthTexture, stencilBuffer: false });
     const half = () => (this.level.ao ? new WebGLRenderTarget(Math.max(2, w >> 1), Math.max(2, h >> 1), { type: UnsignedByteType, format: RedFormat, depthBuffer: false }) : null);
-    this.aoA = half();
-    this.aoB = half();
     const mk = (d: number) => new WebGLRenderTarget(Math.max(2, w >> d), Math.max(2, h >> d), { type, format, depthBuffer: false });
-    this.mips = this.level.bloom ? Array.from({ length: LEVELS }, (_, i) => mk(i + 1)) : [];
-    this.shA = this.level.shafts ? mk(2) : null;
-    this.shB = this.level.shafts ? mk(2) : null;
+    return {
+      rt: new WebGLRenderTarget(w, h, { type, format, minFilter: LinearFilter, magFilter: LinearFilter, depthTexture, stencilBuffer: false }),
+      aoA: half(),
+      aoB: half(),
+      mips: this.level.bloom ? Array.from({ length: LEVELS }, (_, i) => mk(i + 1)) : [],
+      shA: this.level.shafts ? mk(2) : null,
+      shB: this.level.shafts ? mk(2) : null,
+    };
   }
 
   dispose() {
-    this.rt?.depthTexture?.dispose();
-    this.rt?.dispose();
-    for (const m of [...this.hist, ...this.mips, this.aoA, this.aoB, this.shA, this.shB]) m?.dispose();
+    this.sceneSets.splice(0).forEach(drop);
+    this.shownSets.splice(0).forEach((m) => m.forEach((t) => t.dispose()));
     this.mips = [];
     this.hist = [];
     this.aoA = this.aoB = this.shA = this.shB = null;
@@ -429,7 +470,7 @@ export class Post {
     u.tShaft.value = shaftK > 0 ? this.shA!.texture : BLACK;
     u.uShaft.value = shaftK;
     // the coarser the scene is drawn, the more there is to give back
-    u.uCrisp.value = 0.06 + 0.2 * Math.min(1, Math.max(0, W / w - 1) / 0.45);
+    u.uCrisp.value = this.whole ? 0 : 0.06 + 0.2 * Math.min(1, Math.max(0, W / w - 1) / 0.45);
     (u.uPx.value as Vector2).set(1 / W, 1 / H);
     u.uExposure.value = g.exposure * this.pulse;
     u.uSat.value = g.saturation;
@@ -447,7 +488,7 @@ export class Post {
   }
 
   warm() {
-    for (const p of [this.gather, this.down, this.up, this.ao, this.aoBlur, this.mask, this.shaft, this.final]) p?.compile(this.r);
+    for (const p of [this.gather, this.carry, this.down, this.up, this.ao, this.aoBlur, this.mask, this.shaft, this.final]) p?.compile(this.r);
   }
 }
 const tmp = new Vector3();

@@ -78,6 +78,36 @@ On battery the same laptop runs at roughly 40 – 60 in both builds.
 walk no frames arrived for 4 s. A 1.3 s stop fell on the second the charger was plugged in. Nine traced flights (six of
 this build, three of the older one) showed none, so the cause of the first three is still not known; both builds have it.
 
+## Sharp when it stands still (27 December 2026)
+
+The picture above was steady but soft: on integrated graphics the canvas had only 0.72 of the screen's pixels outdoors and
+0.90 indoors, at all times, and the browser stretched it. Each visit also began at the lowest sharpness an earlier one had
+settled on.
+
+- While the camera moves, the canvas is a fixed amount of work (1.2 million pixels outdoors, 1.85 indoors), whatever the window.
+- Once it rests for 0.18 s, the canvas gets every pixel of the screen (up to 2.4 million). The frames gathered so far are
+  carried over, so the picture comes into focus instead of flashing. Rooms are also drawn, not only shown, at full size.
+- If resting frames stay above 41 ms the canvas gives way in steps, and comes back once the machine has time again.
+- The 2D models (`web/src/js/stage.js`) used to drop to 80 % for the rest of the visit after one slow second. They now stay
+  at one point per pixel unless frames take longer than 38 ms, and return to full sharpness within seconds.
+
+Measured at 1920 × 1200, Intel UHD, with other heavy programs running on the laptop:
+
+| | Canvas at rest | Resting | Moving |
+| --- | --- | --- | --- |
+| Street, in front of the tower | 1920 × 1200 (was 1382 × 864) | 29 – 33 fps | 45 – 47 fps |
+| Mechanical floor, pumps | 1920 × 1200 (was 1728 × 1080) | 31 – 32 fps | 42 – 44 fps |
+
+On the same laptop's RTX 5060 the street runs at 160 – 165 fps in both cases, at the highest quality.
+
+Points that jump from frame to frame at rest, both canvas sizes taking turns in one page: tower glass 0.34 % at the moving
+size and 0.41 % at full size; pump room 1.4 – 1.7 % and 1.5 – 1.9 % (the impeller turns there).
+
+The three sizes a visit uses are kept and reused. A first version made new buffers at every stop, and the lift to About FAST
+then froze for up to 0.5 s on integrated graphics. Longest frame of ten rides, both builds in turns: 164 ms now (three runs),
+236 ms before (four runs). A fourth run of this build did not finish. When that was reproduced, the browser window was
+hidden: a hidden page is not drawn, and both builds carry on about a second after it is shown again.
+
 ## Conditions
 
 | | |

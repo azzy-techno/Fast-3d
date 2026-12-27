@@ -68,7 +68,8 @@ export function makeStage(canvas, { reduced = false, reflections = true } = {}) 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.setClearColor(0, 0);
   renderer.toneMapping = THREE.NeutralToneMapping;
-  let ratio = Math.min(devicePixelRatio || 1, COARSE ? 1.6 : 1.75);
+  const full = Math.min(devicePixelRatio || 1, COARSE ? 1.6 : 1.75);
+  let ratio = full;
   renderer.setPixelRatio(ratio);
   const scene = new THREE.Scene();
   if (reflections) {
@@ -358,7 +359,28 @@ export function makeStage(canvas, { reduced = false, reflections = true } = {}) 
 
   // ------------------------------------------------------------------ loop, with resolution that adapts to the device
   st.run = (tick) => {
-    let raf = 0, last = 0, t = 0, visible = false, slow = 0, count = 0;
+    let raf = 0, last = 0, t = 0, visible = false, slow = 0, count = 0, good = 0, wait = 3, since = 99;
+    // Sharpness gives way only when the motion really suffers, and comes back once the device has caught its breath.
+    // Below one point per pixel of the screen everything looks out of focus, so that is kept for the slowest machines.
+    const adapt = (avg) => {
+      const low = Math.min(full, avg > 38 ? 0.8 : 1);
+      let next = ratio;
+      since++;
+      if (avg > 24) {
+        good = 0;
+        next = Math.min(ratio, Math.max(low, ratio * 0.82));
+        if (next < ratio) wait = since < 6 ? Math.min(60, wait * 3) : 3; // it had only just come back: too much for this device, try much later
+      } else if (avg < 18 && ratio < full && ++good >= wait) {
+        good = 0;
+        next = Math.min(full, ratio * 1.25);
+        since = 0;
+      }
+      if (Math.abs(next - ratio) < 0.01) return;
+      ratio = next;
+      renderer.setPixelRatio(ratio);
+      u.uPx.value = ratio;
+      st.resize();
+    };
     const step = (dt) => {
       t += dt;
       u.uTime.value = t;
@@ -371,21 +393,15 @@ export function makeStage(canvas, { reduced = false, reflections = true } = {}) 
       raf = requestAnimationFrame(frame);
       const raw = now - last;
       last = now;
-      step(clamp(raw / 1000, 0.001, 0.05));
-      renderer.render(scene, camera);
       if (raw < 200 && t > 3) {
         slow += raw;
         if (++count === 50) {
-          const avg = slow / count;
+          adapt(slow / count); // before drawing: a canvas that changes size is empty until it is drawn again
           slow = count = 0;
-          if (avg > 24 && ratio > 0.8) {
-            ratio = Math.max(0.8, ratio * 0.82);
-            renderer.setPixelRatio(ratio);
-            u.uPx.value = ratio;
-            st.resize();
-          }
         }
       }
+      step(clamp(raw / 1000, 0.001, 0.05));
+      renderer.render(scene, camera);
     };
     const settle = () => {
       for (let i = 0; i < 90; i++) step(0.05);

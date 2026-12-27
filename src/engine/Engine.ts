@@ -77,6 +77,14 @@ export class Engine {
   private savedPr = 0;
   /** What each zone has had to give up so far: 1 contact shadows, 2 canvas pixels too. */
   private trims = { out: 0, in: 0 };
+  /** The camera rests: every pixel of the screen is filled in. How far that goes is learned per zone (0 = not at all). */
+  private still = false;
+  private restK = { out: 1, in: 1 };
+  private emaMoving = 16;
+  private slowRest = 0;
+  private easyRest = 0;
+  /** Seconds of ease before a sharpness given up at rest is tried again; longer each time. */
+  private restWait = 5;
   /** Set when the device cannot hold frame rate: scenes drop optional background life. */
   lean = false;
   private wanted: SceneId = "arrival";
@@ -253,9 +261,9 @@ export class Engine {
   }
   private startPr() {
     const out = this.zone === "out";
-    const saved = Number(remember.get(`fast.px${this.quality}.${this.zone}`));
+    const saved = Number(remember.get(`fast.scene${this.quality}.${this.zone}`));
     // integrated graphics: better to begin a touch soft and smooth than sharp and stuttering
-    return MathUtils.clamp(saved || this.level.prStart * (this.quality === 1 && out ? 0.72 : 1), this.prMin, this.prMax);
+    return MathUtils.clamp(saved || this.level.prStart * (this.quality === 1 && out ? 0.82 : 1), this.prMin, this.prMax);
   }
 
   /** Sun, sky, city and shadows for the scene about to be shown. */
@@ -523,13 +531,61 @@ export class Engine {
     // with the camera pipeline the canvas keeps its size: only the scene behind it is drawn finer or coarser
     const trim = this.trims[this.zone];
     if (this.post) this.post.contact = trim < 1;
-    const shown = this.post ? Math.min(devicePixelRatio || 1, this.level.out[this.zone === "out" ? 0 : 1]) * (trim < 2 ? 1 : 0.8) : this.pr;
-    this.renderer.setPixelRatio(shown);
-    this.renderer.setSize(this.w, this.h, false);
-    this.post?.setSize(this.w * this.pr, this.h * this.pr, this.w * shown, this.h * shown);
+    const shown = this.post ? this.canvasRatio(trim) : this.pr;
+    this.renderer.setDrawingBufferSize(this.w, this.h, shown);
+    // in a room people and machines stand close: at rest they are drawn with every pixel there is
+    const pr = this.still && this.zone === "in" ? Math.max(this.pr, shown) : this.pr;
+    if (this.post) this.post.whole = this.still && shown > (devicePixelRatio || 1) * 0.99;
+    this.post?.setSize(this.w * pr, this.h * pr, this.w * shown, this.h * shown);
     this.mirror?.setSize(this.w * this.pr * this.level.mirror, this.h * this.pr * this.level.mirror);
     this.camera.aspect = this.w / this.h;
     this.camera.updateProjectionMatrix();
+  }
+
+  /** Canvas pixels per CSS pixel: a fixed amount of work while moving, all the screen has once the camera rests. */
+  private canvasRatio(trim: number) {
+    const dpr = devicePixelRatio || 1;
+    const fit = (million: number) => Math.sqrt((million * 1e6) / (this.w * this.h));
+    const moving = Math.min(dpr * this.level.move, fit(this.level.out[this.zone === "out" ? 0 : 1])) * (trim < 2 ? 1 : 0.85);
+    return this.still ? Math.max(moving, Math.min(dpr, fit(this.level.rest)) * this.restK[this.zone]) : moving;
+  }
+
+  /**
+   * Sharp when it is looked at. A picture that moves hides its softness and shows every dropped frame; one that
+   * stands still does the opposite. So the canvas is filled completely as soon as the camera rests, and the frames
+   * gathered so far are carried over, which reads as the picture coming into focus.
+   */
+  private focus() {
+    const still = !!this.post && this.idleFor > 0.18 && !flying.peek() && !this.travelling && finale.peek() === "none";
+    if (still === this.still) return;
+    if (still) this.emaMoving = this.ema;
+    else this.ema = this.emaMoving; // resting frames say nothing about moving ones
+    this.still = still;
+    this.slowRest = 0;
+    this.resize();
+  }
+
+  /** Resting frames may take longer, but not so long that people and cars start to stutter. */
+  private governRest(raw: number, dt: number) {
+    if (raw > 250) return;
+    this.ema += (raw - this.ema) * 0.08;
+    // a floor that has just opened is still busy with loading
+    this.slowRest = this.ema > 41 && this.idleFor > 2.5 ? this.slowRest + dt : Math.max(0, this.slowRest - dt);
+    const z = this.zone;
+    // the machine was busy with something else, and is not any more
+    this.easyRest = this.ema < 31 && this.restK[z] < 1 ? this.easyRest + dt : 0;
+    if (this.easyRest > this.restWait) {
+      this.easyRest = 0;
+      this.restWait = Math.min(60, this.restWait * 1.6);
+      this.restK[z] = this.restK[z] ? Math.min(1, this.restK[z] / 0.88) : 0.78;
+      this.resize();
+    }
+    if (this.slowRest < 2.2) return;
+    this.slowRest = 0;
+    if (this.restK[z] > 0) {
+      this.restK[z] = this.restK[z] > 0.75 ? this.restK[z] * 0.88 : 0;
+      this.resize();
+    } else if (this.ema > 42) this.govern(raw, dt);
   }
 
   private sampleCamera(dt: number) {
@@ -578,9 +634,11 @@ export class Engine {
     const s = this.current;
     if (!s || this.paused) return;
     this.frameTimes?.push(raw);
-    this.govern(raw, dt);
+    if (this.still) this.governRest(raw, dt);
+    else this.govern(raw, dt);
     this.time += dt;
     this.idleFor = this.input.settled ? this.idleFor + dt : 0;
+    this.focus();
     if (this.pendingPrewarm && this.idleFor > 0.9) {
       const id = this.pendingPrewarm;
       this.pendingPrewarm = null;
@@ -696,7 +754,7 @@ export class Engine {
     this.steady = this.trial || this.slowFor > 0 ? 0 : this.steady + dt;
     if (this.steady > 6 && this.savedPr !== this.pr) {
       this.savedPr = this.pr;
-      remember.set(`fast.px${this.quality}.${this.zone}`, this.pr.toFixed(3));
+      remember.set(`fast.scene${this.quality}.${this.zone}`, this.pr.toFixed(3));
     }
     if (this.trial) {
       // Judge a run of cuts only once enough pixels are gone: a display shows a frame every 16 ms or every
